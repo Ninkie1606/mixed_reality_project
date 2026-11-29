@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
   sender: Gedachte
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: Ik moet hier even weg.
+  message: Ik moet hier even weg. Naar de toiletten.
   displayDuration: 3.6
   notificationSound: {fileID: 0}
   triggerHaptics: 1

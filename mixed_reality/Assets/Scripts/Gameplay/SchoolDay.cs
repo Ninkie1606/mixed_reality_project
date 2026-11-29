@@ -12,6 +12,8 @@ namespace VRSchool.Gameplay
     /// holdSeconds blijft staan (tijdelijk, tot er echte interacties zijn: zitten, deur op slot, bericht sturen).
     /// Een stap met holdSeconds &lt; 0 wacht op CompleteCurrentStep() van een ander script.
     /// Begin() start de dag; in Main doet de Fase 2-overgang dat.
+    /// Een gebied kan uit meerdere BoxColliders op hetzelfde object bestaan: de speler is in het gebied
+    /// zodra de camera in één ervan staat.
     /// </summary>
     public class SchoolDay : MonoBehaviour
     {
@@ -21,7 +23,7 @@ namespace VRSchool.Gameplay
             public string name;
             [Tooltip("Bij de start van de stap: zegt waar de speler naartoe moet.")]
             public NotificationData[] onStart;
-            [Tooltip("Waar de stap gebeurt (BoxCollider, wordt als trigger gezet).")]
+            [Tooltip("Waar de stap gebeurt (BoxCollider; extra boxen op hetzelfde object horen er ook bij). Worden als trigger gezet.")]
             public BoxCollider area;
             [Tooltip("Zodra de speler in het gebied aankomt.")]
             public NotificationData[] onArrive;
@@ -41,6 +43,7 @@ namespace VRSchool.Gameplay
         bool arrived;
         float held;
         Camera cam;
+        BoxCollider[][] areaBoxes;   // per stap alle boxen op het gebiedsobject (parallel aan steps)
 
         public int CurrentIndex => index;
         public Step Current => index >= 0 && index < steps.Length ? steps[index] : null;
@@ -49,9 +52,15 @@ namespace VRSchool.Gameplay
 
         void Awake()
         {
-            foreach (var step in steps)
-                if (step.area != null)
-                    step.area.isTrigger = true;
+            areaBoxes = new BoxCollider[steps.Length][];
+            for (var i = 0; i < steps.Length; i++)
+            {
+                if (steps[i].area == null)
+                    continue;
+                areaBoxes[i] = steps[i].area.GetComponents<BoxCollider>();
+                foreach (var box in areaBoxes[i])
+                    box.isTrigger = true;
+            }
         }
 
         void Start()
@@ -109,7 +118,7 @@ namespace VRSchool.Gameplay
             if (cam == null)
                 return;
 
-            if (!step.area.bounds.Contains(cam.transform.position))
+            if (!InArea(index, cam.transform.position))
             {
                 held = 0f;
                 return;
@@ -124,6 +133,17 @@ namespace VRSchool.Gameplay
             held += Time.deltaTime;
             if (held >= step.holdSeconds)
                 CompleteCurrentStep();
+        }
+
+        bool InArea(int stepIndex, Vector3 position)
+        {
+            var boxes = areaBoxes != null && stepIndex < areaBoxes.Length ? areaBoxes[stepIndex] : null;
+            if (boxes == null)
+                return steps[stepIndex].area.bounds.Contains(position);
+            foreach (var box in boxes)
+                if (box.bounds.Contains(position))
+                    return true;
+            return false;
         }
 
         static void Send(NotificationData[] messages)

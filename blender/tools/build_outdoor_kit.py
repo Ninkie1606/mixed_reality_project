@@ -56,10 +56,13 @@ FT, FH, FLOOR = 0.3, 6.4, 3.2      # geveldikte, gevelhoogte, verdiepingshoogte
 # Hulpen
 # ----------------------------------------------------------------------------
 
-def facade_details(mb, length):
-    """Plint, verdiepingsband en dakrand op de buitenkant (-Y) over de hele lengte."""
+def facade_details(mb, length, plinth_gap=None):
+    """Plint, verdiepingsband en dakrand op de buitenkant (-Y) over de hele lengte.
+    plinth_gap=(x0, x1): onderbreekt de plint (bv. voor het deurportaal, zodat hij de deur niet blokkeert)."""
     y = -FT / 2
-    mb.box((0, y - 0.03, 0), (length, y, 0.4), "M_Concrete", skip=('+y',))
+    spans = [(0, length)] if plinth_gap is None else [(0, plinth_gap[0]), (plinth_gap[1], length)]
+    for xa, xb in spans:
+        mb.box((xa, y - 0.03, 0), (xb, y, 0.4), "M_Concrete", skip=('+y',))
     mb.box((0, y - 0.04, FLOOR - 0.1), (length, y, FLOOR + 0.1), "M_Concrete", skip=('+y',))
     mb.box((-0.02, y - 0.05, FH), (length + 0.02, -y + 0.02, FH + 0.12), "M_Concrete")
 
@@ -200,7 +203,7 @@ def facade_entrance(name, coll):
     mb.box((DX1, yw0, 0), (PX1, yw1, PH), "M_Wall_Paint_White", skip=('-z', '+z', '+x'))
     mb.box((DX0, yw0, DH), (DX1, yw1, PH), "M_Wall_Paint_White", skip=('+z',))
     mb.box((PX0 + 0.6, yb + 0.6, PH - 0.01), (PX1 - 0.6, yb + HALL_D - 0.6, PH), "M_Emissive_Light", skip=('+z',))
-    facade_details(mb, L)
+    facade_details(mb, L, plinth_gap=(PX0, PX1))
     root = mb.finish(name, coll)
 
     # deurbladen tussen de stijlen op DX0 en DX1

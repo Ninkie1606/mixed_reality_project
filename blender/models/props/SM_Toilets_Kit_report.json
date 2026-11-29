@@ -14,7 +14,7 @@
     "ucx": 0
   },
   "SM_WC_Toilet": {
-    "tris": 362,
+    "tris": 426,
     "materials": [
       "M_Ceramic_White",
       "M_Metal_Chrome",

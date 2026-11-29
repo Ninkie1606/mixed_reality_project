@@ -134,10 +134,6 @@ def trophy_case(name, coll):
     W, D, H, base = 1.2, 0.45, 1.9, 0.8
     x0, y0 = -W / 2, -D
     mb.box((x0, y0, 0), (-x0, 0, base), "M_Wood_Dark", skip=('-z',))
-    mb.box((x0 + 0.01, y0 - 0.003, 0.08), (-0.003, y0, base - 0.03), "M_Wood_Dark", skip=('+y',))   # deurtjes
-    mb.box((0.003, y0 - 0.003, 0.08), (-x0 - 0.01, y0, base - 0.03), "M_Wood_Dark", skip=('+y',))
-    for x in (-0.03, 0.03):
-        mb.box((x - 0.005, y0 - 0.02, 0.4), (x + 0.005, y0 - 0.003, 0.5), "M_Metal_Chrome", skip=('+y',))
     mb.box((x0, y0, H - 0.05), (-x0, 0, H), "M_Wood_Dark")                                          # dak
     mb.box((x0, -0.02, base), (-x0, 0, H - 0.05), "M_Wood_Dark", skip=('-z', '+z'))                  # achterwand
     p = 0.03                                                                                        # hoekstijlen
@@ -149,7 +145,19 @@ def trophy_case(name, coll):
         mb.box((xa, y0 + p, base), (xa + g, -0.02, H - 0.05), "M_Glass", skip=('-z', '+z', '-y', '+y'))
     for z in (1.15, 1.5):
         mb.box((x0 + g, y0 + g, z - 0.005), (-x0 - g, -0.02, z + 0.005), "M_Glass", skip=('-x', '+x', '-y', '+y'))
-    return mb.finish(name, coll)
+    root = mb.finish(name, coll)
+
+    # twee deurtjes als children: _Door_L scharniert links (blad naar +X), _Door_R rechts (blad naar -X)
+    dh, dw = base - 0.03 - 0.08, -0.003 - (x0 + 0.01)
+    mb = MB()
+    mb.box((0, -0.003, 0), (dw, 0, dh), "M_Wood_Dark", skip=('+y',))
+    mb.box((dw - 0.035, -0.02, 0.32), (dw - 0.025, -0.003, 0.42), "M_Metal_Chrome", skip=('+y',))   # greep
+    child(mb, name + "_Door_L", coll, root, location=(x0 + 0.01, y0, 0.08))
+    mb = MB()
+    mb.box((-dw, -0.003, 0), (0, 0, dh), "M_Wood_Dark", skip=('+y',))
+    mb.box((-dw + 0.025, -0.02, 0.32), (-dw + 0.035, -0.003, 0.42), "M_Metal_Chrome", skip=('+y',))
+    child(mb, name + "_Door_R", coll, root, location=(-x0 - 0.01, y0, 0.08))
+    return root
 
 
 def picture_frame(name, coll):
@@ -210,8 +218,11 @@ def water_fountain(name, coll):
     mb.cyl((0, -0.06, top - 0.05), 0.012, 0.02, "M_Metal_Chrome", seg=8)                 # afvoer
     mb.cyl((0.08, -0.06, top), 0.012, 0.06, "M_Metal_Chrome", seg=8)                     # kraantje
     mb.cyl((0.08, -0.06, top + 0.06), 0.012, -0.05, "M_Metal_Chrome", axis='Y', seg=8)
-    mb.cyl((0, -0.36, 0.87), 0.018, -0.015, "M_Plastic_Black", axis='Y', seg=10, caps=(False, True))   # knop
-    return mb.finish(name, coll)
+    root = mb.finish(name, coll)
+    mb = MB()
+    mb.cyl((0, 0, 0), 0.018, -0.015, "M_Plastic_Black", axis='Y', seg=10, caps=(False, True))   # drukknop
+    child(mb, name + "_Button", coll, root, location=(0, -0.36, 0.87))
+    return root
 
 
 def vending_machine(name, coll):
@@ -246,9 +257,16 @@ def vending_machine(name, coll):
             x, z = 0.24 + c * 0.055, 1.27 - r * 0.055
             mb.box((x, y0 - 0.012, z - 0.04), (x + 0.04, y0, z), "M_Plastic_White", skip=('+y',))
     mb.box((0.29, y0 - 0.006, 0.98), (0.33, y0, 1.06), "M_Plastic_Black", skip=('+y',))
-    # uitgifteklep onderaan
-    mb.box((-0.3, y0 - 0.004, 0.15), (0.15, y0, 0.35), "M_Plastic_Black", skip=('+y',))
-    return mb.finish(name, coll)
+    root = mb.finish(name, coll)
+    # uitgifteklep onderaan: scharniert aan de bovenrand (z=0.35), klapt naar voren open
+    mb = MB()
+    mb.box((0, -0.004, -0.2), (0.45, 0, 0), "M_Plastic_Black", skip=('+y',))
+    child(mb, name + "_Flap", coll, root, location=(-0.3, y0, 0.35))
+    # keuzeknop naast de muntgleuf (oorsprong op de voorkant, drukt naar +Y)
+    mb = MB()
+    mb.box((-0.02, -0.012, -0.02), (0.02, 0, 0.02), "M_Plastic_Yellow", skip=('+y',))
+    child(mb, name + "_Button", coll, root, location=(0.38, y0, 1.02))
+    return root
 
 
 # ----------------------------------------------------------------------------

@@ -88,8 +88,20 @@ def toilet(name, coll):
     mb.transform_since(start, Matrix.Translation((0, -0.47, 0)) @ Matrix.Diagonal((1, 1.25, 1, 1)))
     mb.box((-0.11, -0.3, 0), (0.11, -0.16, 0.36), "M_Ceramic_White", skip=('-z',))      # voet naar de muur
     mb.box((-0.19, -0.2, 0.36), (0.19, 0, 0.8), "M_Ceramic_White")                      # spoelbak
-    mb.cyl((0, -0.1, 0.8), 0.025, 0.008, "M_Metal_Chrome", seg=10)                      # spoelknop
-    return mb.finish(name, coll)
+    root = mb.finish(name, coll)
+
+    # deksel als child: scharnier achteraan op de zitting, deksel loopt naar -Y (laptopdeksel-conventie)
+    mb = MB()
+    start = mb.mark()
+    mb.lathe([(0, 0), (0.19, 0), (0.19, 0.015), (0, 0.015)], "M_Plastic_White", seg=16)
+    mb.transform_since(start, Matrix.Translation((0, -0.19 * 1.25, 0)) @ Matrix.Diagonal((1, 1.25, 1, 1)))
+    child(mb, name + "_Lid", coll, root, location=(0, -0.47 + 0.19 * 1.25, 0.421))
+
+    # spoelknop als child (oorsprong onderaan de knop)
+    mb = MB()
+    mb.cyl((0, 0, 0), 0.025, 0.008, "M_Metal_Chrome", seg=10)
+    child(mb, name + "_FlushButton", coll, root, location=(0, -0.1, 0.8))
+    return root
 
 
 def sink(name, coll):
@@ -100,11 +112,15 @@ def sink(name, coll):
     for (a, b) in (((-w, -d), (w, -d + r)), ((-w, -0.12), (w, 0)), ((-w, -d + r), (-w + r, -0.12)), ((w - r, -d + r), (w, -0.12))):
         mb.box((a[0], a[1], top), (b[0], b[1], top), "M_Ceramic_White", skip=('-z', '-x', '+x', '-y', '+y'))
     mb.box((-w + r, -d + r, top - 0.12), (w - r, -0.12, top), "M_Ceramic_White", skip=('+z',))   # kom
-    mb.cyl((0, -0.06, top), 0.02, 0.12, "M_Metal_Chrome", seg=8)                        # kraan
-    mb.cyl((0, -0.06, top + 0.11), 0.012, -0.12, "M_Metal_Chrome", axis='Y', seg=8)
     mb.cyl((0, -0.25, 0.48), 0.02, z0 - 0.48, "M_Metal_Chrome", seg=8, caps=(False, False))   # sifon
     mb.cyl((0, -0.25, 0.48), 0.02, 0.25, "M_Metal_Chrome", axis='Y', seg=8, caps=(True, False))
-    return mb.finish(name, coll)
+    root = mb.finish(name, coll)
+    # kraan als child (oorsprong onderaan de kraan op de rand van de lavabo); de tuit wijst naar -Y
+    mb = MB()
+    mb.cyl((0, 0, 0), 0.02, 0.12, "M_Metal_Chrome", seg=8)
+    mb.cyl((0, 0, 0.11), 0.012, -0.12, "M_Metal_Chrome", axis='Y', seg=8)
+    child(mb, name + "_Tap", coll, root, location=(0, -0.06, top))
+    return root
 
 
 def mirror(name, coll):
@@ -133,8 +149,11 @@ def soap_dispenser(name, coll):
     mb = MB()
     mb.box((-0.05, -0.1, -0.1), (0.05, 0, 0.1), "M_Plastic_White", skip=('+y',))
     mb.box((-0.03, -0.102, -0.02), (0.03, -0.1, 0.06), "M_Plastic_Pink", skip=('+y',))
-    mb.box((-0.035, -0.115, -0.09), (0.035, -0.1, -0.05), "M_Plastic_Black", skip=('+y',))
-    return mb.finish(name, coll)
+    root = mb.finish(name, coll)
+    mb = MB()
+    mb.box((-0.035, -0.015, -0.02), (0.035, 0, 0.02), "M_Plastic_Black", skip=('+y',))   # drukknop
+    child(mb, name + "_Button", coll, root, location=(0, -0.1, -0.07))
+    return root
 
 
 TOILETS = [

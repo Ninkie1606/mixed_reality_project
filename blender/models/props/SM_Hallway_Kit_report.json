@@ -121,7 +121,7 @@
     "ucx": 0
   },
   "SM_Hall_VendingMachine": {
-    "tris": 516,
+    "tris": 526,
     "materials": [
       "M_Glass",
       "M_Paint_Red",

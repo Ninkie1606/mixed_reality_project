@@ -120,7 +120,7 @@
     "ucx": 0
   },
   "SM_Class_Cabinet": {
-    "tris": 72,
+    "tris": 124,
     "materials": [
       "M_Metal_Chrome",
       "M_Plastic_Black",

@@ -105,6 +105,7 @@ namespace VRSchool.Editor
                 AddInteriorZone(systems, log);
                 AddPhase2Transition(systems, shell, log);
                 VRSchoolDayBuilder.Add(systems, log);
+                VRSchoolGsmSetup.AddToScene(main, log);   // meldingen en 3D-gsm: hier komen de schooldagberichten binnen
 
                 EditorSceneManager.SaveScene(main, ScenePath);
                 AddToBuildSettings(log);
@@ -139,6 +140,8 @@ namespace VRSchool.Editor
              RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) = fog;
 
             rig.transform.SetParent(player, true);
+            // Start midden op het plein (bestrating x -8..8, z 8..16), kijkend naar de ingang; WakeUpIntro speelt daar.
+            rig.transform.SetPositionAndRotation(StartPosition, Quaternion.identity);
             foreach (var name in new[] { "Ground", "Street", "Greenery" })
                 site.Find(name).SetParent(outdoor, true);
             foreach (Transform light in site.Find("Lighting").Cast<Transform>().ToArray())
@@ -162,6 +165,8 @@ namespace VRSchool.Editor
             Object.DestroyImmediate(left.gameObject);
             log.AppendLine($"Buitenkant uit Entrance_01 overgenomen ({removed} korte zijgevelstukken vervangen, blinde module op x = {GraffitiModuleX})");
         }
+
+        static readonly Vector3 StartPosition = new Vector3(0f, 0f, 12f);
 
         const string BlankFacade = "SM_Out_Facade_4m_Blank";
         const float GraffitiModuleX = -6f;   // module x -8..-4, direct links van de ingang

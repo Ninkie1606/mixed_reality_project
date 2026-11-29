@@ -20,7 +20,7 @@ namespace VRSchool.Editor
         public static readonly AssetDef[] Assets =
         {
             new("SM_Cafe_LongTable", "Cafeteria", Kind.Static),
-            new("SM_Cafe_Chair", "Cafeteria", Kind.Static),
+            new("SM_Cafe_Chair", "Cafeteria", Kind.Chair),
             new("SM_Cafe_Counter", "Cafeteria", Kind.StaticMesh),
             new("SM_Cafe_Microwave", "Cafeteria", Kind.HingedCabinet),
 

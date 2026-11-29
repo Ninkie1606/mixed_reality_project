@@ -43,7 +43,7 @@
     "ucx": 0
   },
   "SM_Out_Facade_Entrance_8m": {
-    "tris": 1054,
+    "tris": 1064,
     "materials": [
       "M_Brick",
       "M_Concrete",

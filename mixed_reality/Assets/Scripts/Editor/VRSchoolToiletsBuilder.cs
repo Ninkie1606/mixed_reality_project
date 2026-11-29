@@ -21,11 +21,11 @@ namespace VRSchool.Editor
         public static readonly AssetDef[] Assets =
         {
             new("SM_WC_Stall", "Toilets", Kind.HingedCabinet),
-            new("SM_WC_Toilet", "Toilets", Kind.Static),
-            new("SM_WC_Sink", "Toilets", Kind.StaticMesh),
+            new("SM_WC_Toilet", "Toilets", Kind.Fixture),
+            new("SM_WC_Sink", "Toilets", Kind.Fixture),
             new("SM_WC_Mirror", "Toilets", Kind.Static),
-            new("SM_WC_HandDryer", "Toilets", Kind.Static),
-            new("SM_WC_SoapDispenser", "Toilets", Kind.Static),
+            new("SM_WC_HandDryer", "Toilets", Kind.Fixture),
+            new("SM_WC_SoapDispenser", "Toilets", Kind.Fixture),
         };
 
         [MenuItem("VR School/Build Phase 4 - Toilets")]

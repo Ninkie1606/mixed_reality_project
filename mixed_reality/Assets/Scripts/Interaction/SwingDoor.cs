@@ -43,7 +43,11 @@ namespace VRSchool.Interaction
                 interactable.selectEntered.RemoveListener(OnSelectEntered);
         }
 
-        void OnSelectEntered(SelectEnterEventArgs args) => Toggle();
+        void OnSelectEntered(SelectEnterEventArgs args)
+        {
+            Toggle();
+            InteractionFeedback.Haptic(args);
+        }
 
         public void Toggle() => SetOpen(!IsOpen);
 

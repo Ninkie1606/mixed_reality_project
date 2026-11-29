@@ -21,6 +21,9 @@ namespace VRSchool.Notifications
         [Tooltip("Optionele test-notificatie voor snelle controle in de Editor via de Inspector context menu.")]
         [SerializeField] private NotificationData testNotification;
 
+        /// <summary>Wordt afgevuurd zodra een notificatie daadwerkelijk getoond wordt (o.a. voor het GSM-logboek).</summary>
+        public static event System.Action<NotificationData> NotificationShown;
+
         private readonly Queue<NotificationData> queue = new Queue<NotificationData>();
         private bool isDisplaying = false;
 
@@ -82,6 +85,7 @@ namespace VRSchool.Notifications
             while (queue.Count > 0)
             {
                 NotificationData current = queue.Dequeue();
+                NotificationShown?.Invoke(current);
 
                 if (hudView != null)
                 {

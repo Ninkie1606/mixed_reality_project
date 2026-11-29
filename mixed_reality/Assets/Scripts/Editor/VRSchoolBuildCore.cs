@@ -21,7 +21,7 @@ namespace VRSchool.Editor
         Light,              // statisch + baked Point Light
         Door,               // SwingDoor + kinematic Rigidbody
         DoubleDoor,         // SwingDoor per blad
-        Handle,             // XRSimpleInteractable
+        Handle,             // enkel BoxCollider; wordt in een deur genest en hoort bij de interactable van die deur
         Grab,               // Rigidbody + XRGrabInteractable, BoxCollider
         GrabRound,          // idem, CapsuleCollider langs de langste as
         Pinned,             // grab-prop die blijft hangen (kinematic), bv. briefje op prikbord
@@ -323,9 +323,9 @@ namespace VRSchool.Editor
                     break;
 
                 case Kind.Handle:
+                    // Geen eigen interactable: de colliders van de klink horen bij de interactable van het deurblad.
                     foreach (var mf in meshes)
                         FitBox(mf);
-                    go.AddComponent<XRSimpleInteractable>();
                     break;
 
                 case Kind.Door:
@@ -338,10 +338,8 @@ namespace VRSchool.Editor
                         AddChildPrefab(go.transform, "SM_Build_DoorHandle", "Handle_Front", B2U(0.82f, -0.02f, 1.05f), Quaternion.identity);
                         AddChildPrefab(go.transform, "SM_Build_DoorHandle", "Handle_Back", B2U(0.82f, 0.02f, 1.05f), Quaternion.Euler(180f, 0f, 0f));
                     }
-                    else
-                    {
-                        go.AddComponent<XRSimpleInteractable>();   // paniekbalk / blad zelf
-                    }
+                    // Elke deur reageert op het hele blad (incl. klinken / paniekbalk).
+                    go.AddComponent<XRSimpleInteractable>();
                     // Klasdeur draait naar de kamerzijde (Blender -Y), nooddeur naar buiten.
                     var swing = go.AddComponent<SwingDoor>();
                     if (go.name == "SM_Build_Door_Emergency")

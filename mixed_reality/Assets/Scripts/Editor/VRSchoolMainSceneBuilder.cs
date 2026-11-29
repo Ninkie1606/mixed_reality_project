@@ -105,6 +105,7 @@ namespace VRSchool.Editor
                 AddInteriorZone(systems, log);
                 AddPhase2Transition(systems, shell, log);
                 VRSchoolDayBuilder.Add(systems, log);
+                VRSchoolGsmSetup.AddToScene(main, log);   // meldingen en 3D-gsm: hier komen de schooldagberichten binnen
 
                 EditorSceneManager.SaveScene(main, ScenePath);
                 AddToBuildSettings(log);

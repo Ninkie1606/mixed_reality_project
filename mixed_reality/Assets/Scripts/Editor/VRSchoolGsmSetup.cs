@@ -5,6 +5,7 @@ using Unity.XR.CoreUtils;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using VRSchool.Notifications;
 
@@ -53,19 +54,39 @@ namespace VRSchool.Editor
         public static string Setup()
         {
             var log = new System.Text.StringBuilder();
-            var rig = Object.FindFirstObjectByType<XROrigin>();
-            if (rig == null || rig.Camera == null) return "!! Geen XR Origin met camera in de actieve scene.";
-            Camera cam = rig.Camera;
-
-            AddCameraProbe(cam, log);
-            BuildHud(cam, log);
-            BuildTriggers(rig, log);
+            var rig = AddToScene(SceneManager.GetActiveScene(), log);
+            if (rig == null) return log.ToString();
 
             EditorSceneManager.MarkSceneDirty(rig.gameObject.scene);
             EditorSceneManager.SaveScene(rig.gameObject.scene);
             log.AppendLine($"Scene opgeslagen: {rig.gameObject.scene.path}");
             return log.ToString();
         }
+
+        /// <summary>
+        /// Bouwt gsm, test-triggers en camera-collider in de gegeven scene, zonder op te slaan (ook voor VRSchoolMainSceneBuilder).
+        /// De scene moet de actieve scene zijn. Geeft de XR Origin terug, of null als die ontbreekt.
+        /// </summary>
+        public static XROrigin AddToScene(Scene scene, System.Text.StringBuilder log)
+        {
+            var rig = scene.GetRootGameObjects().Select(g => g.GetComponentInChildren<XROrigin>()).FirstOrDefault(r => r != null);
+            if (rig == null || rig.Camera == null)
+            {
+                log.AppendLine("!! Geen XR Origin met camera in de actieve scene.");
+                return null;
+            }
+
+            AddCameraProbe(rig.Camera, log);
+            BuildHud(scene, rig.Camera, log);
+            BuildTriggers(scene, rig, log);
+            return rig;
+        }
+
+        // Zoekt alleen in deze scene: tijdens een rebuild staan er meerdere scenes tegelijk open.
+        static GameObject FindInScene(Scene scene, string name) =>
+            scene.GetRootGameObjects()
+                .SelectMany(g => g.GetComponentsInChildren<Transform>())
+                .FirstOrDefault(t => t.name == name)?.gameObject;
 
         // Triggers reageren alleen als een collider + rigidbody de trigger raakt; de XR Origin heeft die niet.
         static void AddCameraProbe(Camera cam, System.Text.StringBuilder log)
@@ -85,9 +106,9 @@ namespace VRSchool.Editor
 
         // ------------------------------------------------------------------ HUD + gsm
 
-        static void BuildHud(Camera cam, System.Text.StringBuilder log)
+        static void BuildHud(Scene scene, Camera cam, System.Text.StringBuilder log)
         {
-            var old = GameObject.Find(HudName);
+            var old = FindInScene(scene, HudName);
             if (old != null)
             {
                 // Een oude eenvoudige versie (zonder GSM_Phone) wordt altijd vervangen.
@@ -107,7 +128,7 @@ namespace VRSchool.Editor
             Sprite wallpaper = EnsureWallpaperSprite();
 
             var root = new GameObject(HudName);
-            var systems = GameObject.Find("Systems");
+            var systems = FindInScene(scene, "Systems");
             if (systems != null) root.transform.SetParent(systems.transform, false);
 
             // ---------------- notificatiebanner (World Space Canvas, Event Camera = VR-camera)
@@ -346,9 +367,9 @@ namespace VRSchool.Editor
 
         // ------------------------------------------------------------------ triggers
 
-        static void BuildTriggers(XROrigin rig, System.Text.StringBuilder log)
+        static void BuildTriggers(Scene scene, XROrigin rig, System.Text.StringBuilder log)
         {
-            if (GameObject.Find(TriggersName) != null) { log.AppendLine($"{TriggersName} bestaat al, overgeslagen."); return; }
+            if (FindInScene(scene, TriggersName) != null) { log.AppendLine($"{TriggersName} bestaat al, overgeslagen."); return; }
 
             var assets = new[] { "SMS_Fase1_Mama_Ochtend", "SMS_Fase2_Lucas_Gang", "SMS_Fase3_Groepswerk_Stress", "SMS_Fase3_Mama_Zorgen" }
                 .Select(n => AssetDatabase.LoadAssetAtPath<NotificationData>($"{DataFolder}/{n}.asset")).ToArray();

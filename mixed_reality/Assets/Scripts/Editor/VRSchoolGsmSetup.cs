@@ -16,17 +16,15 @@ namespace VRSchool.Editor
     ///  - 3D-gsm (SM_Prop_Gsm uit Blender) met chat-UI op het scherm, lazy follow, toggle met X
     ///  - World Space Canvas (Event Camera = VR-camera) voor de notificatiebanner
     ///  - NotificationManager + GsmToggleController
-    ///  - test-triggers waar de speler overheen loopt (+ trigger-collider op de VR-camera)
-    /// Opnieuw uitvoeren bouwt GSM_HUD opnieuw op (het is volledig gegenereerd); de test-triggers blijven staan.
+    ///  - trigger-collider op de VR-camera (voor NotificationTrigger)
+    /// Het menu "GSM_HUD opnieuw opbouwen" vervangt GSM_HUD volledig (het is gegenereerd).
     /// </summary>
     public static class VRSchoolGsmSetup
     {
-        const string DataFolder = "Assets/_Project/Data/Notifications";
         const string UiFolder = "Assets/_Project/UI";
         const string ModelPath = "Assets/Art/Props/SM_Prop_Gsm.fbx";
         const string BuzzClipPath = "Assets/Audio/edit/sfx/ui_phone_vibrate.wav";
         const string HudName = "GSM_HUD";
-        const string TriggersName = "GSM_TestTriggers";
 
         // Schermgebied van het model (m, onder schaal 1) en bijbehorende canvas in pixels.
         const float ScreenWidthM = 0.0625f;
@@ -64,7 +62,7 @@ namespace VRSchool.Editor
         }
 
         /// <summary>
-        /// Bouwt gsm, test-triggers en camera-collider in de gegeven scene, zonder op te slaan (ook voor VRSchoolMainSceneBuilder).
+        /// Bouwt gsm en camera-collider in de gegeven scene, zonder op te slaan (ook voor VRSchoolMainSceneBuilder).
         /// De scene moet de actieve scene zijn. Geeft de XR Origin terug, of null als die ontbreekt.
         /// </summary>
         public static XROrigin AddToScene(Scene scene, System.Text.StringBuilder log)
@@ -78,7 +76,6 @@ namespace VRSchool.Editor
 
             AddCameraProbe(rig.Camera, log);
             BuildHud(scene, rig.Camera, log);
-            BuildTriggers(scene, rig, log);
             return rig;
         }
 
@@ -363,33 +360,6 @@ namespace VRSchool.Editor
                 r.sharedMaterials = shared;
             }
             AssetDatabase.SaveAssets();
-        }
-
-        // ------------------------------------------------------------------ triggers
-
-        static void BuildTriggers(Scene scene, XROrigin rig, System.Text.StringBuilder log)
-        {
-            if (FindInScene(scene, TriggersName) != null) { log.AppendLine($"{TriggersName} bestaat al, overgeslagen."); return; }
-
-            var assets = new[] { "SMS_Fase1_Mama_Ochtend", "SMS_Fase2_Lucas_Gang", "SMS_Fase3_Groepswerk_Stress", "SMS_Fase3_Mama_Zorgen" }
-                .Select(n => AssetDatabase.LoadAssetAtPath<NotificationData>($"{DataFolder}/{n}.asset")).ToArray();
-            if (assets.Any(a => a == null))
-                log.AppendLine("!! Niet alle NotificationData-assets gevonden: voer 'Tools/VRSchool/Maak Voorbeeld SMS Notificaties Aan' uit.");
-
-            var root = new GameObject(TriggersName);
-            Vector3 origin = rig.transform.position;
-            for (int i = 0; i < assets.Length; i++)
-            {
-                var go = new GameObject($"TestTrigger_{i + 1}_{(assets[i] != null ? assets[i].sender : "leeg")}");
-                go.transform.SetParent(root.transform, false);
-                go.transform.position = origin + new Vector3(0f, 1.25f, 1.5f * (i + 1));
-                var box = go.AddComponent<BoxCollider>();
-                box.isTrigger = true;
-                box.size = new Vector3(4f, 2.5f, 0.5f);
-                var trigger = go.AddComponent<NotificationTrigger>();
-                SetRefs(trigger, ("notification", assets[i]));
-            }
-            log.AppendLine($"{TriggersName}: {assets.Length} test-triggers voor de speler (vanaf {origin}, +Z).");
         }
 
         // ------------------------------------------------------------------ sprites

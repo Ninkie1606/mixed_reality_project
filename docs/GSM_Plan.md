@@ -1,7 +1,7 @@
 # GSM-notificatiesysteem: plan en status
 
 Doel: een mooie, realistische 3D-gsm (Blender) die de speler met **X** (linker controller) kan tonen of verbergen,
-met een chat-UI op het scherm. Test-triggers in de scene waar de speler overheen loopt sturen SMS'jes.
+met een chat-UI op het scherm. In `Main.unity` komen de berichten van de schooldag (`SchoolDay`).
 
 ## Wat is er verbeterd? (voor / na)
 
@@ -20,7 +20,7 @@ met een chat-UI op het scherm. Test-triggers in de scene waar de speler overheen
 | Licht | Geen | Zacht schermlicht (point light) zodat de gsm in een donkere gang zichtbaar blijft |
 | Klok | Geen | Systeemtijd, elke seconde bijgewerkt zolang de gsm zichtbaar is |
 
-Zo controleer je het verschil zelf: speel `Main.unity` en loop over een test-trigger. Zonder X zie je alleen de banner;
+Zo controleer je het verschil zelf: speel `Main.unity` en wacht op een bericht. Zonder X zie je alleen de banner;
 met X komt de gsm in beeld met de volledige chatgeschiedenis. Maak hiervan een screenshot (voor) en een tweede na het
 uitvoeren van het menu (na) en plak ze in `docs/img/`.
 
@@ -33,7 +33,7 @@ uitvoeren van het menu (na) en plak ze in `docs/img/`.
 - [x] `GsmToggleController` (herschreven): X op de linker controller (`primaryButton`) of toets X in de editor toont/verbergt
       de 3D-gsm met een schaal-animatie; berichten komen als chatbubbels op het scherm; klok toont de systeemtijd.
 - [x] Eerste versie in `Main.unity`: `GSM_HUD`, World Space Canvas met VR-camera als Event Camera,
-      `GSM_TestTriggers` (4 triggers vlak voor de startpositie), trigger-collider op de VR-camera.
+      trigger-collider op de VR-camera. De tijdelijke test-triggers zijn intussen verwijderd.
 - [x] **Blender-model** `SM_Prop_Gsm` (7,15 x 14,95 x 0,78 cm, ca. 3,3k driehoeken, 1 mesh, 4 materialen:
       `M_Gsm_Metal`, `M_Gsm_Back`, `M_Gsm_Screen`, `M_Gsm_Lens`; met cameramodule, zijknoppen, USB-C en luidsprekergaatjes;
       empty `ScreenAnchor` in het midden van het scherm).
@@ -45,13 +45,12 @@ uitvoeren van het menu (na) en plak ze in `docs/img/`.
     zodat tekst leesbaar is in VR), schermlicht (point light), URP/Lit-materialen met de Blender-waarden,
     World Space Canvas (360x810 px) op het scherm met statusbalk, eiland, titel, chatbubbels, lege staat en home-indicator
   - de banner voor nieuwe notificaties is opnieuw gestijld (afgeronde hoeken, accentstreepje)
-  - de test-triggers blijven staan
 
 ### Nog te doen (jij, in Unity)
 1. Open `Main.unity` en wacht tot het compileren klaar is. Staan er rode fouten in de Console, stuur ze naar mij.
 2. Kies **VR School -> GSM Notificaties in scene zetten**. De Console meldt dan o.a. dat de 3D-gsm is aangemaakt.
 3. Controleer in de Hierarchy: `Systems/GSM_HUD/GSM_Phone/PhoneVisual/SM_Prop_Gsm/ScreenAnchor/ScreenCanvas`.
-4. Druk op Play (headset of XR Device Simulator), loop over de test-triggers en druk op **X**.
+4. Druk op Play (headset of XR Device Simulator), test met `NotificationManager` -> contextmenu **Test Notificatie Afspelen** (in Play-modus) en druk op **X**.
 5. Nakijken (zie checklist), daarna scene opslaan (Ctrl+S).
 
 ## Checklist visuele controle
@@ -62,8 +61,7 @@ uitvoeren van het menu (na) en plak ze in `docs/img/`.
 - [ ] Metaal, glas en lenzen zien er realistisch uit. Zo niet: materialen in `Assets/_Project/UI/Materials/` tweaken
       (Smoothness/Metallic) en zorg voor een Reflection Probe of lichtomgeving in de gang.
 - [ ] Tekst is leesbaar in de headset. Zo niet: `PhoneScale` (nu 1,6) of afstand/hoogte op `GSM_Phone` (`LazyFollowHUD`).
-- [ ] X toont/verbergt de gsm; een trigger toont de banner en voegt een bubbel toe.
-- [ ] Triggers vuren (camera heeft SphereCollider + kinematische Rigidbody).
+- [ ] X toont/verbergt de gsm; een bericht toont de banner en voegt een bubbel toe.
 
 ## Feedback bij een nieuw bericht (gebouwd, nog niet getest in Unity)
 - Banner (`NotificationHUDView`, bestond al): `notificationSound` en trilling op **beide** controllers (`triggerHaptics`,
@@ -73,8 +71,8 @@ uitvoeren van het menu (na) en plak ze in `docs/img/`.
 - Ongelezen-badge (nieuw): rood, pulserend bolletje (4 cm, `GSM_Phone/UnreadBadge`) met aantal (9+), zichtbaar zolang de
   gsm **verborgen** is en er ongelezen berichten zijn. Verdwijnt zodra je X indrukt.
 - Setup (`VRSchoolGsmSetup`) maakt en koppelt dit allemaal; opnieuw uitvoeren van het menu volstaat.
-- Testen: gsm verborgen -> over een trigger lopen -> badge verschijnt met "1" -> X -> badge weg, bubbel zichtbaar.
-  Gsm zichtbaar -> trigger -> gsm schudt en zoemt.
+- Testen: gsm verborgen -> testbericht sturen via `NotificationManager` -> contextmenu **Test Notificatie Afspelen** (in Play-modus) -> badge verschijnt met "1" -> X -> badge weg, bubbel zichtbaar.
+  Gsm zichtbaar -> testbericht -> gsm schudt en zoemt.
 
 ## Gedrag en aandacht (gebouwd, nog niet getest in Unity)
 - **Gsm bij de linkerhand**: bij tonen zweeft de gsm 11 cm boven de linker controller, scherm naar je toe gericht

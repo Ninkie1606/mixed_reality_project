@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: 3_Lucas_KomZitten
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
+  kind: 0
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
   sender: Lucas
   senderColor: {r: 0.4, g: 0.9, b: 0.5, a: 1}
-  message: Kom je bij ons zitten?
+  message: "Come sit with us?"
   displayDuration: 3.6
   notificationSound: {fileID: 0}
   triggerHaptics: 1

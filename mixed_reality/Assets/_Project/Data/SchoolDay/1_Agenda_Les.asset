@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: 1_Agenda_Les
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
-  sender: Agenda
+  kind: 0
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
+  sender: Calendar
   senderColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
-  message: "08:30 \xB7 Les in lokaal A"
+  message: "08:30 \u00b7 Class in Room A"
   displayDuration: 3.65
   notificationSound: {fileID: 0}
   triggerHaptics: 1

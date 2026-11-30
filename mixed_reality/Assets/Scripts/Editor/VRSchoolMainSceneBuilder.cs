@@ -724,12 +724,12 @@ namespace VRSchool.Editor
             log.AppendLine($"InteriorZone {box.size.x:0.0} x {box.size.z:0.0} m (focus {(focus != null ? "gekoppeld" : "NIET gevonden")})");
         }
 
-        // Naambordjes boven de gangdeuren: de doelen op de telefoon noemen een lokaal ("lokaal A", "refter").
-        static readonly Dictionary<string, string> RoomSignNames = new()
+        // Naambordjes boven de gangdeuren: de doelen op de telefoon noemen een lokaal ("Room A", "cafeteria").
+        internal static readonly Dictionary<string, string> RoomSignNames = new()
         {
-            { "Office", "Secretariaat" }, { "Classroom_A", "Lokaal A" }, { "Classroom_B", "Lokaal B" },
-            { "TeachersRoom", "Leraarskamer" }, { "Cafeteria", "Refter" }, { "Bathroom", "Toiletten" },
-            { "Library", "Bibliotheek" }, { "ComputerLab", "Computerlokaal" },
+            { "Office", "Office" }, { "Classroom_A", "Room A" }, { "Classroom_B", "Room B" },
+            { "TeachersRoom", "Staff room" }, { "Cafeteria", "Cafeteria" }, { "Bathroom", "Restrooms" },
+            { "Library", "Library" }, { "ComputerLab", "Computer lab" },
         };
 
         static void AddRoomSigns(Transform rooms, StringBuilder log)

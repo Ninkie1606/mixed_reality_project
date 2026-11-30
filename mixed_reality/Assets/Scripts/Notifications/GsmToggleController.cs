@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,7 +12,9 @@ namespace VRSchool.Notifications
     /// <summary>
     /// Toggelt de 3D-gsm met de X-knop van de linker controller (primaryButton links; in de Editor ook de X-toets).
     /// De gsm zweeft boven je linkerhand (valt terug op <see cref="LazyFollowHUD"/> als de hand niet gevonden wordt).
-    /// Ontvangen berichten verschijnen als chatbubbels op het scherm; nieuwe bubbels zijn gemarkeerd tot je ze gezien hebt.
+    /// Alle berichten staan in één chat, in de volgorde waarin ze gebeuren; elke bubbel toont de naam van de afzender.
+    /// Berichten van anderen staan links, die van de jongen (Noah) rechts; nieuwe bubbels zijn gemarkeerd tot je ze gezien hebt.
+    /// Typt de jongen, dan gaat de gsm vanzelf open en blijft hij open tot het typen (en eventueel versturen) klaar is.
     /// Kijk je weg, dan dimt het scherm; kijk je lang weg, dan klapt de gsm zichzelf weg.
     /// </summary>
     public class GsmToggleController : MonoBehaviour
@@ -31,6 +34,26 @@ namespace VRSchool.Notifications
         [Tooltip("Zwarte laag boven het scherm; wordt transparant als je naar de gsm kijkt en dimt als je wegkijkt.")]
         [SerializeField] private Image dimOverlay;
         [SerializeField] private Light screenGlow;
+        [Tooltip("Leeg = emoji worden als teksttekens getoond.")]
+        [SerializeField] private TMP_SpriteAsset emojiSprites;
+
+        [Header("Typen en versturen")]
+        [SerializeField] private TextMeshProUGUI inputText;
+        [SerializeField] private GameObject inputPlaceholder;
+        [SerializeField] private GsmSendButton sendButton;
+        [Tooltip("Rij met drie puntjes: de ander typt.")]
+        [SerializeField] private GameObject typingIndicator;
+        [SerializeField] private RectTransform[] typingDots;
+        [Tooltip("Naam boven de puntjes: wie er typt.")]
+        [SerializeField] private TextMeshProUGUI typingName;
+        [Tooltip("Eigen AudioSource voor het (lus)geluid van typen en wissen.")]
+        [SerializeField] private AudioSource typingAudio;
+        [SerializeField] private AudioClip typingSound;
+        [SerializeField] private AudioClip deleteSound;
+        [SerializeField] private AudioClip sentSound;
+        [SerializeField] private Color ownBubbleColor = new Color(0.12f, 0.40f, 0.72f, 0.97f);
+        [Tooltip("Inspringing (px) die bubbels links of rechts zet.")]
+        [SerializeField] private int bubbleIndent = 60;
 
         [Header("Nieuw bericht")]
         [Tooltip("Zoemgeluid van de gsm bij een nieuw bericht (komt uit de gsm zelf).")]
@@ -62,7 +85,8 @@ namespace VRSchool.Notifications
         [Header("Instellingen")]
         [SerializeField] private bool startVisible = false;
         [SerializeField] private float animDuration = 0.28f;
-        [SerializeField] private int maxBubbles = 6;
+        [Tooltip("Maximum aantal bubbels in de chat. Op het scherm passen er hooguit 7: oudere schuiven bovenaan uit beeld.")]
+        [SerializeField] private int maxBubbles = 8;
 
         private class BubbleState
         {
@@ -73,6 +97,7 @@ namespace VRSchool.Notifications
 
         private InputAction toggleAction;
         private readonly Queue<GameObject> bubbles = new Queue<GameObject>();
+        private bool composing;   // de jongen typt: de gsm blijft open
         private readonly List<BubbleState> unreadBubbles = new List<BubbleState>();
         private Coroutine animRoutine;
         private Coroutine wiggleRoutine;
@@ -119,6 +144,8 @@ namespace VRSchool.Notifications
         private void Start()
         {
             if (bubbleTemplate != null) bubbleTemplate.SetActive(false);
+            if (typingIndicator != null) typingIndicator.SetActive(false);
+            SetInput(null);
             if (phoneVisual != null) visualBasePos = phoneVisual.localPosition;
             if (screenGlow != null) glowBase = screenGlow.intensity;
             if (unreadBadge != null) badgeBaseScale = unreadBadge.transform.localScale;
@@ -128,6 +155,9 @@ namespace VRSchool.Notifications
             RefreshEmptyState();
             UpdateBadge();
         }
+
+        /// <summary>Waar terwijl de jongen typt of de speler nog op Send moet drukken.</summary>
+        public bool IsComposing => composing;
 
         private void Update()
         {
@@ -176,9 +206,9 @@ namespace VRSchool.Notifications
         {
             bool looked = IsLookedAt();
             float dt = Time.unscaledDeltaTime;
-            if (looked) lastLookTime = Time.unscaledTime;
+            if (looked || composing) lastLookTime = Time.unscaledTime;
 
-            dim = Mathf.MoveTowards(dim, looked ? 0f : dimmedAlpha, dt * 2.5f);
+            dim = Mathf.MoveTowards(dim, looked || composing ? 0f : dimmedAlpha, dt * 2.5f);
             if (dimOverlay != null) dimOverlay.color = new Color(0f, 0f, 0f, dim);
             if (screenGlow != null) screenGlow.intensity = glowBase * (1f - dim);
 
@@ -247,6 +277,7 @@ namespace VRSchool.Notifications
         public void SetVisible(bool visible)
         {
             if (phoneVisual == null) return;
+            if (!visible && composing) return;   // blijft open tot het typen klaar is
             isVisible = visible;
             if (visible)
             {
@@ -316,30 +347,183 @@ namespace VRSchool.Notifications
                 UpdateBadge();
             }
 
-            if (bubbleContainer == null || bubbleTemplate == null) return;
-
-            GameObject bubble = Instantiate(bubbleTemplate, bubbleContainer);
-            bubble.name = "Bubble";
-            bubble.SetActive(true);
-            foreach (var tmp in bubble.GetComponentsInChildren<TextMeshProUGUI>(true))
-            {
-                if (tmp.name == "Sender") { tmp.text = data.sender; tmp.color = data.senderColor; }
-                else if (tmp.name == "Message") tmp.text = data.message;
-                else if (tmp.name == "Time") tmp.text = DateTime.Now.ToString("HH:mm");
-            }
+            var img = AddBubble(data.sender, data.senderColor, data.message, false);
 
             // Nieuwe bubbel lichter gekleurd tot je er even naar gekeken hebt.
-            var img = bubble.GetComponent<Image>();
             if (img != null)
             {
                 unreadBubbles.Add(new BubbleState { image = img, baseColor = img.color });
                 img.color = newBubbleColor;
             }
+        }
 
-            bubbles.Enqueue(bubble);
+        // ------------------------------------------------------------------ chat
+
+        private Image AddBubble(string sender, Color senderColor, string message, bool own)
+        {
+            if (bubbleContainer == null || bubbleTemplate == null) return null;
+
+            GameObject row = Instantiate(bubbleTemplate, bubbleContainer);
+            row.name = own ? "Bubble_Own" : "Bubble";
+            row.SetActive(true);
+            foreach (var tmp in row.GetComponentsInChildren<TextMeshProUGUI>(true))
+            {
+                if (tmp.name == "Sender")
+                {
+                    tmp.text = sender;
+                    tmp.color = senderColor;
+                }
+                else if (tmp.name == "Message")
+                {
+                    tmp.spriteAsset = emojiSprites;
+                    tmp.text = EmojiText.Format(message, emojiSprites);
+                }
+                else if (tmp.name == "Time") tmp.text = DateTime.Now.ToString("HH:mm");
+            }
+
+            var layout = row.GetComponent<HorizontalLayoutGroup>();
+            if (layout != null)
+                layout.padding = own ? new RectOffset(bubbleIndent, 0, 0, 0) : new RectOffset(0, bubbleIndent, 0, 0);
+
+            var img = row.GetComponentInChildren<Image>(true);   // de achtergrond van de bubbel
+            if (img != null && own) img.color = ownBubbleColor;
+
+            bubbles.Enqueue(row);
             while (bubbles.Count > maxBubbles) Destroy(bubbles.Dequeue());
+
             RefreshEmptyState();
-            LayoutRebuilder.ForceRebuildLayoutImmediate(bubbleContainer);
+            RebuildBubbles();
+            return img;
+        }
+
+        private void RebuildBubbles()
+        {
+            if (bubbleContainer != null) LayoutRebuilder.ForceRebuildLayoutImmediate(bubbleContainer);
+        }
+
+        /// <summary>Drie bewegende puntjes met de naam erboven: de ander typt.</summary>
+        public IEnumerator TypingDotsRoutine(string sender, Color senderColor, float seconds)
+        {
+            if (typingIndicator == null)
+            {
+                yield return new WaitForSeconds(seconds);
+                yield break;
+            }
+
+            if (typingName != null)
+            {
+                typingName.text = sender;
+                typingName.color = senderColor;
+            }
+            typingIndicator.transform.SetAsLastSibling();
+            typingIndicator.SetActive(true);
+            RefreshEmptyState();
+            RebuildBubbles();
+
+            var basePositions = new Vector2[typingDots != null ? typingDots.Length : 0];
+            for (int i = 0; i < basePositions.Length; i++)
+                basePositions[i] = typingDots[i].anchoredPosition;
+
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                for (int i = 0; i < basePositions.Length; i++)
+                {
+                    float jump = Mathf.Max(0f, Mathf.Sin(t * 6f - i * 0.9f));
+                    typingDots[i].anchoredPosition = basePositions[i] + new Vector2(0f, jump * 7f);
+                }
+                yield return null;
+            }
+
+            for (int i = 0; i < basePositions.Length; i++)
+                typingDots[i].anchoredPosition = basePositions[i];
+            typingIndicator.SetActive(false);
+            RefreshEmptyState();
+            RebuildBubbles();
+        }
+
+        // ------------------------------------------------------------------ typen, wissen, versturen
+
+        /// <summary>
+        /// De jongen typt letter voor letter. Daarna wist hij het (Deleted) of verstuurt hij het (Reply);
+        /// bij waitForSend drukt de speler zelf op Send.
+        /// </summary>
+        public IEnumerator ComposeRoutine(NotificationData data, ConversationTiming timing)
+        {
+            if (!isVisible) SetVisible(true);
+            composing = true;
+
+            yield return new WaitForSeconds(timing.pauseBeforeTyping);
+
+            // per teken zoals je het ziet: een emoji (twee chars) verschijnt en verdwijnt in één keer
+            var letters = new List<string>();
+            var elements = StringInfo.GetTextElementEnumerator(data.message);
+            while (elements.MoveNext()) letters.Add(elements.GetTextElement());
+
+            var typed = string.Empty;
+            StartTypingSound(typingSound);
+            foreach (var letter in letters)
+            {
+                typed += letter;
+                SetInput(typed);
+                float delay = timing.typeSecondsPerChar * UnityEngine.Random.Range(0.6f, 1.5f);
+                if (letter == "." || letter == "?" || letter == ",") delay += timing.typeSecondsPerChar * 3f;
+                yield return new WaitForSeconds(delay);
+            }
+            StopTypingSound();
+
+            if (data.kind == MessageKind.Deleted)
+            {
+                yield return new WaitForSeconds(timing.doubtBeforeDelete);
+                StartTypingSound(deleteSound);
+                for (int count = letters.Count - 1; count >= 0; count--)
+                {
+                    SetInput(string.Concat(letters.GetRange(0, count)));
+                    yield return new WaitForSeconds(timing.deleteSecondsPerChar);
+                }
+                StopTypingSound();
+                SetInput(null);
+            }
+            else
+            {
+                if (data.waitForSend && sendButton != null)
+                {
+                    yield return sendButton.WaitForPressRoutine();
+                }
+                else
+                {
+                    yield return new WaitForSeconds(timing.pauseBeforeSend);
+                    if (sendButton != null) yield return sendButton.FlashRoutine();
+                }
+                SetInput(null);
+                AddBubble(data.sender, data.senderColor, data.message, true);
+                if (audioSource != null && sentSound != null) audioSource.PlayOneShot(sentSound);
+            }
+
+            yield return new WaitForSeconds(timing.pauseAfterTyping);
+            composing = false;
+            lastLookTime = Time.unscaledTime;   // daarna begint de auto-verberg-timer opnieuw
+        }
+
+        private void SetInput(string typed)
+        {
+            bool empty = string.IsNullOrEmpty(typed);
+            if (inputPlaceholder != null) inputPlaceholder.SetActive(empty);
+            if (inputText == null) return;
+            inputText.spriteAsset = emojiSprites;
+            inputText.text = empty ? string.Empty : EmojiText.Format(typed, emojiSprites) + "<color=#7FB4FF>|</color>";
+        }
+
+        private void StartTypingSound(AudioClip clip)
+        {
+            if (typingAudio == null || clip == null) return;
+            typingAudio.clip = clip;
+            typingAudio.loop = true;
+            typingAudio.Play();
+        }
+
+        private void StopTypingSound()
+        {
+            if (typingAudio != null) typingAudio.Stop();
         }
 
         private IEnumerator WiggleRoutine()
@@ -367,7 +551,9 @@ namespace VRSchool.Notifications
 
         private void RefreshEmptyState()
         {
-            if (emptyState != null) emptyState.SetActive(bubbles.Count == 0);
+            if (emptyState == null) return;
+            bool dots = typingIndicator != null && typingIndicator.activeSelf;
+            emptyState.SetActive(bubbles.Count == 0 && !dots);
         }
     }
 }

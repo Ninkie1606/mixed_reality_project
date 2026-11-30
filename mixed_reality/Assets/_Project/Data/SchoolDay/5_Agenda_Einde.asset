@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: 5_Agenda_Einde
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
-  sender: Agenda
+  kind: 0
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
+  sender: Calendar
   senderColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
-  message: "15:40 \xB7 Einde lesdag, naar de uitgang"
+  message: "15:40 \u00b7 School's out, head to the exit"
   displayDuration: 3.5
   notificationSound: {fileID: 0}
   triggerHaptics: 1

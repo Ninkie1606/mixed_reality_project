@@ -220,7 +220,7 @@ namespace VRSchool.Editor
         }
 
         // Krabbels op de cabinedeuren (gewone schoolkrabbels, niet eng).
-        static readonly string[] Scribbles = { "J + E", "wie dit leest is cool", "IIII IIII II", "4B was hier", "2026", ":)", "doorspoelen aub" };
+        static readonly string[] Scribbles = { "J + E", "if u read this ur cool", "IIII IIII II", "4B was here", "2026", ":)", "pls flush" };
         static readonly Color MarkerColor = new Color(0.08f, 0.08f, 0.10f, 0.85f);
 
         static void BuildStall(Transform parent, Vector3 pivot, Vector3 dir, System.Random rng, bool withQuestion, StringBuilder log)
@@ -240,7 +240,7 @@ namespace VRSchool.Editor
 
             var inside = Enumerable.Range(0, withQuestion ? 1 : 1 + rng.Next(2)).Select(_ => Scribbles[rng.Next(Scribbles.Length)]).ToList();
             if (withQuestion)
-                inside.Add("hoe gaat het echt met je?");
+                inside.Add("how are you really doing?");
             for (var i = 0; i < inside.Count; i++)
                 AddScribble(leaf, inside[i], true, 1.5f - i * 0.35f - (float)rng.NextDouble() * 0.1f, rng);
             if (rng.Next(2) == 0)

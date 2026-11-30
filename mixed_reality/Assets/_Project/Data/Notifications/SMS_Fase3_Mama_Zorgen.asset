@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: SMS_Fase3_Mama_Zorgen
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
-  sender: Mama
+  kind: 0
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
+  sender: Mom
   senderColor: {r: 0.8, g: 0.6, b: 1, a: 1}
-  message: Alles wel goed lieverd? Je leek zo afwezig vanochtend. Laat iets weten.
+  message: Everything okay, sweetie? You seemed so distant this morning. Let me know.
   displayDuration: 5
   notificationSound: {fileID: 0}
   triggerHaptics: 1

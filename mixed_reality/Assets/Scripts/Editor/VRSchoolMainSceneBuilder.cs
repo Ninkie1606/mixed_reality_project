@@ -479,6 +479,10 @@ namespace VRSchool.Editor
             BuildLibrary(rooms, new RoomRect(0f, HallNorthZ, 8f, BackZ));
             BuildComputerLab(rooms, new RoomRect(8.2f, HallNorthZ, SideX, BackZ));
 
+            // klas A/B en de refter zijn al gedimd in hun room-prefab; hier alleen de lokalen die dit script zelf bouwt
+            foreach (var name in new[] { "Office", "TeachersRoom", "Library", "ComputerLab" })
+                VRSchoolTiles.DimRoom(rooms.Find(name));
+
             var deactivated = new[] { classA, classB, cafeteria }.Sum(DeactivateFacadeSide);
             log.AppendLine($"Lokalen: {rooms.childCount} ({string.Join(", ", rooms.Cast<Transform>().Select(t => t.name))}); " +
                            $"{deactivated} muurstukken/ramen/radiatoren aan de gevelkant van de room-prefabs gedeactiveerd");

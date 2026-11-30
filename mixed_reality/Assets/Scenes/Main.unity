@@ -266,7 +266,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2308,6 +2308,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1949918944386925349, guid: 72b3e71867a89344596402593d977638, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2375,7 +2379,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2991,6 +2995,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3826,6 +3834,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1221275474}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.049999952
@@ -4368,7 +4380,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4934,6 +4946,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5644,7 +5660,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7871,6 +7887,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8530,6 +8550,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9918,7 +9942,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12168,7 +12192,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -13111,7 +13135,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -15282,6 +15306,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -18437,6 +18465,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1492093795}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -18480,6 +18512,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -20128,7 +20176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -21242,6 +21290,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -22877,6 +22929,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24063,6 +24119,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24235,6 +24295,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1923408448}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.25
@@ -25238,7 +25302,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -27061,6 +27125,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -27205,6 +27273,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -29077,6 +29149,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -29546,6 +29622,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -29589,6 +29669,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -29714,6 +29810,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -30470,7 +30570,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -31280,7 +31380,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -32489,6 +32589,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -35057,7 +35161,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -35527,6 +35631,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -36628,6 +36736,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -36929,6 +37041,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 872697473}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.07500005
@@ -38780,7 +38896,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -40536,6 +40652,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1923408448}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -41503,6 +41623,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -41632,7 +41756,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -42838,7 +42962,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -43662,6 +43786,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -44262,6 +44390,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -45924,6 +46056,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -45967,6 +46103,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -46626,6 +46778,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -47903,6 +48059,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -47970,7 +48130,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -48379,6 +48539,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -48422,6 +48586,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -48671,7 +48851,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -49323,7 +49503,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -50768,7 +50948,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -51129,6 +51309,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -51191,6 +51375,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -52827,7 +53015,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -53244,6 +53432,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1492093795}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -53287,6 +53479,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -53536,7 +53744,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -53975,7 +54183,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -54726,6 +54934,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1582134766}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.049999952
@@ -56646,7 +56858,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -59606,7 +59818,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hoe gaat het echt met je?
+  m_text: how are you really doing?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -59930,6 +60142,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -60977,6 +61193,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2131052847078081570, guid: 25a5df0ae92f9f84caeb4eee0fa73297, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -61877,6 +62097,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2131052847078081570, guid: 25a5df0ae92f9f84caeb4eee0fa73297, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -61895,6 +62119,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1492093795}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -61938,6 +62166,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -62789,6 +63033,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -64166,6 +64414,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -64699,6 +64951,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -64922,7 +65178,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -65259,7 +65515,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -65440,7 +65696,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -65616,6 +65872,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -67270,7 +67530,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -68370,7 +68630,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -69409,6 +69669,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1582134766}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.875
@@ -70654,6 +70918,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2131052847078081570, guid: 25a5df0ae92f9f84caeb4eee0fa73297, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -71953,6 +72221,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -73279,6 +73551,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1949918944386925349, guid: 72b3e71867a89344596402593d977638, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -74914,6 +75190,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -75555,6 +75835,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -77045,7 +77329,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -78393,6 +78677,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -81439,6 +81727,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -81739,7 +82031,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -82084,7 +82376,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -83341,6 +83633,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -84285,6 +84581,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -84569,6 +84869,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -84928,6 +85232,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -84971,6 +85279,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -85855,6 +86179,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 872697473}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.375
@@ -86882,6 +87210,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -87707,6 +88039,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -88544,7 +88880,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -89007,6 +89343,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -89025,6 +89365,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 416301914}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -89068,6 +89412,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -90379,7 +90739,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -92476,7 +92836,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -92657,7 +93017,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -93183,6 +93543,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 416301914}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -93226,6 +93590,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -94481,6 +94861,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -97614,6 +97998,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 416301914}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -97657,6 +98045,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -99732,6 +100136,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -99935,7 +100343,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -100767,6 +101175,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -100810,6 +101222,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -101058,7 +101486,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -101852,7 +102280,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -102059,6 +102487,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -104000,6 +104432,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -104044,6 +104480,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -104062,6 +104514,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1492093795}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -104105,6 +104561,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -104349,6 +104821,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -105926,7 +106402,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -107284,7 +107760,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -108712,6 +109188,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -109513,6 +109993,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -109817,6 +110301,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2131052847078081570, guid: 25a5df0ae92f9f84caeb4eee0fa73297, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -110584,6 +111072,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -110627,6 +111119,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -111440,7 +111948,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -114372,7 +114880,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -115627,6 +116135,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -115670,6 +116182,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -117835,7 +118363,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -119005,6 +119533,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -119134,7 +119666,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -120277,7 +120809,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -120458,7 +120990,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -123034,7 +123566,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -123929,7 +124461,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -124109,6 +124641,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -124568,6 +125104,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -124611,6 +125151,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -125018,7 +125574,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -125556,6 +126112,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -127124,6 +127684,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -129881,7 +130445,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -130214,7 +130778,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hoe gaat het echt met je?
+  m_text: how are you really doing?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -130811,6 +131375,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1221275474}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.5
@@ -132459,6 +133027,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -133046,7 +133618,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hoe gaat het echt met je?
+  m_text: how are you really doing?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -133865,6 +134437,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -134666,7 +135242,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -139532,6 +140108,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -141330,6 +141910,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1221275474}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.875
@@ -141535,7 +142119,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -141778,7 +142362,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -143033,7 +143617,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -144308,6 +144892,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -144622,6 +145210,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -144665,6 +145257,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -144728,6 +145336,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -144974,6 +145586,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -145212,6 +145828,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1492093795}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -145255,6 +145875,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -146463,7 +147099,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -146595,6 +147231,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -146638,6 +147278,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -147746,6 +148402,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -147812,6 +148472,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -147969,7 +148633,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -151542,6 +152206,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 416301914}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -151585,6 +152253,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -151890,6 +152574,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -151933,6 +152621,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -153054,7 +153758,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -153878,6 +154582,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -155063,6 +155771,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -155106,6 +155818,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -156450,7 +157178,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -157312,7 +158040,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -157871,6 +158599,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 872697473}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -160542,7 +161274,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -161487,6 +162219,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -161505,6 +162241,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -161548,6 +162288,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -163610,6 +164366,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -166576,6 +167336,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -166686,6 +167450,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 416301914}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -166729,6 +167497,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -167138,7 +167922,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -167894,7 +168678,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -168140,6 +168924,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -168609,6 +169397,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -169454,6 +170246,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -169587,7 +170383,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -169957,7 +170753,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -170579,7 +171375,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hoe gaat het echt met je?
+  m_text: how are you really doing?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -172016,6 +172812,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -172230,6 +173030,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -172478,7 +173282,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -173099,7 +173903,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -178016,7 +178820,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -180324,7 +181128,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -181373,7 +182177,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -182136,6 +182940,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -182203,7 +183011,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -184433,6 +185241,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -184476,6 +185288,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -184720,6 +185548,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -186402,7 +187234,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -186897,7 +187729,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -187477,7 +188309,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -189969,6 +190801,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -190998,7 +191834,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -193514,6 +194350,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -193858,7 +194698,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -194530,6 +195370,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1492093795}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -194573,6 +195417,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -197990,7 +198850,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -199715,6 +200575,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -204271,7 +205135,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hoe gaat het echt met je?
+  m_text: how are you really doing?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -207624,6 +208488,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -207733,6 +208601,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1647477649}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -207776,6 +208648,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -208580,7 +209468,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -208929,7 +209817,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -211023,6 +211911,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -211066,6 +211958,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -211175,6 +212083,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1923408448}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 3
@@ -211774,6 +212686,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -212034,6 +212950,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 416301914}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -212077,6 +212997,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -214638,7 +215574,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hoe gaat het echt met je?
+  m_text: how are you really doing?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -215070,6 +216006,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1582134766}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.5
@@ -216989,7 +217929,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -217741,6 +218681,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1949918944386925349, guid: 72b3e71867a89344596402593d977638, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -218445,7 +219389,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -220382,7 +221326,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hoe gaat het echt met je?
+  m_text: how are you really doing?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -220739,6 +221683,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -223762,7 +224710,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -224528,6 +225476,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -226341,7 +227293,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: hoe gaat het echt met je?
+  m_text: how are you really doing?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -229006,7 +229958,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -230770,6 +231722,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1923408448}
     m_Modifications:
+    - target: {fileID: 2841133128187954020, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     - target: {fileID: 3974030135566481419, guid: 1d1854732889dfe4abab6d4373ac6c9c, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.25
@@ -235847,7 +236803,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -238045,6 +239001,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -239278,7 +240238,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: doorspoelen aub
+  m_text: pls flush
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -241098,7 +242058,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -241530,6 +242490,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -246469,6 +247433,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 579220374}
     m_Modifications:
+    - target: {fileID: 1060719511750947469, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 634e4dbd576fab2448ffa329b6249903, type: 2}
     - target: {fileID: 1565162183553323864, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_Name
       value: SM_Build_Light_TL
@@ -246512,6 +247480,22 @@ PrefabInstance:
     - target: {fileID: 2230198919984466402, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.g
+      value: 0.93
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Color.r
+      value: 0.85
+      objectReference: {fileID: 0}
+    - target: {fileID: 9109735225913791995, guid: 3ebbd01dd3715ea4181811385e79a10e, type: 3}
+      propertyPath: m_Intensity
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -246580,7 +247564,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -247241,7 +248225,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -249651,7 +250635,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 4B was hier
+  m_text: 4B was here
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -250897,6 +251881,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -251842,6 +252830,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1949918944386925349, guid: 72b3e71867a89344596402593d977638, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -252097,6 +253089,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8987352781533874052, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -252233,6 +253229,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2131052847078081570, guid: 25a5df0ae92f9f84caeb4eee0fa73297, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

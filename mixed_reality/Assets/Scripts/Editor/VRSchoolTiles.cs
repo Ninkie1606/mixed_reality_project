@@ -225,8 +225,11 @@ namespace VRSchool.Editor
                         mats[i] = to;
                         changed = true;
                     }
-                if (changed)
-                    r.sharedMaterials = mats;
+                if (!changed)
+                    continue;
+                r.sharedMaterials = mats;
+                if (PrefabUtility.IsPartOfPrefabInstance(r))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(r);
             }
         }
 
@@ -238,8 +241,32 @@ namespace VRSchool.Editor
             {
                 ReplaceMaterial(tl, "M_Emissive_Light", cold);
                 foreach (var light in tl.GetComponentsInChildren<Light>(true))
+                {
                     light.color = ColdLightColor;
+                    if (PrefabUtility.IsPartOfPrefabInstance(light))
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(light);
+                }
             }
+        }
+
+        // Lichtsterkte in de gedimde lokalen (de kitlamp staat op 1,5).
+        const float DimLightIntensity = 0.7f;
+
+        /// <summary>
+        /// Maakt een lokaal even koel en donker als de toiletten: koude TL-buizen, zwakker koud licht en koude muurverf.
+        /// De lichtsterkte is een vaste waarde, dus opnieuw uitvoeren is veilig.
+        /// </summary>
+        public static void DimRoom(Transform room)
+        {
+            var ceiling = room.Find("Ceiling");
+            CoolLights(ceiling);
+            foreach (var light in ceiling.GetComponentsInChildren<Light>(true))
+            {
+                light.intensity = DimLightIntensity;
+                if (PrefabUtility.IsPartOfPrefabInstance(light))
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(light);
+            }
+            ReplaceMaterial(room, "M_Wall_Paint_White", AssetDatabase.LoadAssetAtPath<Material>(PaintColdPath));
         }
 
         /// <summary>

@@ -214,6 +214,8 @@ namespace VRSchool.Editor
                     cork.rotation * Quaternion.AngleAxis(Range(rng, -8f, 8f), Vector3.forward));
             Spawn("SM_Class_CoatRack", side, new Vector3(W - Face, 1.65f, 4.7f), toWest);
 
+            VRSchoolTiles.EnsureAssets(log);
+            VRSchoolTiles.DimRoom(room);   // zelfde donkere, koele sfeer als de toiletten
             VRSchoolRoomSync.SaveRoomPrefabAndConnect(room.gameObject, VRSchoolRoomSync.ClassroomPrefabPath, log);
             BuildShowcase(new Vector3(0f, 0f, -3f), Assets.Select(a => a.Prefab));
             PlaceXROrigin(scene, new Vector3(5f, 0f, 0.8f), Quaternion.identity, log);

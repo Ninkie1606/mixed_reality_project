@@ -26,11 +26,11 @@ namespace VRSchool.Editor
                 AssetDatabase.CreateFolder("Assets/_Project/Data", "Notifications");
             }
 
-            CreateOrUpdateAsset("SMS_Fase1_Mama_Ochtend", "Mama", new Color(0.3f, 0.7f, 1f), "Vergeet je lunchpakket niet! Veel succes vandaag op school x", 4.5f);
-            CreateOrUpdateAsset("SMS_Fase2_Lucas_Gang", "Lucas", new Color(0.4f, 0.9f, 0.5f), "Waar zit je? De bel is al gegaan, les begint!", 4f);
-            CreateOrUpdateAsset("SMS_Fase3_Groepswerk_Stress", "Klasgroep", new Color(1f, 0.45f, 0.35f), "Heb je jouw deel van de presentatie al af? We wachten nog steeds...", 5f);
-            CreateOrUpdateAsset("SMS_Fase3_Mama_Zorgen", "Mama", new Color(0.8f, 0.6f, 1f), "Alles wel goed lieverd? Je leek zo afwezig vanochtend. Laat iets weten.", 5f);
-            CreateOrUpdateAsset("SMS_Fase5_Lichtpunt_Steun", "Vriend(in)", new Color(1f, 0.85f, 0.4f), "Geen stress voor vandaag. Laat maar weten als je even wilt praten, er is geen haast.", 5.5f);
+            CreateOrUpdateAsset("SMS_Fase1_Mama_Ochtend", "Mom", new Color(0.3f, 0.7f, 1f), "Don't forget your lunch! Good luck at school today x", 4.5f);
+            CreateOrUpdateAsset("SMS_Fase2_Lucas_Gang", "Lucas", new Color(0.4f, 0.9f, 0.5f), "Where are you? The bell already rang, class is starting!", 4f);
+            CreateOrUpdateAsset("SMS_Fase3_Groepswerk_Stress", "Class group", new Color(1f, 0.45f, 0.35f), "Have you finished your part of the presentation? We're still waiting...", 5f);
+            CreateOrUpdateAsset("SMS_Fase3_Mama_Zorgen", "Mom", new Color(0.8f, 0.6f, 1f), "Everything okay, sweetie? You seemed so distant this morning. Let me know.", 5f);
+            CreateOrUpdateAsset("SMS_Fase5_Lichtpunt_Steun", "Friend", new Color(1f, 0.85f, 0.4f), "No stress about today. Let me know if you want to talk, there's no rush.", 5.5f);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();

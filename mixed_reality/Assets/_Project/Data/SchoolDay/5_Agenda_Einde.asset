@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
   sender: Agenda
   senderColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
-  message: "15:40 \xB7 Einde lesdag"
+  message: "15:40 \xB7 Einde lesdag, naar de uitgang"
   displayDuration: 3.5
   notificationSound: {fileID: 0}
   triggerHaptics: 1

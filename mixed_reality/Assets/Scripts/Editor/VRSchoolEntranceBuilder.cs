@@ -111,8 +111,8 @@ namespace VRSchool.Editor
             dof.gaussianMaxRadius.Override(1.5f);
             dof.highQualitySampling.Override(false);
             var vignette = Override<Vignette>(profile);
-            vignette.intensity.Override(0.4f);
-            vignette.smoothness.Override(0.5f);
+            vignette.intensity.Override(0.3f);
+            vignette.smoothness.Override(0.8f);   // zacht verloop, geen harde rand in de headset
             EditorUtility.SetDirty(profile);
             log.AppendLine($"Volumeprofiel: {ProfilePath} (Depth of Field Gaussian + Vignette)");
             return profile;

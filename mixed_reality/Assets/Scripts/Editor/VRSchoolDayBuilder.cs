@@ -1,10 +1,8 @@
 using System.Linq;
 using System.Text;
-using TMPro;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEngine;
-using UnityEngine.UI;
 using VRSchool.Gameplay;
 using VRSchool.Notifications;
 
@@ -12,8 +10,8 @@ namespace VRSchool.Editor
 {
     /// <summary>
     /// Zet de schooldag (scenario "Mixed Reality - Ideeën") in Main: SchoolDay met 4 stappen
-    /// (klas → eetzaal → toilet → gang), de berichten als NotificationData en een telefoon-HUD met de
-    /// notificatie-componenten (NotificationManager + NotificationHUDView + LazyFollowHUD).
+    /// (klas → eetzaal → toilet → gang) en de berichten als NotificationData.
+    /// De meldingen zelf (NotificationManager, banner en 3D-gsm) komen uit VRSchoolGsmSetup.
     /// Berichten in Assets/_Project/Data/SchoolDay worden alleen aangemaakt als ze nog niet bestaan:
     /// tekst die het team in de Inspector aanpast, blijft bij een rebuild staan.
     /// Teksten zonder bron in het scenario (Agenda, enkele gedachten) zijn voorlopig en mogen vervangen worden.
@@ -31,7 +29,6 @@ namespace VRSchool.Editor
         public static void Add(Transform systems, StringBuilder log)
         {
             EnsureFolder();
-            AddPhoneHud(systems);
 
             var go = new GameObject("SchoolDay");
             go.transform.SetParent(systems, false);
@@ -52,7 +49,8 @@ namespace VRSchool.Editor
                     Msg("1_Lucas_WaarBlijfJe", "Lucas", Friend, "Bro, waar blijf je? We zijn al op school."),
                     Msg("1_Agenda_Les", "Agenda", Agenda, "08:30 · Les in lokaal A"),
                 },
-                Area(areas, "Area_Klas_Bank", new Vector3(-4.5f, 0f, 20.65f), new Vector2(0.9f, 0.9f)),
+                // alle schoolbanken en stoelen van lokaal A: overal tussen de banken telt
+                Area(areas, "Area_Klas_Banken", new Vector3(-5.3f, 0f, 21.0f), new Vector2(4.8f, 7.0f)),
                 new[]
                 {
                     Msg("2_Klasgenoot_Opdracht", "Klasgenoot", Classmate, "Heb jij de opdracht begrepen?"),
@@ -67,8 +65,8 @@ namespace VRSchool.Editor
                     Msg("3_Agenda_Middag", "Agenda", Agenda, "12:05 · Middagpauze, refter"),
                     Msg("3_Lucas_KomZitten", "Lucas", Friend, "Kom je bij ons zitten?"),
                 },
-                // tafel + stoelen aan beide kanten + de gang ernaast (x -12,75): daar sta je als je aanschuift
-                Area(areas, "Area_Eetzaal_LegeTafel", new Vector3(-14.2f, 0f, 39.7f), new Vector2(2.9f, 3f)),
+                // de hele eetzaal met alle tafels: elke tafel of stoel telt
+                Area(areas, "Area_Eetzaal_Tafels", new Vector3(-12.0f, 0f, 36.25f), new Vector2(6.8f, 9.6f)),
                 new[]
                 {
                     Msg("3_Lucas_Anders", "Lucas", Friend, "Je bent de laatste tijd precies anders. Is er iets?"),
@@ -76,13 +74,15 @@ namespace VRSchool.Editor
                 },
                 15f);
 
-            // Scène 4: toilethokje
+            // Scène 4: toilethokjes (westelijke rij van 3 + het oostelijke hokje, één gebied uit twee boxen)
+            var toiletArea = Area(areas, "Area_Toilet_Hokjes", new Vector3(-4.95f, 0f, 37.0f), new Vector2(1.5f, 2.7f));
+            AddBox(toiletArea, new Vector3(-1.05f, 0f, 38.0f), new Vector2(1.5f, 0.9f));
             SetStep(steps.GetArrayElementAtIndex(2), "Toilet",
                 new[]
                 {
-                    Msg("4_Gedachte_Weg", "Gedachte", Thought, "Ik moet hier even weg."),
+                    Msg("4_Gedachte_Weg", "Gedachte", Thought, "Ik moet hier even weg. Naar de toiletten."),
                 },
-                Area(areas, "Area_Toilet_Hokje", new Vector3(-5.0f, 0f, 37.9f), new Vector2(1.3f, 0.85f)),
+                toiletArea,
                 new[]
                 {
                     Msg("4_Mama_HoeGaatHet", "Mama", Mama, "Hoe gaat het op school, lieverd?"),
@@ -95,11 +95,12 @@ namespace VRSchool.Editor
             SetStep(steps.GetArrayElementAtIndex(3), "Gang",
                 new[]
                 {
-                    Msg("5_Agenda_Einde", "Agenda", Agenda, "15:40 · Einde lesdag"),
+                    Msg("5_Agenda_Einde", "Agenda", Agenda, "15:40 · Einde lesdag, naar de uitgang"),
                     Msg("5_Lucas_Voetbal", "Lucas", Friend, "Ga je straks mee voetballen?"),
                     Msg("5_Lucas_Missen", "Lucas", Friend, "Je zegt tegenwoordig altijd nee. We missen je, man."),
                 },
-                Area(areas, "Area_Gang_Oost", new Vector3(13.5f, 0f, 28.1f), new Vector2(3f, 4f)),
+                // de hele hoofdgang: waar je ook staat in de gang telt
+                Area(areas, "Area_Gang", new Vector3(0.0f, 0f, 28.1f), new Vector2(32.0f, 4.2f)),
                 new[]
                 {
                     Msg("5_Gedachte_NietAlleen", "Gedachte", Thought, "Misschien hoef ik dit niet alleen te dragen."),
@@ -149,6 +150,15 @@ namespace VRSchool.Editor
             return box;
         }
 
+        /// <summary>Voegt een extra box toe aan het gebied (zelfde object, zelfde hoogte als Area).</summary>
+        static void AddBox(BoxCollider area, Vector3 floor, Vector2 sizeXZ)
+        {
+            var box = area.gameObject.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = area.transform.InverseTransformPoint(floor + Vector3.up * 1.5f);
+            box.size = new Vector3(sizeXZ.x, 3f, sizeXZ.y);
+        }
+
         static NotificationData Msg(string file, string sender, Color color, string text)
         {
             var path = $"{Folder}/{file}.asset";
@@ -174,70 +184,6 @@ namespace VRSchool.Editor
                     AssetDatabase.CreateFolder(current, part);
                 current = $"{current}/{part}";
             }
-        }
-
-        /// <summary>
-        /// Telefoon-HUD: wereld-canvas dat zacht voor de speler meebeweegt (LazyFollowHUD), met één berichtpaneel
-        /// (NotificationHUDView) en de NotificationManager die de wachtrij afhandelt.
-        /// </summary>
-        static void AddPhoneHud(Transform systems)
-        {
-            var root = new GameObject("PhoneHUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
-            root.transform.SetParent(systems, false);
-            var canvas = root.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            var rect = (RectTransform)root.transform;
-            rect.sizeDelta = new Vector2(420f, 150f);
-            // Dichtbij (0,55 m): op 1,25 m (standaard) verdwijnt het paneel achter een deur of muur vlak voor de speler.
-            // Paneel 0,25 m breed: ongeveer 25° in beeld.
-            rect.localScale = Vector3.one * 0.0006f;
-            var follow = new SerializedObject(root.AddComponent<LazyFollowHUD>());
-            follow.FindProperty("distance").floatValue = 0.55f;
-            follow.FindProperty("heightOffset").floatValue = -0.1f;
-            follow.FindProperty("lateralOffset").floatValue = 0.07f;
-            follow.ApplyModifiedPropertiesWithoutUndo();
-
-            var panel = new GameObject("Message", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
-            panel.transform.SetParent(root.transform, false);
-            var panelRect = (RectTransform)panel.transform;
-            panelRect.anchorMin = Vector2.zero;
-            panelRect.anchorMax = Vector2.one;
-            panelRect.offsetMin = panelRect.offsetMax = Vector2.zero;
-            panel.GetComponent<Image>().color = new Color(0.06f, 0.07f, 0.09f, 0.9f);
-
-            var sender = Text(panel.transform, "Sender", 30f, FontStyles.Bold, new Vector2(0f, 0.62f), Vector2.one);
-            var message = Text(panel.transform, "Body", 24f, FontStyles.Normal, Vector2.zero, new Vector2(1f, 0.64f));
-
-            var view = panel.AddComponent<NotificationHUDView>();
-            var vso = new SerializedObject(view);
-            vso.FindProperty("canvasGroup").objectReferenceValue = panel.GetComponent<CanvasGroup>();
-            vso.FindProperty("panelTransform").objectReferenceValue = panelRect;
-            vso.FindProperty("senderText").objectReferenceValue = sender;
-            vso.FindProperty("messageText").objectReferenceValue = message;
-            vso.ApplyModifiedPropertiesWithoutUndo();
-
-            var manager = root.AddComponent<NotificationManager>();
-            var mso = new SerializedObject(manager);
-            mso.FindProperty("hudView").objectReferenceValue = view;
-            mso.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        static TextMeshProUGUI Text(Transform parent, string name, float size, FontStyles style, Vector2 anchorMin, Vector2 anchorMax)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            var rect = (RectTransform)go.transform;
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = new Vector2(20f, 12f);
-            rect.offsetMax = new Vector2(-20f, -10f);
-            var text = go.AddComponent<TextMeshProUGUI>();
-            text.fontSize = size;
-            text.fontStyle = style;
-            text.color = Color.white;
-            text.textWrappingMode = TextWrappingModes.Normal;
-            text.alignment = TextAlignmentOptions.TopLeft;
-            return text;
         }
     }
 }

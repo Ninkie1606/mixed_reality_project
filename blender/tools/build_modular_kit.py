@@ -458,8 +458,15 @@ def railing(name, coll):
 
 def window_glass(name, coll):
     # Past in de opening van SM_Build_Wall_Window (binnen het kader): plaatsen op (0.35, 0, 0.95).
+    # Raamvleugel: scharnier links (oorsprong), vleugel loopt naar +X; dun kader en een greep aan de vrije rand (-Y = kamerzijde).
     mb = MB()
-    mb.box((0, -0.005, 0), (1.3, 0.005, 1.1), "M_Glass")
+    w, h, f = 1.3, 1.1, 0.03
+    mb.box((f, -0.004, f), (w - f, 0.004, h - f), "M_Glass", skip=('-x', '+x', '-z', '+z'))
+    mb.box((0, -0.012, 0), (w, 0.012, f), "M_Metal_White")
+    mb.box((0, -0.012, h - f), (w, 0.012, h), "M_Metal_White")
+    mb.box((0, -0.012, f), (f, 0.012, h - f), "M_Metal_White", skip=('-z', '+z'))
+    mb.box((w - f, -0.012, f), (w, 0.012, h - f), "M_Metal_White", skip=('-z', '+z'))
+    mb.box((w - 0.09, -0.045, h / 2 - 0.05), (w - 0.07, -0.012, h / 2 + 0.05), "M_Metal_Chrome", skip=('+y',))
     return mb.finish(name, coll)
 
 

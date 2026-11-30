@@ -27,7 +27,7 @@ from mathutils import Matrix, Vector
 
 KIT_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals()
                           else r"C:\0_school\3deJaar\Mixed_Reality\project\blender\tools", "build_modular_kit.py")
-kit = {"__name__": "build_modular_kit"}
+kit = {"__name__": "build_modular_kit", "__file__": KIT_SCRIPT}
 exec(open(KIT_SCRIPT, encoding="utf-8").read(), kit)
 MB = kit["MB"]
 
@@ -196,16 +196,29 @@ def projector_screen(name, coll):
 
 
 def cabinet(name, coll):
+    # Kast 1,0 x 0,45 x 1,0 m, hol met een tussenschap; twee deuren als children (_Door_L scharniert links, _Door_R rechts).
     mb = MB()
-    W, D, H = 1.0, 0.45, 1.0
-    mb.box((-W / 2, -D / 2 + 0.02, 0.05), (W / 2, D / 2, H - 0.02), "M_Wood_Light")
+    W, D, H, t = 1.0, 0.45, 1.0, 0.02
+    yf = -D / 2 + 0.02                                                       # voorkant van de kast (deuren ervoor)
+    mb.box((-W / 2, yf, 0.05), (-W / 2 + t, D / 2, H - 0.02), "M_Wood_Light")   # zijwanden
+    mb.box((W / 2 - t, yf, 0.05), (W / 2, D / 2, H - 0.02), "M_Wood_Light")
+    mb.box((-W / 2 + t, D / 2 - t, 0.05), (W / 2 - t, D / 2, H - 0.02), "M_Wood_Light")          # achterwand
+    for z in (0.05, 0.5):                                                                          # bodem en tussenschap
+        mb.box((-W / 2 + t, yf, z), (W / 2 - t, D / 2 - t, z + t), "M_Wood_Light")
     mb.box((-W / 2 + 0.02, -D / 2 + 0.03, 0), (W / 2 - 0.02, D / 2 - 0.02, 0.05), "M_Plastic_Black", skip=('-z', '+z'))
     mb.box((-W / 2 - 0.01, -D / 2 - 0.005, H - 0.02), (W / 2 + 0.01, D / 2 + 0.005, H), "M_Wood_Light")
-    for x0, x1 in ((-W / 2 + 0.005, -0.0025), (0.0025, W / 2 - 0.005)):
-        mb.box((x0, -D / 2, 0.06), (x1, -D / 2 + 0.02, H - 0.03), "M_Wood_Light", skip=('+y',))
-    for x in (-0.04, 0.04):
-        mb.box((x - 0.006, -D / 2 - 0.025, H / 2 - 0.08), (x + 0.006, -D / 2, H / 2 + 0.08), "M_Metal_Chrome", skip=('+y',))
-    return mb.finish(name, coll)
+    root = mb.finish(name, coll)
+
+    dw, dh = W / 2 - 0.005 - 0.0025, H - 0.03 - 0.06
+    mb = MB()
+    mb.box((0, -0.02, 0), (dw, 0, dh), "M_Wood_Light")
+    mb.box((dw - 0.046, -0.045, dh / 2 - 0.08), (dw - 0.034, -0.02, dh / 2 + 0.08), "M_Metal_Chrome", skip=('+y',))
+    child(mb, name + "_Door_L", coll, root, location=(-W / 2 + 0.005, -D / 2 + 0.02, 0.06))
+    mb = MB()
+    mb.box((-dw, -0.02, 0), (0, 0, dh), "M_Wood_Light")
+    mb.box((-dw + 0.034, -0.045, dh / 2 - 0.08), (-dw + 0.046, -0.02, dh / 2 + 0.08), "M_Metal_Chrome", skip=('+y',))
+    child(mb, name + "_Door_R", coll, root, location=(W / 2 - 0.005, -D / 2 + 0.02, 0.06))
+    return root
 
 
 def bookshelf(name, coll, W=0.9, D=0.32, H=1.8, shelves=4, mat="M_Wood_Light"):

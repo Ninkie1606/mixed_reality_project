@@ -21,7 +21,7 @@ namespace VRSchool.Editor
         Light,              // statisch + baked Point Light
         Door,               // SwingDoor + kinematic Rigidbody
         DoubleDoor,         // SwingDoor per blad
-        Handle,             // XRSimpleInteractable
+        Handle,             // enkel BoxCollider; wordt in een deur genest en hoort bij de interactable van die deur
         Grab,               // Rigidbody + XRGrabInteractable, BoxCollider
         GrabRound,          // idem, CapsuleCollider langs de langste as
         Pinned,             // grab-prop die blijft hangen (kinematic), bv. briefje op prikbord
@@ -32,6 +32,10 @@ namespace VRSchool.Editor
         HingedCabinet,      // kast statisch + MeshCollider (open binnenruimte), elke *_Door* child: SwingDoor + XRSimpleInteractable
                             // (lockers, microgolf, cabine, ingangsdeuren, poort); *_R = gespiegeld blad, draait de andere kant op
         StreetLight,        // statisch, BoxCollider + Point Light bovenaan (lantaarnpaal)
+        Switch,             // lichtschakelaar: XRSimpleInteractable + LightSwitch (schakelt LightFixtures in de ruimte)
+        ToggleScreen,       // scherm/bord: XRSimpleInteractable + ScreenToggle (emissie van M_Screen aan/uit)
+        Fixture,            // sanitair/automaat/fontein: knop-, kraan-, deksel- en klep-children + ButtonFx/HingeLid (zie ConfigureFixture)
+        Chair,              // stoel: Rigidbody + XRGrabInteractable + PushableChair (te pakken en weg te duwen)
     }
 
     /// <summary>Eén asset: prefabnaam, bronmodel (FBX), categorie (submap onder Art/ en Prefabs/) en Kind.</summary>
@@ -141,6 +145,7 @@ namespace VRSchool.Editor
             ["SM_Prop_Pen"] = 0.02f, ["SM_Prop_Pencil"] = 0.01f, ["SM_Prop_Eraser"] = 0.02f, ["SM_Prop_Ruler"] = 0.03f,
             ["SM_Prop_Calculator"] = 0.15f, ["SM_Prop_PencilCase"] = 0.25f, ["SM_Prop_Backpack_A"] = 3f,
             ["SM_Prop_Backpack_B"] = 3f, ["SM_Prop_WaterBottle"] = 0.6f, ["SM_Prop_Chalk"] = 0.01f, ["SM_Prop_Marker"] = 0.02f,
+            ["SM_Class_Chair_A"] = 3f, ["SM_Cafe_Chair"] = 3f, ["SM_Class_OfficeChair"] = 6f,
             ["SM_Prop_Trophy_A"] = 0.8f, ["SM_Prop_Trophy_B"] = 0.5f, ["SM_Prop_Tray"] = 0.4f, ["SM_Prop_LunchBox"] = 0.4f,
         };
 
@@ -318,9 +323,9 @@ namespace VRSchool.Editor
                     break;
 
                 case Kind.Handle:
+                    // Geen eigen interactable: de colliders van de klink horen bij de interactable van het deurblad.
                     foreach (var mf in meshes)
                         FitBox(mf);
-                    go.AddComponent<XRSimpleInteractable>();
                     break;
 
                 case Kind.Door:
@@ -333,14 +338,14 @@ namespace VRSchool.Editor
                         AddChildPrefab(go.transform, "SM_Build_DoorHandle", "Handle_Front", B2U(0.82f, -0.02f, 1.05f), Quaternion.identity);
                         AddChildPrefab(go.transform, "SM_Build_DoorHandle", "Handle_Back", B2U(0.82f, 0.02f, 1.05f), Quaternion.Euler(180f, 0f, 0f));
                     }
-                    else
-                    {
-                        go.AddComponent<XRSimpleInteractable>();   // paniekbalk / blad zelf
-                    }
+                    // Elke deur reageert op het hele blad (incl. klinken / paniekbalk).
+                    go.AddComponent<XRSimpleInteractable>();
                     // Klasdeur draait naar de kamerzijde (Blender -Y), nooddeur naar buiten.
                     var swing = go.AddComponent<SwingDoor>();
                     if (go.name == "SM_Build_Door_Emergency")
                         SetOpenAngle(swing, -95f);
+                    else if (go.name == "SM_Build_Window_Glass")
+                        SetOpenAngle(swing, 80f);   // raamvleugel: scharnier links, draait de kamer in
                     break;
 
                 case Kind.DoubleDoor:
@@ -370,11 +375,13 @@ namespace VRSchool.Editor
 
                 case Kind.LaptopOpen:
                 case Kind.LaptopClosed:
-                    if (asset.Kind == Kind.LaptopOpen)
-                        OpenLid(go);
                     foreach (var mf in meshes)
                         FitBox(mf);
                     MakeGrabbable(go, false);
+                    // Deksel klapt open/dicht met de trigger (activate) terwijl je de laptop vasthoudt.
+                    var lid = go.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith("_Lid")).gameObject;
+                    var laptopHinge = AddHinge(lid, go, up: true);
+                    laptopHinge.UseActivate(go.GetComponent<XRGrabInteractable>(), asset.Kind == Kind.LaptopOpen);
                     break;
 
                 case Kind.Clock:
@@ -391,7 +398,38 @@ namespace VRSchool.Editor
                         FitBox(mf);
                     SetStatic(go, false);
                     foreach (var cloth in go.GetComponentsInChildren<Transform>().Where(t => t.name.EndsWith("_Cloth")))
+                    {
                         GameObjectUtility.SetStaticEditorFlags(cloth.gameObject, 0);
+                        cloth.gameObject.AddComponent<XRSimpleInteractable>();
+                    }
+                    go.AddComponent<ProjectorScreenPull>();
+                    break;
+
+                case Kind.Switch:
+                    foreach (var mf in meshes)
+                        FitBox(mf);
+                    SetStatic(go, false);
+                    go.AddComponent<XRSimpleInteractable>();
+                    go.AddComponent<LightSwitch>();
+                    break;
+
+                case Kind.ToggleScreen:
+                    foreach (var mf in meshes)
+                        FitBox(mf);
+                    SetStatic(go, false);   // materiaalinstanties, dus niet batchen
+                    go.AddComponent<XRSimpleInteractable>();
+                    go.AddComponent<ScreenToggle>();
+                    break;
+
+                case Kind.Chair:
+                    foreach (var mf in meshes)
+                        FitBox(mf);
+                    MakeGrabbable(go, false);
+                    go.AddComponent<PushableChair>();
+                    break;
+
+                case Kind.Fixture:
+                    ConfigureFixture(go);
                     break;
 
                 case Kind.HingedCabinet:
@@ -424,6 +462,140 @@ namespace VRSchool.Editor
             }
         }
 
+        // ------------------------------------------------------------------ fixtures (sanitair, automaat, fontein)
+
+        static readonly string[] ButtonParts = { "_Button", "_Tap", "_FlushButton" };
+
+        static void ConfigureFixture(GameObject go)
+        {
+            SetStatic(go, true);
+            Transform button = null, lid = null, flap = null;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                var n = mf.name;
+                var isButton = ButtonParts.Any(n.EndsWith);
+                var isLid = n.EndsWith("_Lid");
+                var isFlap = n.EndsWith("_Flap");
+                if (!isButton && !isLid && !isFlap)
+                {
+                    FitBox(mf);
+                    continue;
+                }
+                var part = mf.gameObject;
+                GameObjectUtility.SetStaticEditorFlags(part, 0);
+                FitBox(mf);
+                part.AddComponent<Rigidbody>().isKinematic = true;
+                part.AddComponent<XRSimpleInteractable>();
+                if (isButton) button = part.transform;
+                if (isLid) { lid = part.transform; AddHinge(part, go, up: true); }
+                if (isFlap) { flap = part.transform; AddHinge(part, go, up: false); }
+            }
+
+            // Zonder knop reageert het hele object (bv. handendroger met sensor).
+            if (button == null && lid == null && flap == null)
+                go.AddComponent<XRSimpleInteractable>();
+
+            var fx = go.AddComponent<ButtonFx>();
+            switch (go.name)
+            {
+                case "SM_WC_Toilet":
+                    fx.Setup(button, B2U(0f, 0f, -0.008f), null, 0.5f);
+                    break;
+                case "SM_WC_Sink":   // kraan: water aan/uit
+                    fx.Setup(button, Vector3.zero, AddFx(go, "Water", B2U(0f, -0.18f, 0.94f), B2U(0f, 0f, -1f),
+                        new Color(0.7f, 0.85f, 1f, 0.7f), 0.5f, 90f, 0.012f, 0.5f, 1f, 2f), 0f);
+                    break;
+                case "SM_WC_SoapDispenser":
+                    fx.Setup(button, B2U(0f, 0.008f, 0f), AddFx(go, "Soap", B2U(0f, -0.11f, -0.1f), B2U(0f, 0f, -1f),
+                        new Color(1f, 0.85f, 0.9f, 0.9f), 0.25f, 40f, 0.014f, 0.4f, 1f, 3f), 0.5f);
+                    break;
+                case "SM_WC_HandDryer":
+                    fx.Setup(null, Vector3.zero, AddFx(go, "Air", B2U(0f, -0.1f, -0.17f), B2U(0f, 0f, -1f),
+                        new Color(1f, 1f, 1f, 0.12f), 1.8f, 60f, 0.05f, 0.45f, 0f, 12f), 4f);
+                    break;
+                case "SM_Hall_WaterFountain":
+                    fx.Setup(button, B2U(0f, 0.01f, 0f), AddFx(go, "Water", B2U(0.08f, -0.11f, 0.98f), B2U(0f, -0.35f, 1f),
+                        new Color(0.7f, 0.85f, 1f, 0.7f), 1.1f, 90f, 0.012f, 0.6f, 1f, 2f), 3f);
+                    break;
+                case "SM_Hall_VendingMachine":
+                    fx.Setup(button, B2U(0f, 0.008f, 0f), null, 0f);
+                    var spawn = new GameObject("ProductSpawn").transform;
+                    spawn.SetParent(go.transform, false);
+                    spawn.localPosition = B2U(-0.075f, -0.9f, 0.2f);
+                    GameObject product = null;
+                    try { product = LoadPrefab("SM_Prop_WaterBottle"); } catch (System.ArgumentException) { /* Fase 2 nog niet gebouwd */ }
+                    go.AddComponent<VendingDispenser>().Setup(product, spawn, flap != null ? flap.GetComponent<HingeLid>() : null);
+                    break;
+                default:
+                    fx.Setup(button, Vector3.zero, null, 0f);
+                    break;
+            }
+        }
+
+        /// <summary>Hinge-script op een deksel/klep; de draairichting wordt gemeten (deksel omhoog, klep naar voren).</summary>
+        static HingeLid AddHinge(GameObject part, GameObject root, bool up)
+        {
+            var hinge = part.AddComponent<HingeLid>();
+            var t = part.transform;
+            var closed = t.localRotation;
+            var front = root.transform.TransformDirection(B2U(0f, -1f, 0f));
+            var best = 100f;
+            var bestScore = float.MinValue;
+            foreach (var angle in new[] { 100f, -100f })
+            {
+                t.localRotation = closed * Quaternion.AngleAxis(angle, Vector3.right);
+                var b = RendererBounds(part);
+                var score = up ? b.max.y : Vector3.Dot(b.center, front);
+                if (score > bestScore) { bestScore = score; best = angle; }
+            }
+            t.localRotation = closed;
+            hinge.SetOpenAngle(best);
+            return hinge;
+        }
+
+        static ParticleSystem AddFx(GameObject go, string name, Vector3 localPos, Vector3 localDir, Color color,
+            float speed, float rate, float size, float life, float gravity, float angle)
+        {
+            var fxGo = new GameObject("FX_" + name);
+            fxGo.transform.SetParent(go.transform, false);
+            fxGo.transform.localPosition = localPos;
+            fxGo.transform.localRotation = Quaternion.LookRotation(localDir);
+            var ps = fxGo.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.startColor = color;
+            main.startSpeed = speed;
+            main.startSize = size;
+            main.startLifetime = life;
+            main.gravityModifier = gravity;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 200;
+            var emission = ps.emission;
+            emission.rateOverTime = rate;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = angle;
+            shape.radius = 0.004f;
+            fxGo.GetComponent<ParticleSystemRenderer>().sharedMaterial = FxMaterial();
+            return ps;
+        }
+
+        static Material FxMaterial()
+        {
+            const string path = MaterialDir + "/M_FX_Particle.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat != null)
+                return mat;
+            EnsureFolder(MaterialDir);
+            mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit")) { name = "M_FX_Particle" };
+            mat.SetColor("_BaseColor", Color.white);
+            MakeTransparent(mat);
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
         static void MakeGrabbable(GameObject go, bool pinned)
         {
             var body = go.AddComponent<Rigidbody>();
@@ -432,19 +604,6 @@ namespace VRSchool.Editor
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             body.isKinematic = pinned;
             go.AddComponent<XRGrabInteractable>();
-        }
-
-        static void OpenLid(GameObject go)
-        {
-            // Draairichting meten i.p.v. raden: het deksel moet na het openen boven de basis uitsteken.
-            var lid = go.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith("_Lid"));
-            var closed = lid.localRotation;
-            foreach (var angle in new[] { 110f, -110f })
-            {
-                lid.localRotation = closed * Quaternion.AngleAxis(angle, Vector3.right);
-                if (RendererBounds(lid.gameObject).max.y - go.transform.position.y > 0.15f)
-                    return;
-            }
         }
 
         static void SetOpenAngle(SwingDoor door, float angle)
@@ -496,6 +655,7 @@ namespace VRSchool.Editor
             light.color = new Color(1f, 0.97f, 0.9f);
             light.lightmapBakeType = LightmapBakeType.Baked;
             light.shadows = LightShadows.Soft;
+            go.AddComponent<LightFixture>();   // aan/uit via LightSwitch
         }
 
         static void AddStreetLight(GameObject go)

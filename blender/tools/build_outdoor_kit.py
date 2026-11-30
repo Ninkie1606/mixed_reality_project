@@ -56,10 +56,13 @@ FT, FH, FLOOR = 0.3, 6.4, 3.2      # geveldikte, gevelhoogte, verdiepingshoogte
 # Hulpen
 # ----------------------------------------------------------------------------
 
-def facade_details(mb, length):
-    """Plint, verdiepingsband en dakrand op de buitenkant (-Y) over de hele lengte."""
+def facade_details(mb, length, plinth_gap=None):
+    """Plint, verdiepingsband en dakrand op de buitenkant (-Y) over de hele lengte.
+    plinth_gap=(x0, x1): onderbreekt de plint (bv. voor het deurportaal, zodat hij de deur niet blokkeert)."""
     y = -FT / 2
-    mb.box((0, y - 0.03, 0), (length, y, 0.4), "M_Concrete", skip=('+y',))
+    spans = [(0, length)] if plinth_gap is None else [(0, plinth_gap[0]), (plinth_gap[1], length)]
+    for xa, xb in spans:
+        mb.box((xa, y - 0.03, 0), (xb, y, 0.4), "M_Concrete", skip=('+y',))
     mb.box((0, y - 0.04, FLOOR - 0.1), (length, y, FLOOR + 0.1), "M_Concrete", skip=('+y',))
     mb.box((-0.02, y - 0.05, FH), (length + 0.02, -y + 0.02, FH + 0.12), "M_Concrete")
 
@@ -110,6 +113,17 @@ def facade_4m(name, coll):
                   {(1, 1), (1, 3)}, "M_Brick", skip_outer=('-z', '+z'))
     for z0 in (0.9, FLOOR + 0.9):
         window_fill(mb, x0, x1, z0, z0 + 1.5)
+    facade_details(mb, 4.0)
+    return mb.finish(name, coll)
+
+
+def facade_4m_blank(name, coll):
+    # Zoals facade_4m, maar zonder raam op het gelijkvloers: blinde baksteen voor graffiti/muurschilderingen.
+    mb = MB()
+    x0, x1 = 0.8, 3.2
+    mb.grid_panel([0, x0, x1, 4.0], [0, 0.9, 2.4, FLOOR + 0.9, FLOOR + 2.4, FH], -FT / 2, FT / 2,
+                  {(1, 3)}, "M_Brick", skip_outer=('-z', '+z'))
+    window_fill(mb, x0, x1, FLOOR + 0.9, FLOOR + 2.4)
     facade_details(mb, 4.0)
     return mb.finish(name, coll)
 
@@ -183,9 +197,13 @@ def facade_entrance(name, coll):
     mb.box((PX0, yb, PH), (PX1, yb + HALL_D, PH + t), "M_Wall_Paint_White")
     mb.box((PX0 - t, yb, 0), (PX0, yb + HALL_D, PH), "M_Wall_Paint_White", skip=('-z', '+z'))
     mb.box((PX1, yb, 0), (PX1 + t, yb + HALL_D, PH), "M_Wall_Paint_White", skip=('-z', '+z'))
-    mb.box((PX0, yb + HALL_D, 0), (PX1, yb + HALL_D + t, PH), "M_Wall_Paint_White", skip=('-z', '+z', '-x', '+x'))
+    # achterwand met een doorgang (zelfde maat als de voordeuren) naar de gang erachter
+    yw0, yw1 = yb + HALL_D, yb + HALL_D + t
+    mb.box((PX0, yw0, 0), (DX0, yw1, PH), "M_Wall_Paint_White", skip=('-z', '+z', '-x'))
+    mb.box((DX1, yw0, 0), (PX1, yw1, PH), "M_Wall_Paint_White", skip=('-z', '+z', '+x'))
+    mb.box((DX0, yw0, DH), (DX1, yw1, PH), "M_Wall_Paint_White", skip=('+z',))
     mb.box((PX0 + 0.6, yb + 0.6, PH - 0.01), (PX1 - 0.6, yb + HALL_D - 0.6, PH), "M_Emissive_Light", skip=('+z',))
-    facade_details(mb, L)
+    facade_details(mb, L, plinth_gap=(PX0, PX1))
     root = mb.finish(name, coll)
 
     # deurbladen tussen de stijlen op DX0 en DX1
@@ -322,6 +340,7 @@ def lamppost(name, coll):
 
 OUTDOOR = [
     ("SM_Out_Facade_4m", facade_4m),
+    ("SM_Out_Facade_4m_Blank", facade_4m_blank),
     ("SM_Out_Facade_Corner", facade_corner),
     ("SM_Out_Facade_Entrance_8m", facade_entrance),
     ("SM_Out_Ground_Paving_4x4", paving_4x4),
@@ -337,7 +356,7 @@ OUTDOOR = [
 ]
 
 # Wereldschaal-UV's: textures lopen door over gevelmodules en tegels.
-WORLD_UV = {"SM_Out_Facade_4m", "SM_Out_Facade_Corner", "SM_Out_Facade_Entrance_8m",
+WORLD_UV = {"SM_Out_Facade_4m", "SM_Out_Facade_4m_Blank", "SM_Out_Facade_Corner", "SM_Out_Facade_Entrance_8m",
             "SM_Out_Ground_Paving_4x4", "SM_Out_Ground_Grass_20x20"}
 
 

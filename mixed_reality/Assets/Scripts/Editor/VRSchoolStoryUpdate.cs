@@ -12,7 +12,8 @@ namespace VRSchool.Editor
 {
     /// <summary>
     /// Werkt in een bestaande Main-scene alleen de schooldag en de gsm bij: vervangt Systems/SchoolDay en
-    /// Systems/GSM_HUD en koppelt de Fase 2-overgang opnieuw. De rest van de scene blijft zoals hij is
+    /// Systems/GSM_HUD en koppelt de Fase 2-overgang en de vergrendeling van scène 5 (HallwayEndSequence) opnieuw.
+    /// Andere zelf toegevoegde koppelingen op de oude SchoolDay gaan verloren. De rest van de scene blijft zoals hij is
     /// (in tegenstelling tot "Build Main Scene"). Het ingestelde tempo (Inspector) blijft behouden;
     /// andere handmatige aanpassingen binnen die twee objecten niet.
     /// Weigert als de scene niet-opgeslagen wijzigingen heeft, en slaat daarna op.
@@ -106,6 +107,14 @@ namespace VRSchool.Editor
                 JsonUtility.FromJsonOverwrite(dayTiming, day.Timing);
             if (chatTiming != null)
                 JsonUtility.FromJsonOverwrite(chatTiming, manager.Timing);
+
+            var lockdown = systems.GetComponentInChildren<HallwayEndSequence>(true);
+            if (lockdown == null)
+                log.AppendLine("!! Geen HallwayEndSequence in de scene: de gang gaat in scène 5 niet op slot.");
+            else if (VRSchoolDayBuilder.ConnectHallwayLockdown(day, lockdown))
+                log.AppendLine("HallwayEndSequence gekoppeld aan het einde van de toiletstap.");
+            else
+                return log + "!! Toiletstap niet gevonden voor HallwayEndSequence; de scene is NIET opgeslagen (heropen hem om de wijzigingen weg te gooien).";
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

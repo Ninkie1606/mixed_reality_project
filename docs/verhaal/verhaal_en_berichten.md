@@ -210,7 +210,8 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 
 - Scène 0 start vanzelf na de zwarte intro (met de Engelse quotes). De voordeur blijft vrij.
 - Scène 1 start wanneer de voordeur achter de speler dichtslaat. Wie vroeg binnengaat, krijgt eerst de rest van scène 0; de wegwijs 0.11 vervalt dan.
-- Scène 2 tot 5 starten bij het **binnenkomen** van de ruimte (lokaal A, refter, toiletten, hoofdgang). Er zijn geen vaste verblijfstijden meer.
+- Scène 2 tot 5 starten bij het **binnenkomen** van de ruimte (lokaal A, refter, toiletten en voor scène 5 de **ingang van de eindeloze gang**, oostwaarts voorbij het einde van de hoofdgang). Er zijn geen vaste verblijfstijden meer.
+- Na het gesprek in de toiletten (4.6) gaan de deuren langs de hoofdgang dicht en op slot, ook de dubbele deur naar de ingang en de toiletdeur, en komt de mist in de gang dichterbij. **Bekend probleem:** wie dan nog in de toiletten is, kan er niet meer uit (zie sectie 9).
 - Weggaan is geen trigger: een begonnen gesprek loopt gewoon af.
 - Na het gesprek en een rustige pauze verschijnt de volgende wegwijs.
 - Alleen de ruimte van de huidige scène telt. Een volgende ruimte te vroeg binnengaan slaat niets over. Staat de speler er al wanneer die scène aan de beurt is, dan begint ze daar na de wegwijs.
@@ -220,6 +221,8 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 ---
 
 ## 7. Affiches
+
+Affiche 1 en affiche 5 hangen in de gang, met de Nederlandse tekst. De andere zijn nog niet in het spel.
 
 ### Affiche 1: De lege schoolgang
 *Thema: vermoeidheid en een gebrek aan energie*
@@ -306,5 +309,8 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 - [x] **Emoji:** een kleine TMP sprite-asset uit Twemoji (`Assets/_Project/UI/Emoji/`).
 - [x] **Wegwijs:** scène 0 heeft er nu een (0.11). De volgende aanwijzing komt na het gesprek en een rustige pauze.
 - [x] **Naambordjes:** de bordjes boven de deuren zijn vertaald (Office, Room A, Room B, Staff room, Cafeteria, Restrooms, Library, Computer lab).
+- [ ] **Toiletdeur op slot:** de vergrendeling van de gang sluit ook de toiletdeur. Wie na 4.6 nog binnen is, raakt opgesloten en kan scène 5 niet bereiken. Nog te beslissen hoe dit opgelost wordt.
+- [ ] **Wegwijs 5.1:** "head to the exit" zegt niet dat de speler de eindeloze gang (oostwaarts) in moet. De dubbele deur naar de ingang, met het nooduitgangbord, is dan op slot. De tekst is nog niet aangepast.
+- [ ] **Nederlandse tekst in de omgeving:** het infoscherm in de gang, affiche 1 en 5 en de krabbels in de toiletten zijn nog Nederlands, terwijl de berichten Engels zijn. Het infoscherm noemt ook "Lokaal A" en "Refter", de naambordjes "Room A" en "Cafeteria".
 - [ ] **Schoolbel (0.1):** er is nog geen geluid; nu een stille pauze.
 - [ ] **Projectconcept:** [projectconcept_vr_experience_depressie.md](projectconcept_vr_experience_depressie.md) beschrijft een ander verloop (veranderend doolhof, zwarte ruimte, lichtpunten, eindquote). Dat is hier niet samengevoegd. Beslissen of en hoe het bij deze schooldag past.

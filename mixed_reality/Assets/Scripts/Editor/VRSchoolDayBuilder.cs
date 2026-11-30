@@ -20,6 +20,7 @@ namespace VRSchool.Editor
     public static class VRSchoolDayBuilder
     {
         const string Folder = "Assets/_Project/Data/SchoolDay";
+        const string ToiletStep = "Toilet";   // na deze stap gaat de gang op slot (HallwayEndSequence)
 
         static readonly Color Mom = new(1f, 0.55f, 0.7f);
         static readonly Color Friend = new(0.4f, 0.9f, 0.5f);
@@ -106,7 +107,7 @@ namespace VRSchool.Editor
                 });
 
             // Scène 4: de toiletten
-            SetStep(steps.GetArrayElementAtIndex(3), "Toilet",
+            SetStep(steps.GetArrayElementAtIndex(3), ToiletStep,
                 new Object[] { Thought("4_Gedachte_Weg", "I need to get away for a bit. To the restrooms.") }, // 4.1
                 // het hele toiletlokaal
                 Area(areas, "Area_Toiletten", new Vector3(-3.0f, 0f, 36.3f), new Vector2(5.2f, 11.4f)),
@@ -119,11 +120,11 @@ namespace VRSchool.Editor
                     Thought("4_Gedachte_Aanstellen", "Maybe I'm just being dramatic."),                       // 4.6
                 });
 
-            // Scène 5: de gang zonder uitgang; bij 5.7 drukt de speler zelf op Send
+            // Scène 5: de gang zonder uitgang; de speler loopt de eindeloze gang in. Bij 5.7 drukt de speler zelf op Send
             SetStep(steps.GetArrayElementAtIndex(4), "Gang_Einde",
                 new Object[] { Goal("5_Agenda_Einde", "15:40 · School's out, head to the exit") },       // 5.1
-                // de hele hoofdgang: waar je ook staat in de gang telt
-                Area(areas, "Area_Gang", new Vector3(0.0f, 0f, 28.1f), new Vector2(32.0f, 4.2f)),
+                // ingang van de eindeloze gang (x 16..32)
+                Area(areas, "Area_Gang", new Vector3(24.0f, 0f, 28.1f), new Vector2(16.0f, 4.2f)),
                 new Object[]
                 {
                     Msg("5_Lucas_Voetbal", "Lucas", Friend, "Are you coming to play football later?"),        // 5.2
@@ -147,6 +148,26 @@ namespace VRSchool.Editor
             if (transition != null)
                 UnityEventTools.AddPersistentListener(transition.onTriggered, day.Begin);
             log.AppendLine($"Schooldag: proloog + 5 stappen, berichten in {Folder}, eerste stap {(transition != null ? "gekoppeld aan de Fase 2-overgang" : "NIET gekoppeld")}");
+        }
+
+        /// <summary>
+        /// Koppelt de vergrendeling van de gang (scène 5) aan het einde van de toiletstap. De stap wordt op naam gezocht,
+        /// zodat de koppeling klopt als er stappen bijkomen. Geeft false terug als de stap ontbreekt.
+        /// </summary>
+        public static bool ConnectHallwayLockdown(SchoolDay day, HallwayEndSequence sequence)
+        {
+            if (day == null || sequence == null)
+                return false;
+            var steps = new SerializedObject(day).FindProperty("steps");
+            for (var i = 0; i < steps.arraySize; i++)
+            {
+                if (steps.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue != ToiletStep)
+                    continue;
+                UnityEventTools.AddPersistentListener(day.GetStepCompletedEvent(i), sequence.ActivateHallwayLockdown);
+                EditorUtility.SetDirty(day);
+                return true;
+            }
+            return false;
         }
 
         static void SetStep(SerializedProperty step, string name, Object[] onStart, BoxCollider area, Object[] onArrive)

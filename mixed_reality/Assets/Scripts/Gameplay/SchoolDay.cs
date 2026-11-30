@@ -77,6 +77,8 @@ namespace VRSchool.Gameplay
         public bool IsRunning => Current != null;
         public bool IsFinished => index >= steps.Length;
         public DayTiming Timing => timing;
+        public UnityEvent GetStepCompletedEvent(int stepIndex) =>
+            steps != null && stepIndex >= 0 && stepIndex < steps.Length ? steps[stepIndex].onCompleted : null;
 
         void Awake()
         {

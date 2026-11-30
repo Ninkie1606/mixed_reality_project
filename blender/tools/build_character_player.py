@@ -26,6 +26,7 @@ Aanpassen = dit script wijzigen en opnieuw draaien (niet de .blend met de hand b
 import json
 import math
 import os
+from contextlib import contextmanager
 
 import bmesh
 import bpy
@@ -76,6 +77,23 @@ Y = Vector((0, 1, 0))
 Z = Vector((0, 0, 1))
 
 
+def bend_point(co, zref=None):
+    """De gebogen houding als functie: rust-positie -> gebogen positie (zelfde voor mesh en botten).
+    zref: hoogte die het draaipunt-gewicht bepaalt (armen buigen als één blok mee met de schouder)."""
+    co = Vector(co)
+    rz = co.z if zref is None else zref
+    for pz, py, deg in BEND:
+        t = max(0.0, min(1.0, (rz - (pz - BEND_BLEND)) / (2 * BEND_BLEND)))
+        w = t * t * (3 - 2 * t)
+        if w <= 0.0:
+            continue
+        th = math.radians(deg) * w
+        y, z = co.y - py, co.z - pz
+        co.y = py + y * math.cos(th) - z * math.sin(th)
+        co.z = pz + y * math.sin(th) + z * math.cos(th)
+    return co
+
+
 def get_mat(name):
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     rgba, metal, rough = MATERIALS[name]
@@ -100,6 +118,8 @@ class CB:
         self.mats = list(MATERIALS)
         self.rigid = []      # (eerste vert, laatste vert + 1, z_ref): buigt mee als één blok (armen)
         self.fixed = set()   # faces met een vaste (al juiste) normaal: decals
+        self.parts = []      # (eerste vert, laatste vert + 1, onderdeel, kant) voor de skin-weights
+        self.rest = []
 
     def mi(self, mat):
         return self.mats.index(mat)
@@ -258,27 +278,26 @@ class CB:
         for i in range(len(ring)):
             self._decal_face((cv, ring[i], ring[(i + 1) % len(ring)]), mat, n)
 
+    @contextmanager
+    def part(self, name, side=0):
+        """Alles wat binnen dit blok gebouwd wordt, krijgt de skin-weights van onderdeel 'name'."""
+        start = self.count()
+        yield
+        self.parts.append((start, self.count(), name, side))
+
     def bend(self):
-        """Buigt het bovenlichaam naar voren (-Y) rond de draaipunten in BEND."""
+        """Buigt het bovenlichaam naar voren (-Y) rond de draaipunten in BEND.
+        Bewaart eerst de rechte (rust)posities: de skin-weights worden daarop berekend."""
         self.bm.verts.ensure_lookup_table()
         zref = {}
         for a, b, z in self.rigid:
             for i in range(a, b):
                 zref[i] = z
-        rest_z = [zref.get(i, v.co.z) for i, v in enumerate(self.bm.verts)]
-        for pz, py, deg in BEND:
-            for i, v in enumerate(self.bm.verts):
-                t = (rest_z[i] - (pz - BEND_BLEND)) / (2 * BEND_BLEND)
-                t = max(0.0, min(1.0, t))
-                w = t * t * (3 - 2 * t)
-                if w <= 0.0:
-                    continue
-                th = math.radians(deg) * w
-                y, z = v.co.y - py, v.co.z - pz
-                v.co.y = py + y * math.cos(th) - z * math.sin(th)
-                v.co.z = pz + y * math.sin(th) + z * math.cos(th)
+        self.rest = [v.co.copy() for v in self.bm.verts]
+        for i, v in enumerate(self.bm.verts):
+            v.co = bend_point(v.co, zref.get(i))
 
-    def finish(self, name, coll):
+    def finish(self, name, coll, rig=None):
         self.bend()
         bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if f not in self.fixed])
         mesh = bpy.data.meshes.new(name)
@@ -288,7 +307,24 @@ class CB:
         self.bm.free()
         obj = bpy.data.objects.new(name, mesh)
         coll.objects.link(obj)
+        if rig:
+            self.skin(obj, rig)
         return obj
+
+    def skin(self, obj, rig):
+        """Vertex groups per bot (weights uit skin_weights) + Armature-modifier."""
+        groups = {}
+        for a, b, part, side in self.parts:
+            for i in range(a, b):
+                for bone, w in skin_weights(part, side, self.rest[i]).items():
+                    if w < 1e-3:
+                        continue
+                    if bone not in groups:
+                        groups[bone] = obj.vertex_groups.new(name=bone)
+                    groups[bone].add([i], w, 'REPLACE')
+        obj.parent = rig
+        mod = obj.modifiers.new("Armature", 'ARMATURE')
+        mod.object = rig
 
 
 # ----------------------------------------------------------------------------
@@ -367,13 +403,16 @@ def front_y(profile, x, z, y_base=0.0):
 
 def build_legs(cb):
     """Ruime joggingbroek met elastische enkelboorden."""
-    cb.tube([(0, 0, 0.83), (0, 0, 0.88), (0, 0, 0.95)],
-            [(0.11, 0.09), (0.145, 0.098), (0.145, 0.100)], "M_Char_Pants", axis=Z)
+    with cb.part("pelvis"):
+        cb.tube([(0, 0, 0.83), (0, 0, 0.88), (0, 0, 0.95)],
+                [(0.11, 0.09), (0.145, 0.098), (0.145, 0.100)], "M_Char_Pants", axis=Z)
     for s in (-1, 1):
         x = s * 0.085
-        cb.tube([(x, 0, 0.92), (x * 1.03, 0, 0.70), (x, -0.006, 0.50), (x, 0, 0.30), (x, 0, 0.16), (x, 0, 0.12)],
-                [0.072, 0.076, 0.064, 0.059, 0.056, 0.050], "M_Char_Pants")
-        cb.tube([(x, 0.004, 0.084), (x, 0.004, 0.126)], [(0.050, 0.054), (0.052, 0.056)], "M_Char_Pants", axis=Z)
+        with cb.part("leg", s):
+            cb.tube([(x, 0, 0.92), (x * 1.03, 0, 0.70), (x, -0.006, 0.50), (x, 0, 0.30), (x, 0, 0.16), (x, 0, 0.12)],
+                    [0.072, 0.076, 0.064, 0.059, 0.056, 0.050], "M_Char_Pants")
+            cb.tube([(x, 0.004, 0.084), (x, 0.004, 0.126)], [(0.050, 0.054), (0.052, 0.056)], "M_Char_Pants",
+                    axis=Z)
 
 
 def shoe_ring(w, h):
@@ -388,122 +427,139 @@ def build_shoes(cb):
     """Afgetrapte zwarte sneakers: één gesloten vorm per schoen, vuilwitte zool en veters."""
     for s in (-1, 1):
         x0 = s * 0.088
-        rings = []
-        for y, w, h in SHOE:
-            rings.append([cb.bm.verts.new((x0 + px, y, pz)) for px, pz in shoe_ring(w, h)])
-        n = len(rings[0])
-        for a, b in zip(rings, rings[1:]):
-            for k in range(n):
-                j = (k + 1) % n
-                quad = (a[k], a[j], b[j], b[k])
-                sole = all(v.co.z <= SOLE + 0.0025 for v in quad)
-                cb._face(quad, "M_Char_Shoe" if sole else "M_Char_Dark")
-        for ring in (rings[0], rings[-1]):   # hiel en neus: zool en bovenkant apart
-            cb._face([ring[i] for i in (0, 1, 2, 3, 4, 12, 13, 14, 15)], "M_Char_Shoe")
-            cb._face([ring[i] for i in range(4, 13)], "M_Char_Dark")
-        for y in (-0.112, -0.090, -0.068, -0.046):   # veters, volgen de helling van de wreef
-            h = lerp_rows([(r[0], r[2]) for r in reversed(SHOE)], y)[0]
-            h2 = lerp_rows([(r[0], r[2]) for r in reversed(SHOE)], y + 0.01)[0]
-            slope = math.atan2(h2 - h, 0.01)
-            cb.box((x0, y, h + 0.0012), (0.046, 0.008, 0.005), "M_Char_Shoe", rot=(slope, 0, 0))
+        with cb.part("shoe", s):
+            rings = []
+            for y, w, h in SHOE:
+                rings.append([cb.bm.verts.new((x0 + px, y, pz)) for px, pz in shoe_ring(w, h)])
+            n = len(rings[0])
+            for a, b in zip(rings, rings[1:]):
+                for k in range(n):
+                    j = (k + 1) % n
+                    quad = (a[k], a[j], b[j], b[k])
+                    sole = all(v.co.z <= SOLE + 0.0025 for v in quad)
+                    cb._face(quad, "M_Char_Shoe" if sole else "M_Char_Dark")
+            for ring in (rings[0], rings[-1]):   # hiel en neus: zool en bovenkant apart
+                cb._face([ring[i] for i in (0, 1, 2, 3, 4, 12, 13, 14, 15)], "M_Char_Shoe")
+                cb._face([ring[i] for i in range(4, 13)], "M_Char_Dark")
+            for y in (-0.112, -0.090, -0.068, -0.046):   # veters, volgen de helling van de wreef
+                h = lerp_rows([(r[0], r[2]) for r in reversed(SHOE)], y)[0]
+                h2 = lerp_rows([(r[0], r[2]) for r in reversed(SHOE)], y + 0.01)[0]
+                slope = math.atan2(h2 - h, 0.01)
+                cb.box((x0, y, h + 0.0012), (0.046, 0.008, 0.005), "M_Char_Shoe", rot=(slope, 0, 0))
 
 
 def build_torso(cb):
     """Hoodie-romp met boord, buikzak, vlek en een vervaagd schoollogo."""
-    torso_faces = cb.tube([(0, t[3], t[0]) for t in TORSO], [(t[1], t[2]) for t in TORSO],
-                          "M_Char_Hoodie", seg=16, axis=Z)
-    hem = []
-    for z in (0.796, 0.842):
-        rx, ry, yoff = lerp_rows(TORSO, z)
-        hem.append(((0, yoff, z), rx, ry, 0.97, 1.025, 0, 360, None))
-    cb.shell(hem, 16, "M_Char_Hoodie_Dark", closed=True)
-    # buikzak: volgt de ronding van de buik, schuine zij-openingen
-    pocket = []
-    for z, half in ((0.870, 44), (0.935, 42), (1.000, 28)):
-        rx, ry, yoff = lerp_rows(TORSO, z)
-        pocket.append(((0, yoff, z), rx, ry, 0.99, 1.024, 90 - half, 90 + half, None))
-    cb.shell(pocket, 6, "M_Char_Hoodie_Dark")
+    with cb.part("torso"):
+        torso_faces = cb.tube([(0, t[3], t[0]) for t in TORSO], [(t[1], t[2]) for t in TORSO],
+                              "M_Char_Hoodie", seg=16, axis=Z)
+        hem = []
+        for z in (0.796, 0.842):
+            rx, ry, yoff = lerp_rows(TORSO, z)
+            hem.append(((0, yoff, z), rx, ry, 0.97, 1.025, 0, 360, None))
+        cb.shell(hem, 16, "M_Char_Hoodie_Dark", closed=True)
+        # buikzak: volgt de ronding van de buik, schuine zij-openingen
+        pocket = []
+        for z, half in ((0.870, 44), (0.935, 42), (1.000, 28)):
+            rx, ry, yoff = lerp_rows(TORSO, z)
+            pocket.append(((0, yoff, z), rx, ry, 0.99, 1.024, 90 - half, 90 + half, None))
+        cb.shell(pocket, 6, "M_Char_Hoodie_Dark")
 
-    bvh = cb.bvh(torso_faces)
-    # schoollogo links op de borst: schild met binnenrand
-    lx, lz = -0.088, 1.300
-    shield = [(-0.022, 0.024), (0.022, 0.024), (0.022, -0.002), (0.014, -0.018), (0.0, -0.028),
-              (-0.014, -0.018), (-0.022, -0.002)]
-    cb.patch(bvh, [(lx + dx, lz + dz) for dx, dz in shield], "M_Char_Print", off=0.0015)
-    cb.patch(bvh, [(lx + dx * 0.62, lz + 0.003 + dz * 0.62) for dx, dz in shield], "M_Char_Hoodie", off=0.0025)
-    # vlek (onverzorgd): onregelmatige vlek rechts onder de borst
-    stain = [(0.020, 0.0), (0.012, 0.012), (-0.004, 0.015), (-0.018, 0.006), (-0.020, -0.008),
-             (-0.006, -0.016), (0.010, -0.012)]
-    cb.patch(bvh, [(0.075 + dx, 1.190 + dz) for dx, dz in stain], "M_Char_Hoodie_Dark")
+        bvh = cb.bvh(torso_faces)
+        # schoollogo op de linkerborst (+X = linkerkant van het personage): schild met binnenrand
+        lx, lz = 0.088, 1.300
+        shield = [(-0.022, 0.024), (0.022, 0.024), (0.022, -0.002), (0.014, -0.018), (0.0, -0.028),
+                  (-0.014, -0.018), (-0.022, -0.002)]
+        cb.patch(bvh, [(lx + dx, lz + dz) for dx, dz in shield], "M_Char_Print", off=0.0015)
+        cb.patch(bvh, [(lx + dx * 0.62, lz + 0.003 + dz * 0.62) for dx, dz in shield], "M_Char_Hoodie",
+                 off=0.0025)
+        # vlek (onverzorgd): onregelmatige vlek rechts onder de borst
+        stain = [(0.020, 0.0), (0.012, 0.012), (-0.004, 0.015), (-0.018, 0.006), (-0.020, -0.008),
+                 (-0.006, -0.016), (0.010, -0.012)]
+        cb.patch(bvh, [(-0.075 + dx, 1.190 + dz) for dx, dz in stain], "M_Char_Hoodie_Dark")
+
+
+# Armen in rust (A-pose), voor s = +1 (linkerarm, +X); de rechterarm is gespiegeld.
+ARM_TOP = (0.180, 0.012, 1.345)
+ARM_ELBOW = (0.322, 0.010, 1.155)
+ARM_WRIST = (0.432, -0.015, 0.955)
+ARM_ZREF = 1.345   # armen buigen als één blok mee met de schouder
+
+
+def arm_points(s):
+    top, elbow, wrist = (Vector((s * p[0], p[1], p[2])) for p in (ARM_TOP, ARM_ELBOW, ARM_WRIST))
+    return top, elbow, wrist
 
 
 def build_arms(cb):
     """Armen (A-pose), te lange mouwen met boord, handen half in de mouw. Buigen als één blok mee."""
     arm_start = cb.count()
     for s in (-1, 1):
-        top = Vector((s * 0.180, 0.012, 1.345))
-        elbow = Vector((s * 0.322, 0.010, 1.155))
-        wrist = Vector((s * 0.432, -0.015, 0.955))
-        d = (elbow - top).normalized()
-        arm_axis = (wrist - top).normalized()   # één as voor alle ringen -> ronde schouder, geen punt
-        cb.tube([top - d * 0.058, top - d * 0.035, top, elbow, wrist],
-                [0.030, 0.050, 0.058, 0.052, 0.047], "M_Char_Hoodie", axis=arm_axis)
-        cb.tube([wrist - arm_axis * 0.004, wrist + arm_axis * 0.034], [0.044, 0.040],
-                "M_Char_Hoodie_Dark", axis=arm_axis)
-        d = (wrist - elbow).normalized()
-        cb.tube([wrist + d * 0.01, wrist + d * 0.045, wrist + d * 0.085, wrist + d * 0.130, wrist + d * 0.165],
-                [(0.019, 0.027), (0.019, 0.033), (0.021, 0.040), (0.017, 0.036), (0.010, 0.021)], "M_Char_Skin")
-        thumb = wrist + d * 0.055 + Vector((0, -0.032, 0))
-        cb.tube([thumb, thumb + d * 0.03 + Vector((0, -0.012, 0)), thumb + d * 0.06 + Vector((0, -0.010, 0))],
-                [0.013, 0.012, 0.008], "M_Char_Skin", seg=6)
-    cb.rigid.append((arm_start, cb.count(), 1.345))
+        top, elbow, wrist = arm_points(s)
+        with cb.part("arm", s):
+            d = (elbow - top).normalized()
+            arm_axis = (wrist - top).normalized()   # één as voor alle ringen -> ronde schouder, geen punt
+            cb.tube([top - d * 0.058, top - d * 0.035, top, elbow, wrist],
+                    [0.030, 0.050, 0.058, 0.052, 0.047], "M_Char_Hoodie", axis=arm_axis)
+            cb.tube([wrist - arm_axis * 0.004, wrist + arm_axis * 0.034], [0.044, 0.040],
+                    "M_Char_Hoodie_Dark", axis=arm_axis)
+            d = (wrist - elbow).normalized()
+            cb.tube([wrist + d * 0.01, wrist + d * 0.045, wrist + d * 0.085, wrist + d * 0.130, wrist + d * 0.165],
+                    [(0.019, 0.027), (0.019, 0.033), (0.021, 0.040), (0.017, 0.036), (0.010, 0.021)],
+                    "M_Char_Skin")
+            thumb = wrist + d * 0.055 + Vector((0, -0.032, 0))
+            cb.tube([thumb, thumb + d * 0.03 + Vector((0, -0.012, 0)), thumb + d * 0.06 + Vector((0, -0.010, 0))],
+                    [0.013, 0.012, 0.008], "M_Char_Skin", seg=6)
+    cb.rigid.append((arm_start, cb.count(), ARM_ZREF))
 
 
 def build_head(cb):
     """Nek, hoofd en een moe, droevig gezicht (decals op de huid)."""
-    cb.tube([(0, 0.004, 1.42), (0, HEAD_Y + 0.010, 1.53)], [0.046, 0.043], "M_Char_Skin")
-    head_faces = cb.tube([(0, HEAD_Y + t[3], t[0]) for t in HEAD], [(t[1], t[2]) for t in HEAD],
-                         "M_Char_Skin", seg=16, axis=Z)
-    for f in head_faces:   # ongeschoren kaak en kin
-        c = f.calc_center_median()
-        if c.z < 1.535 and c.y < HEAD_Y + 0.020:
-            f.material_index = cb.mi("M_Char_Skin_Dark")
+    with cb.part("neck"):
+        cb.tube([(0, 0.004, 1.42), (0, HEAD_Y + 0.010, 1.53)], [0.046, 0.043], "M_Char_Skin")
+    with cb.part("head"):
+        head_faces = cb.tube([(0, HEAD_Y + t[3], t[0]) for t in HEAD], [(t[1], t[2]) for t in HEAD],
+                             "M_Char_Skin", seg=16, axis=Z)
+        for f in head_faces:   # ongeschoren kaak en kin
+            c = f.calc_center_median()
+            if c.z < 1.535 and c.y < HEAD_Y + 0.020:
+                f.material_index = cb.mi("M_Char_Skin_Dark")
 
-    bvh = cb.bvh(head_faces)
-    for s in (-1, 1):
-        xs = [s * x for x in (0.020, 0.029, 0.038, 0.046)]
-        # half dichte ogen, buitenhoeken hangen
-        eye_top = list(zip(xs, (1.6370, 1.6395, 1.6390, 1.6355)))
-        eye_bot = list(zip(xs, (1.6345, 1.6335, 1.6330, 1.6320)))
-        cb.strip(bvh, eye_top, eye_bot, "M_Char_Dark", off=0.0018)
-        # zware oogleden
-        lid_top = list(zip(xs, (1.6415, 1.6445, 1.6440, 1.6395)))
-        cb.strip(bvh, lid_top, [(x, z - 0.0004) for x, z in eye_top], "M_Char_Skin_Dark", off=0.0012)
-        # wallen
-        bag_top = [(x, z - 0.0012) for x, z in eye_bot]
-        bag_bot = list(zip(xs, (1.6300, 1.6265, 1.6260, 1.6285)))
-        cb.strip(bvh, bag_top, bag_bot, "M_Char_Skin_Dark", off=0.0012)
-        # droevige wenkbrauwen: binnenkant omhoog
-        bx = [s * x for x in (0.013, 0.030, 0.049)]
-        cb.strip(bvh, list(zip(bx, (1.6640, 1.6590, 1.6500))), list(zip(bx, (1.6595, 1.6545, 1.6460))),
-                 "M_Char_Hair", off=0.0015)
-    # mond: dun streepje met hangende mondhoeken
-    mx = (-0.019, -0.009, 0.009, 0.019)
-    cb.strip(bvh, list(zip(mx, (1.5495, 1.5535, 1.5535, 1.5495))), list(zip(mx, (1.5470, 1.5510, 1.5510, 1.5470))),
-             "M_Char_Dark", off=0.0018)
-    # neus: wig op het gezicht
-    lb = cb.project(bvh, -0.011, 1.588, 0)[0]
-    rb = cb.project(bvh, 0.011, 1.588, 0)[0]
-    tp = cb.project(bvh, 0.0, 1.626, 0)[0]
-    tip = cb.project(bvh, 0.0, 1.594, 0)[0] + Vector((0, -0.017, -0.002))
-    vs = [cb.bm.verts.new(p) for p in (lb, rb, tp, tip)]
-    base_c = (lb + rb + tp) / 3
-    for tri in ((0, 1, 3), (2, 0, 3), (1, 2, 3)):
-        f = cb._face([vs[i] for i in tri], "M_Char_Skin")
-        f.normal_update()
-        if f.normal.dot(f.calc_center_median() - base_c) < 0:
-            f.normal_flip()
-        cb.fixed.add(f)
+        bvh = cb.bvh(head_faces)
+        for s in (-1, 1):
+            xs = [s * x for x in (0.020, 0.029, 0.038, 0.046)]
+            # half dichte ogen, buitenhoeken hangen
+            eye_top = list(zip(xs, (1.6370, 1.6395, 1.6390, 1.6355)))
+            eye_bot = list(zip(xs, (1.6345, 1.6335, 1.6330, 1.6320)))
+            cb.strip(bvh, eye_top, eye_bot, "M_Char_Dark", off=0.0018)
+            # zware oogleden
+            lid_top = list(zip(xs, (1.6415, 1.6445, 1.6440, 1.6395)))
+            cb.strip(bvh, lid_top, [(x, z - 0.0004) for x, z in eye_top], "M_Char_Skin_Dark", off=0.0012)
+            # wallen
+            bag_top = [(x, z - 0.0012) for x, z in eye_bot]
+            bag_bot = list(zip(xs, (1.6300, 1.6265, 1.6260, 1.6285)))
+            cb.strip(bvh, bag_top, bag_bot, "M_Char_Skin_Dark", off=0.0012)
+            # droevige wenkbrauwen: binnenkant omhoog
+            bx = [s * x for x in (0.013, 0.030, 0.049)]
+            cb.strip(bvh, list(zip(bx, (1.6640, 1.6590, 1.6500))), list(zip(bx, (1.6595, 1.6545, 1.6460))),
+                     "M_Char_Hair", off=0.0015)
+        # mond: dun streepje met hangende mondhoeken
+        mx = (-0.019, -0.009, 0.009, 0.019)
+        cb.strip(bvh, list(zip(mx, (1.5495, 1.5535, 1.5535, 1.5495))),
+                 list(zip(mx, (1.5470, 1.5510, 1.5510, 1.5470))), "M_Char_Dark", off=0.0018)
+        # neus: wig op het gezicht
+        lb = cb.project(bvh, -0.011, 1.588, 0)[0]
+        rb = cb.project(bvh, 0.011, 1.588, 0)[0]
+        tp = cb.project(bvh, 0.0, 1.626, 0)[0]
+        tip = cb.project(bvh, 0.0, 1.594, 0)[0] + Vector((0, -0.017, -0.002))
+        vs = [cb.bm.verts.new(p) for p in (lb, rb, tp, tip)]
+        base_c = (lb + rb + tp) / 3
+        for tri in ((0, 1, 3), (2, 0, 3), (1, 2, 3)):
+            f = cb._face([vs[i] for i in tri], "M_Char_Skin")
+            f.normal_update()
+            if f.normal.dot(f.calc_center_median() - base_c) < 0:
+                f.normal_flip()
+            cb.fixed.add(f)
 
 
 def build_hair(cb):
@@ -517,7 +573,8 @@ def build_hair(cb):
         k_out = (1.08, 1.10, 1.15, 1.45)[i]
         levels.append(((0, HEAD_Y + yoff, z), rx, ry, 0.97, k_out, 0, 360, hairline if i == 0 else None))
     levels.append(((0, HEAD_Y + 0.010, 1.775), 0.004, 0.005, 0.5, 1.0, 0, 360, None))   # sluit de kruin
-    cb.shell(levels, steps, "M_Char_Hair", closed=True)
+    with cb.part("head"):
+        cb.shell(levels, steps, "M_Char_Hair", closed=True)
 
 
 def hood_at(z):
@@ -530,65 +587,197 @@ def hood_point(z, ang):
     return Vector((-rx * math.cos(a), HEAD_Y + yoff - ry * math.sin(a), z))
 
 
+STRING_Z_EYE = 1.432   # hoogte van de oogjes waar de koordjes uit de kap komen
+
+
+def eyelet(s):
+    """Positie en normaal (naar buiten) van het oogje aan kant s (-1 = rechts/-X, +1 = links/+X)."""
+    op = hood_at(STRING_Z_EYE)[3]
+    p = hood_point(STRING_Z_EYE, 90 + s * (op + 7))
+    c = Vector((0, HEAD_Y + hood_at(STRING_Z_EYE)[2], STRING_Z_EYE))
+    return p, Vector((p.x - c.x, p.y - c.y, 0)).normalized()
+
+
 def build_hood(cb):
     """Kap over het hoofd: één gesloten schil met dikte, dicht vanboven, open voor het gezicht."""
-    steps = 16
-    grid = []
-    for z, rx, ry, yoff, op in HOOD:
-        c = Vector((0, HEAD_Y + yoff, z))
-        if rx <= 0.0:
-            row = [cb.bm.verts.new(c)] * (steps + 1)
-        else:
-            row = []
-            for s in range(steps + 1):
-                a = math.radians(90 + op + (360 - 2 * op) * s / steps)
-                row.append(cb.bm.verts.new(c + Vector((-rx * math.cos(a), -ry * math.sin(a), 0))))
-            if op == 0:   # dicht vooraan: eerste en laatste kolom zijn hetzelfde punt
-                cb.bm.verts.remove(row[-1])
-                row[-1] = row[0]
-        grid.append(row)
-    faces = []
-    for r0, r1 in zip(grid, grid[1:]):
-        for s in range(steps):
-            quad = []
-            for v in (r0[s], r0[s + 1], r1[s + 1], r1[s]):
-                if v not in quad:
-                    quad.append(v)
-            if len(quad) >= 3:
-                faces.append(cb._face(quad, "M_Char_Hoodie", True))
-    cb.solidify(faces, HOOD_THICK, "M_Char_Hoodie_Dark", "M_Char_Hoodie", Vector((0, HEAD_Y, 1.60)))
-
-    # koordjes: komen uit twee oogjes onderaan de kaprand en hangen ongelijk over de borst
-    z_eye = 1.432
-    op = hood_at(z_eye)[3]
-    for s, z_end in ((-1, 1.262), (1, 1.228)):
-        ang = 90 + s * (op + 7)   # s = -1 -> linkerkant (x < 0)
-        p = hood_point(z_eye, ang)
-        c = Vector((0, HEAD_Y + hood_at(z_eye)[2], z_eye))
-        n = Vector((p.x - c.x, p.y - c.y, 0)).normalized()
-        cb.tube([p - n * 0.003, p + n * 0.0025], [0.0075, 0.0075], "M_Char_Dark", seg=8, axis=n)   # oogje
-        pts = [p + n * 0.002]
-        for z in (1.405, 1.36, 1.31, z_end):
-            x = s * (abs(p.x) + (0.045 - abs(p.x)) * min(1.0, (z_eye - z) / 0.08))
-            y = front_y(TORSO, x, z) - 0.0065
-            if z > 1.39:
-                y = min(y, p.y - 0.004)
-            pts.append(Vector((x, y, z)))
-        cb.tube(pts, [0.0042] * len(pts), "M_Char_Shoe", seg=6)
-        d = (pts[-1] - pts[-2]).normalized()
-        cb.tube([pts[-1] - d * 0.002, pts[-1] + d * 0.022], [0.0058, 0.0055], "M_Char_Dark", seg=6)   # uiteinde
+    with cb.part("hood"):
+        steps = 16
+        grid = []
+        for z, rx, ry, yoff, op in HOOD:
+            c = Vector((0, HEAD_Y + yoff, z))
+            if rx <= 0.0:
+                row = [cb.bm.verts.new(c)] * (steps + 1)
+            else:
+                row = []
+                for s in range(steps + 1):
+                    a = math.radians(90 + op + (360 - 2 * op) * s / steps)
+                    row.append(cb.bm.verts.new(c + Vector((-rx * math.cos(a), -ry * math.sin(a), 0))))
+                if op == 0:   # dicht vooraan: eerste en laatste kolom zijn hetzelfde punt
+                    cb.bm.verts.remove(row[-1])
+                    row[-1] = row[0]
+            grid.append(row)
+        faces = []
+        for r0, r1 in zip(grid, grid[1:]):
+            for s in range(steps):
+                quad = []
+                for v in (r0[s], r0[s + 1], r1[s + 1], r1[s]):
+                    if v not in quad:
+                        quad.append(v)
+                if len(quad) >= 3:
+                    faces.append(cb._face(quad, "M_Char_Hoodie", True))
+        cb.solidify(faces, HOOD_THICK, "M_Char_Hoodie_Dark", "M_Char_Hoodie", Vector((0, HEAD_Y, 1.60)))
+        for s in (-1, 1):   # oogjes in de kaprand
+            p, n = eyelet(s)
+            cb.tube([p - n * 0.003, p + n * 0.0025], [0.0075, 0.0075], "M_Char_Dark", seg=8, axis=n)
 
 
-def build_player(name, coll):
-    cb = CB()
-    build_legs(cb)
-    build_shoes(cb)
-    build_torso(cb)
-    build_arms(cb)
-    build_head(cb)
-    build_hair(cb)
-    build_hood(cb)
-    return cb.finish(name, coll)
+def string_points(s, z_end):
+    p, n = eyelet(s)
+    pts = [p + n * 0.002]
+    for z in (1.405, 1.36, 1.31, z_end):
+        x = s * (abs(p.x) + (0.045 - abs(p.x)) * min(1.0, (STRING_Z_EYE - z) / 0.08))
+        y = front_y(TORSO, x, z) - 0.0065
+        if z > 1.39:
+            y = min(y, p.y - 0.004)
+        pts.append(Vector((x, y, z)))
+    return pts
+
+
+STRINGS = ((-1, 1.262), (1, 1.228))   # (kant, hoogte van het uiteinde): ongelijk lang
+
+
+def build_strings(cb, upper):
+    """Koordjes: komen uit de oogjes onderaan de kaprand en hangen ongelijk over de borst.
+    upper=True: alleen het stukje oogje -> kraag (hoort bij het hoofd-mesh, verdwijnt in first person
+    samen met de kap); upper=False: de rest over de borst (lichaam, zichtbaar als je naar beneden kijkt)."""
+    with cb.part("hood" if upper else "torso"):
+        for s, z_end in STRINGS:
+            pts = string_points(s, z_end)
+            if upper:
+                d = (pts[1] - pts[0]).normalized()
+                cb.tube([pts[0], pts[1] + d * 0.004], [0.0042, 0.0042], "M_Char_Shoe", seg=6)
+                continue
+            cb.tube(pts[1:], [0.0042] * (len(pts) - 1), "M_Char_Shoe", seg=6)
+            d = (pts[-1] - pts[-2]).normalized()
+            cb.tube([pts[-1] - d * 0.002, pts[-1] + d * 0.022], [0.0058, 0.0055], "M_Char_Dark", seg=6)
+
+
+# ----------------------------------------------------------------------------
+# Skelet (Unity Humanoid-namen) en skin-weights
+# ----------------------------------------------------------------------------
+
+def bone_defs():
+    """(naam, ouder, kop, staart, zref kop, zref staart) in rust-coördinaten (vóór BEND).
+    Left = +X: het personage kijkt naar -Y, dus zijn linkerkant ligt aan +X."""
+    defs = [
+        ("Hips", None, (0, 0, 0.93), (0, 0, 1.00)),
+        ("Spine", "Hips", (0, 0, 1.00), (0, 0, 1.15)),
+        ("Chest", "Spine", (0, 0, 1.15), (0, 0, 1.30)),
+        ("UpperChest", "Chest", (0, 0, 1.30), (0, 0.004, 1.42)),
+        ("Neck", "UpperChest", (0, 0.004, 1.42), (0, HEAD_Y + 0.010, 1.53)),
+        ("Head", "Neck", (0, HEAD_Y + 0.010, 1.53), (0, HEAD_Y + 0.010, 1.76)),
+    ]
+    out = [(n, p, h, t, None, None) for n, p, h, t in defs]
+    for s, side in ((1, "Left"), (-1, "Right")):
+        top, elbow, wrist = arm_points(s)
+        hand_end = wrist + (wrist - elbow).normalized() * 0.16
+        z = ARM_ZREF
+        out += [
+            (side + "Shoulder", "UpperChest", (s * 0.035, 0.008, 1.38), top, None, z),
+            (side + "UpperArm", side + "Shoulder", top, elbow, z, z),
+            (side + "LowerArm", side + "UpperArm", elbow, wrist, z, z),
+            (side + "Hand", side + "LowerArm", wrist, hand_end, z, z),
+            (side + "UpperLeg", "Hips", (s * 0.085, 0, 0.90), (s * 0.087, -0.006, 0.50), None, None),
+            (side + "LowerLeg", side + "UpperLeg", (s * 0.087, -0.006, 0.50), (s * 0.085, 0.020, 0.085), None, None),
+            (side + "Foot", side + "LowerLeg", (s * 0.085, 0.020, 0.085), (s * 0.088, -0.100, 0.025), None, None),
+            (side + "Toes", side + "Foot", (s * 0.088, -0.100, 0.025), (s * 0.088, -0.190, 0.025), None, None),
+        ]
+    return out
+
+
+def build_rig(name, coll):
+    data = bpy.data.armatures.new(name)
+    rig = bpy.data.objects.new(name, data)
+    coll.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode='EDIT')
+    for bname, parent, head, tail, zh, zt in bone_defs():
+        eb = data.edit_bones.new(bname)
+        eb.head = bend_point(head, zh)
+        eb.tail = bend_point(tail, zt)
+        if parent:
+            eb.parent = data.edit_bones[parent]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    data.display_type = 'STICK'
+    rig.show_in_front = True
+    return rig
+
+
+def ss(e0, e1, x):
+    """Smoothstep van e0 naar e1 (mag ook dalend: e0 > e1)."""
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+def chain(x, bones, cuts, bw):
+    """Zachte overgang langs een ketting botten: bones[i] tot cuts[i], blend-breedte bw (getal of lijst)."""
+    for i, c in enumerate(cuts):
+        b = bw[i] if isinstance(bw, (list, tuple)) else bw
+        if x < c + b:
+            t = ss(c - b, c + b, x)
+            return {bones[i]: 1 - t, bones[i + 1]: t}
+    return {bones[-1]: 1.0}
+
+
+def skin_weights(part, s, p):
+    """Gewichten per bot voor één vertex (rust-positie p) van onderdeel 'part'."""
+    side = "Left" if s > 0 else "Right"
+    if part == "torso":
+        w = chain(p.z, ["Hips", "Spine", "Chest", "UpperChest"], [1.00, 1.15, 1.30], 0.04)
+        f = 0.7 * ss(0.10, 0.17, abs(p.x)) * ss(1.26, 1.36, p.z)   # schouders volgen een beetje de arm
+        if f > 0:
+            w = {k: v * (1 - f) for k, v in w.items()}
+            w[("Left" if p.x > 0 else "Right") + "Shoulder"] = f
+        return w
+    if part == "pelvis":
+        f = ss(0.88, 0.82, p.z) * min(1.0, abs(p.x) / 0.08)
+        return {"Hips": 1 - f, ("Left" if p.x > 0 else "Right") + "UpperLeg": f}
+    if part == "leg":
+        return chain(p.z, [side + "Foot", side + "LowerLeg", side + "UpperLeg", "Hips"],
+                     [0.10, 0.50, 0.89], [0.03, 0.05, 0.03])
+    if part == "shoe":
+        return chain(-p.y, [side + "Foot", side + "Toes"], [0.09], 0.025)
+    if part == "arm":
+        top, elbow, wrist = arm_points(s)
+        axis = (wrist - top).normalized()
+        l = (p - top).dot(axis)
+        return chain(l, [side + "Shoulder", side + "UpperArm", side + "LowerArm", side + "Hand"],
+                     [0.0, (elbow - top).dot(axis), (wrist - top).dot(axis) + 0.01], [0.03, 0.04, 0.02])
+    if part == "neck":
+        return chain(p.z, ["UpperChest", "Neck"], [1.44], 0.02)
+    if part == "head":
+        return {"Head": 1.0}
+    if part == "hood":
+        return chain(p.z, ["UpperChest", "Neck", "Head"], [1.44, 1.52], [0.025, 0.03])
+    raise ValueError(part)
+
+
+def build_player(coll):
+    """Rig + twee meshes: het lichaam en het hoofd (hoofd, haar, kap).
+    In first person verbergt Unity het hoofd-mesh voor de speler-camera (zie PlayerBody.cs)."""
+    rig = build_rig(NAME, coll)
+    body = CB()
+    build_legs(body)
+    build_shoes(body)
+    build_torso(body)
+    build_arms(body)
+    build_strings(body, upper=False)
+    head = CB()
+    build_head(head)
+    build_hair(head)
+    build_hood(head)
+    build_strings(head, upper=True)
+    return rig, [body.finish(NAME + "_Body", coll, rig), head.finish(NAME + "_Head", coll, rig)]
 
 
 # ----------------------------------------------------------------------------
@@ -600,14 +789,19 @@ def tris(obj):
     return len(obj.data.loop_triangles)
 
 
-def export_fbx(obj, path):
+def export_fbx(objs, path):
+    """Rig + meshes. Geen bake_space_transform (onbetrouwbaar met armatures); Unity krijgt dan een
+    root-rotatie op het rig, wat voor een skinned personage normaal is."""
     bpy.ops.object.select_all(action='DESELECT')
-    obj.select_set(True)
-    bpy.context.view_layer.objects.active = obj
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.export_scene.fbx(
-        filepath=path, use_selection=True, object_types={'MESH', 'ARMATURE', 'EMPTY'},
+        filepath=path, use_selection=True, object_types={'MESH', 'ARMATURE'},
         axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_ALL',
-        bake_space_transform=True, mesh_smooth_type='FACE', add_leaf_bones=False)
+        bake_space_transform=False, mesh_smooth_type='FACE', add_leaf_bones=False,
+        use_armature_deform_only=True, armature_nodetype='NULL',
+        primary_bone_axis='Y', secondary_bone_axis='X', bake_anim=False)
 
 
 def main(export=EXPORT):
@@ -618,27 +812,33 @@ def main(export=EXPORT):
         for o in list(old.objects):
             bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.collections.remove(old)
-    for m in list(bpy.data.meshes):
-        if m.users == 0:
-            bpy.data.meshes.remove(m)
+    for o in list(bpy.data.objects):   # oude versie (één mesh, zonder rig) uit eerdere runs
+        if o.name.startswith(NAME):
+            bpy.data.objects.remove(o, do_unlink=True)
+    for coll_data in (bpy.data.meshes, bpy.data.armatures):
+        for d in list(coll_data):
+            if d.users == 0:
+                coll_data.remove(d)
 
     coll = bpy.data.collections.new(COLLECTION)
     bpy.context.scene.collection.children.link(coll)
-    obj = build_player(NAME, coll)
+    rig, meshes = build_player(coll)
 
     bpy.context.view_layer.update()
-    size = [round(v, 3) for v in obj.dimensions]
+    mats = {s.material.name for o in meshes for s in o.material_slots if s.material}
     report = {NAME: {
-        "tris": tris(obj),
-        "materials": sorted(s.material.name for s in obj.material_slots if s.material),
-        "size_m": size,
+        "tris": sum(tris(o) for o in meshes),
+        "tris_per_mesh": {o.name: tris(o) for o in meshes},
+        "bones": len(rig.data.bones),
+        "materials": sorted(mats),
+        "size_m": [round(v, 3) for v in meshes[0].dimensions],
     }}
 
     os.makedirs(os.path.dirname(BLEND_PATH), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=BLEND_PATH, relative_remap=True)
     if export:
         os.makedirs(EXPORT_DIR, exist_ok=True)
-        export_fbx(obj, os.path.join(EXPORT_DIR, NAME + ".fbx"))
+        export_fbx([rig] + meshes, os.path.join(EXPORT_DIR, NAME + ".fbx"))
     with open(os.path.splitext(BLEND_PATH)[0] + "_report.json", "w") as f:
         json.dump(report, f, indent=2)
     return report

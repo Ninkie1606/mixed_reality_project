@@ -10,13 +10,16 @@ namespace VRSchool.Editor
     class VRSchoolModelPostprocessor : AssetPostprocessor
     {
         const string ArtRoot = "Assets/Art/";
+        const string CharacterRoot = "Assets/Art/Characters/";   // geriggede personages (Humanoid)
         const string CollisionPrefix = "UCX_";
 
         // Verhogen na elke wijziging hieronder: Unity herimporteert dan de betrokken modellen.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         bool IsSchoolModel =>
             assetPath.StartsWith(ArtRoot) && assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase);
+
+        bool IsCharacter => assetPath.StartsWith(CharacterRoot);
 
         void OnPreprocessModel()
         {
@@ -36,7 +39,17 @@ namespace VRSchool.Editor
             importer.importVisibility = false;
             importer.importBlendShapes = false;
             importer.importAnimation = false;
-            importer.animationType = ModelImporterAnimationType.None;
+            if (IsCharacter)
+            {
+                // Botnamen uit Blender zijn de Unity Humanoid-namen (Hips, Spine, LeftUpperArm, ...): automatische mapping.
+                importer.animationType = ModelImporterAnimationType.Human;
+                importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                importer.optimizeGameObjects = false;   // botten blijven Transforms (nodig voor de VR-body-IK)
+            }
+            else
+            {
+                importer.animationType = ModelImporterAnimationType.None;
+            }
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
         }

@@ -68,6 +68,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8014219078628818478, guid: aae9a804b42088549b6032892018a68e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 515880423441672893}
+    - targetCorrespondingSourceObject: {fileID: 8014219078628818478, guid: aae9a804b42088549b6032892018a68e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3114712094804863317}
   m_SourcePrefab: {fileID: 100100000, guid: aae9a804b42088549b6032892018a68e, type: 3}
 --- !u!1 &1483063600704614059 stripped
 GameObject:
@@ -95,6 +98,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.3200116, y: 0.008011597, z: 0.22001159}
   m_Center: {x: 0, y: 0.004, z: 0.11}
+--- !u!114 &3114712094804863317
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1483063600704614059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f7a0ce34f18001459b9ce1e0b36b038, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Interaction.HingeLid
+  openAngle: -100
+  speed: 240
+  startOpen: 0
+  activateSource: {fileID: 5468717923667269791}
 --- !u!1 &8605735017187274196 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: aae9a804b42088549b6032892018a68e, type: 3}

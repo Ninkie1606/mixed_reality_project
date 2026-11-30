@@ -40,6 +40,7 @@ namespace VRSchool.Editor
             RemapModelMaterials(Assets, log);
 
             var previousActive = SceneManager.GetActiveScene();
+            VRSchoolRoomSync.SuppressAutoSync = true;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             try
@@ -55,6 +56,7 @@ namespace VRSchool.Editor
                 if (previousActive.IsValid())
                     SceneManager.SetActiveScene(previousActive);
                 EditorSceneManager.CloseScene(scene, true);
+                VRSchoolRoomSync.SuppressAutoSync = false;
             }
             AssetDatabase.SaveAssets();
             return log.ToString();
@@ -161,6 +163,7 @@ namespace VRSchool.Editor
                 }
             }
 
+            VRSchoolRoomSync.SaveRoomPrefabAndConnect(room.gameObject, VRSchoolRoomSync.CafeteriaPrefabPath, log);
             BuildShowcase(new Vector3(0f, 0f, -3f), Assets.Select(a => a.Prefab));
             PlaceXROrigin(scene, new Vector3(11f, 0f, 4f), Quaternion.Euler(0f, -90f, 0f), log);
             log.AppendLine($"Cafeteria_01: {tables.childCount} tafels+stoelen, {props.childCount} props, " +

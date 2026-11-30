@@ -50,6 +50,7 @@ namespace VRSchool.Editor
             VRSchoolHallwayAssets.BuildAll(log);
 
             var previousActive = SceneManager.GetActiveScene();
+            VRSchoolHallwaySync.SuppressAutoSync = true;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             try
@@ -57,6 +58,11 @@ namespace VRSchool.Editor
                 DetectAxes(log);
                 BuildPrefabs(Assets, log);
                 BuildScene(scene, log);
+                PreserveSharedWithMain(scene, log);
+                var hallwayRoot = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "Hallway_01")?.transform;
+                var sharedRoot = hallwayRoot != null ? hallwayRoot.Find("SharedWithMain")?.gameObject : null;
+                if (sharedRoot != null)
+                    VRSchoolRoomSync.SaveRoomPrefabAndConnect(sharedRoot, VRSchoolRoomSync.HallwaySharedPrefabPath, log);
                 EditorSceneManager.SaveScene(scene, ScenePath);
                 log.AppendLine($"Scene opgeslagen: {ScenePath}");
             }
@@ -65,9 +71,55 @@ namespace VRSchool.Editor
                 if (previousActive.IsValid())
                     SceneManager.SetActiveScene(previousActive);
                 EditorSceneManager.CloseScene(scene, true);
+                VRSchoolHallwaySync.SuppressAutoSync = false;
             }
             AssetDatabase.SaveAssets();
+            if (VRSchoolHallwaySync.AutoSyncEnabled &&
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(VRSchoolHallwaySync.MainScenePath) != null)
+            {
+                VRSchoolHallwaySync.SyncFromHallwayToMain(log);
+            }
             return log.ToString();
+        }
+
+        static void PreserveSharedWithMain(Scene newScene, StringBuilder log)
+        {
+            var newHall = newScene.GetRootGameObjects().FirstOrDefault(g => g.name == "Hallway_01")?.transform;
+            var newShared = newHall != null ? newHall.Find("SharedWithMain") : null;
+            if (newShared == null || AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) == null)
+                return;
+
+            var oldScene = SceneManager.GetSceneByPath(ScenePath);
+            bool openedOld = false;
+            if (!oldScene.IsValid() || !oldScene.isLoaded)
+            {
+                oldScene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
+                openedOld = true;
+            }
+
+            try
+            {
+                var oldHall = oldScene.GetRootGameObjects().FirstOrDefault(g => g.name == "Hallway_01")?.transform;
+                var oldShared = oldHall != null ? oldHall.Find("SharedWithMain") : null;
+                if (oldShared == null || oldShared.childCount == 0)
+                    return;
+
+                foreach (Transform child in oldShared)
+                {
+                    var clone = Object.Instantiate(child.gameObject, newShared, false);
+                    clone.name = child.name;
+                    clone.transform.localPosition = child.localPosition;
+                    clone.transform.localRotation = child.localRotation;
+                    clone.transform.localScale = child.localScale;
+                }
+                log.AppendLine($"SharedWithMain behouden: {oldShared.childCount} object(en).");
+            }
+            finally
+            {
+                if (openedOld && oldScene.IsValid() && oldScene.isLoaded)
+                    EditorSceneManager.CloseScene(oldScene, true);
+                SceneManager.SetActiveScene(newScene);
+            }
         }
 
         // ------------------------------------------------------------------ scene
@@ -91,6 +143,8 @@ namespace VRSchool.Editor
             var lockers = Group("Lockers");
             var furniture = Group("Furniture");
             var props = Group("Props");
+            var shared = Group("SharedWithMain");
+            shared.localPosition = new Vector3(L / 2f, 0f, D / 2f);
 
             // --- Ruwbouw uit de Fase 1-kit
             VRSchoolKitBuilder.FloorAndCeiling(floor, ceiling, 8, 2);

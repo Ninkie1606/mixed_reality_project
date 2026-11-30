@@ -52,18 +52,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Class_Laptop
       objectReference: {fileID: 0}
-    - target: {fileID: 1547451224002644842, guid: aae9a804b42088549b6032892018a68e, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.57357645
-      objectReference: {fileID: 0}
-    - target: {fileID: 1547451224002644842, guid: aae9a804b42088549b6032892018a68e, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.81915206
-      objectReference: {fileID: 0}
-    - target: {fileID: 1547451224002644842, guid: aae9a804b42088549b6032892018a68e, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -80,6 +68,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8014219078628818478, guid: aae9a804b42088549b6032892018a68e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4924391718671687819}
+    - targetCorrespondingSourceObject: {fileID: 8014219078628818478, guid: aae9a804b42088549b6032892018a68e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2834513615317045784}
   m_SourcePrefab: {fileID: 100100000, guid: aae9a804b42088549b6032892018a68e, type: 3}
 --- !u!1 &1046533246871808696 stripped
 GameObject:
@@ -289,3 +280,19 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.3200116, y: 0.008011597, z: 0.22001159}
   m_Center: {x: 0, y: 0.004, z: 0.11}
+--- !u!114 &2834513615317045784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7890122288370493895}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f7a0ce34f18001459b9ce1e0b36b038, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Interaction.HingeLid
+  openAngle: -100
+  speed: 240
+  startOpen: 1
+  activateSource: {fileID: 2769669304193903361}

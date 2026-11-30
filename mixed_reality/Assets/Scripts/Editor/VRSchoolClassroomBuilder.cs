@@ -71,6 +71,7 @@ namespace VRSchool.Editor
             RemapModelMaterials(Assets, log);
 
             var previousActive = SceneManager.GetActiveScene();
+            VRSchoolRoomSync.SuppressAutoSync = true;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             try
@@ -86,6 +87,7 @@ namespace VRSchool.Editor
                 if (previousActive.IsValid())
                     SceneManager.SetActiveScene(previousActive);
                 EditorSceneManager.CloseScene(scene, true);
+                VRSchoolRoomSync.SuppressAutoSync = false;
             }
             AssetDatabase.SaveAssets();
             return log.ToString();
@@ -212,6 +214,7 @@ namespace VRSchool.Editor
                     cork.rotation * Quaternion.AngleAxis(Range(rng, -8f, 8f), Vector3.forward));
             Spawn("SM_Class_CoatRack", side, new Vector3(W - Face, 1.65f, 4.7f), toWest);
 
+            VRSchoolRoomSync.SaveRoomPrefabAndConnect(room.gameObject, VRSchoolRoomSync.ClassroomPrefabPath, log);
             BuildShowcase(new Vector3(0f, 0f, -3f), Assets.Select(a => a.Prefab));
             PlaceXROrigin(scene, new Vector3(5f, 0f, 0.8f), Quaternion.identity, log);
             log.AppendLine($"Classroom_01: {desks.childCount / 2} banken, {props.childCount} props, " +

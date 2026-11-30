@@ -1,7 +1,10 @@
 using System.Linq;
 using System.Text;
+using Unity.XR.CoreUtils;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using VRSchool.Player;
 
 namespace VRSchool.Editor
@@ -32,6 +35,54 @@ namespace VRSchool.Editor
             ("M_Char_Pants", new Color(0.11f, 0.11f, 0.13f), 0f, 0.95f),
             ("M_Char_Shoe", new Color(0.50f, 0.48f, 0.43f), 0f, 0.85f),
         };
+
+        [MenuItem("VR School/Speler-lichaam in scene zetten")]
+        public static void AddToOpenSceneMenu()
+        {
+            var log = new StringBuilder("VR School - Speler-lichaam\n");
+            var scene = SceneManager.GetActiveScene();
+            if (AddToScene(scene, log) != null)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                log.AppendLine($"Scene opgeslagen: {scene.path}");
+            }
+            Debug.Log(log.ToString());
+        }
+
+        /// <summary>
+        /// Zet PF_Player_Body naast de XR Origin (zelfde ouder, bv. "Player" in Main.unity), zonder op te slaan.
+        /// Laat een bestaand lichaam ongemoeid. Gebruikt door de testscene (Test_Player); Main.unity volgt na het testen.
+        /// </summary>
+        public static GameObject AddToScene(Scene scene, StringBuilder log)
+        {
+            var roots = scene.GetRootGameObjects();
+            var rig = roots.Select(g => g.GetComponentInChildren<XROrigin>(true)).FirstOrDefault(r => r != null);
+            if (rig == null)
+            {
+                log.AppendLine("!! Geen XR Origin in de scene: speler-lichaam niet geplaatst.");
+                return null;
+            }
+            var existing = roots.SelectMany(g => g.GetComponentsInChildren<PlayerBody>(true)).FirstOrDefault();
+            if (existing != null)
+            {
+                log.AppendLine($"Speler-lichaam staat al in de scene ({existing.name}).");
+                return existing.gameObject;
+            }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            if (prefab == null)
+            {
+                log.AppendLine($"!! {PrefabPath} ontbreekt: draai eerst VR School/Build Player Character.");
+                return null;
+            }
+            // Naast de XR Origin, niet erin: PlayerBody zet zelf elke frame zijn wereldpositie onder de headset.
+            var body = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            body.transform.SetParent(rig.transform.parent, false);
+            body.transform.SetPositionAndRotation(rig.transform.position, rig.transform.rotation);
+            body.transform.SetSiblingIndex(rig.transform.GetSiblingIndex() + 1);
+            log.AppendLine($"Speler-lichaam geplaatst naast {rig.name}.");
+            return body;
+        }
 
         [MenuItem("VR School/Build Player Character")]
         public static void Build()

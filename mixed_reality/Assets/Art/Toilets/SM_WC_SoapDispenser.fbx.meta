@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Brick
+    second: {fileID: 2100000, guid: c1795c12f9f8c9b4ca39f4a506a2d47a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Ceramic_White
     second: {fileID: 2100000, guid: e840d9b6df670eb4bb67d219e28c954d, type: 2}
   - first:
@@ -62,6 +67,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Glass_Dark
+    second: {fileID: 2100000, guid: 914898659c11b4340a30538e8bcdf284, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Grass
+    second: {fileID: 2100000, guid: 1e3b7fad978ef2c4db057b3971cbb0db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Laminate_Teal
     second: {fileID: 2100000, guid: 3f8c7c986491fb04bac19b3bf7717a5e, type: 2}
   - first:
@@ -99,6 +114,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Paper
     second: {fileID: 2100000, guid: 2d4b37852555e7c42a805ef1f23ce965, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Paving
+    second: {fileID: 2100000, guid: 76840bcdbc4a4b24c832e20fd6c52368, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Plant_Conifer
+    second: {fileID: 2100000, guid: 39e7e05e37cea3949b50ca56cfd791e0, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -149,6 +174,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Screen
     second: {fileID: 2100000, guid: 1168ddde7e2457144bd66725663ac948, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Sign_Letters
+    second: {fileID: 2100000, guid: 0fd64985c1ba8524ebb7416f6211860b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

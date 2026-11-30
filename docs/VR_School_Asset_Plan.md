@@ -274,6 +274,7 @@ Play mode 0 fouten: alle SwingDoors openen via script, 33 dienbladen / 27 broodd
 ### Toiletten ✅
 - [x] `SM_WC_Stall` (deur apart), `SM_WC_Toilet`, `SM_WC_Sink`, `SM_WC_Mirror`
 - [x] `SM_WC_HandDryer`, `SM_WC_SoapDispenser`
+- [x] `SM_WC_PaperHolder` (wc-rolhouder met rol, pivot achteraan-midden), `SM_WC_WetFloorSign` (gele A-frame "natte vloer"-bord, pivot onderaan-midden op de vloer)
 
 **Unity**: [x] scene `Scenes/Toilets_01` (6 × 4 m): 4 cabines met toilet tegen de noordwand, 3 lavabo's met spiegel en
 zeepdispenser (zuid), handendroger, vuilbak, deur (oost), 3 TL's, rookmelder, baked reflectieprobe + showcase-rij + XR Origin.

@@ -524,8 +524,12 @@ def fire_extinguisher(name, coll):
 def exit_sign(name, coll):
     mb = MB()
     mb.box((-0.18, -0.06, -0.08), (0.18, 0, 0.08), "M_Plastic_White", skip=('+y',))
-    mb.box((-0.165, -0.062, -0.065), (0.165, -0.06, 0.065), "M_ExitSign", skip=('+y',))
-    return mb.finish(name, coll)
+    root = mb.finish(name, coll)
+    mb = MB()
+    mb.box((-0.165, 0, -0.065), (0.165, 0, 0.065), "M_ExitSign", skip=('+y', '-x', '+x', '-z', '+z'))
+    face = mb.finish(name + "_Face", coll, parent=root, location=(0, -0.062, 0))
+    face["uv_fill"] = True
+    return root
 
 
 def smoke_detector(name, coll):

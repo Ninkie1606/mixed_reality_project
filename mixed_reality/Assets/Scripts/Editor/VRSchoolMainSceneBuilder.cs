@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using VRSchool.Gameplay;
 using VRSchool.Interaction;
 using VRSchool.Visual;
 using static VRSchool.Editor.VRSchoolBuildCore;
@@ -97,6 +99,7 @@ namespace VRSchool.Editor
                 ImportEntrance(main, outdoor, shell, lighting, player, log);
                 BuildShell(shell, log);
                 FixGround(outdoor, log);
+                VRSchoolHallwayAssets.BuildAll(log);
                 BuildCorridors(corridors, log);
                 BuildEndlessCorridor(corridors, log);
                 BuildRooms(rooms, log);
@@ -109,6 +112,7 @@ namespace VRSchool.Editor
                 AddInteriorZone(systems, log);
                 AddPhase2Transition(systems, shell, log);
                 VRSchoolDayBuilder.Add(systems, log);
+                AddHallwayEndSequence(systems, corridors, rooms, log);
                 VRSchoolGsmSetup.AddToScene(main, log);   // meldingen en 3D-gsm: hier komen de schooldagberichten binnen
 
                 EditorSceneManager.SaveScene(main, ScenePath);
@@ -279,15 +283,22 @@ namespace VRSchool.Editor
             var props = Child(entry, "Props");
             var door = Run(walls, new Vector3(-2f, 0f, EntryWallZ), Vector3.right, Vector3.forward, "SM_Build_Wall_Door_Double")[0];
             SpawnLocal("SM_Build_Door_Double", walls, door, 1.15f, 0f, 0f);
-            SpawnLocal("SM_Build_ExitSign", props, door, 2.0f, -0.1f, 2.35f);
+            VRSchoolHallwayAssets.ApplyExitSign(SpawnLocal("SM_Build_ExitSign", props, door, 2.0f, -0.1f, 2.35f));
             FloorCeiling(entry, -EntryX, EntryWallZ, EntryX, HallSouthZ);
+            VRSchoolHallwayAssets.ApplyHallwayFloor(entry.Find("Floor"));
+            VRSchoolHallwayAssets.ApplyHallwayCeiling(entry.Find("Ceiling"));
             foreach (var z in new[] { 21.2f, 24.4f })
-                Spawn("SM_Build_Light_TL", Child(entry, "Ceiling"), new Vector3(0f, Ceiling, z), Quaternion.identity);
+                VRSchoolHallwayAssets.ApplyColdTL(
+                    Spawn("SM_Build_Light_TL", Child(entry, "Ceiling"), new Vector3(0f, Ceiling, z), Quaternion.identity),
+                    keepLight: true);
             var wallW = -EntryX + Face;
             var wallE = EntryX - Face;
             Spawn("SM_Hall_Bench", props, new Vector3(wallW + 0.3f, 0f, 22.6f), Facing(Vector3.right));
-            Spawn("SM_Hall_PictureFrame", props, new Vector3(wallW, 1.6f, 24.6f), Facing(Vector3.right));
-            Spawn("SM_Hall_InfoScreen", props, new Vector3(wallE, 1.7f, 22.6f), Facing(Vector3.left));
+            VRSchoolHallwayAssets.ApplyPictureMaterial(
+                Spawn("SM_Hall_PictureFrame", props, new Vector3(wallW, 1.6f, 24.6f), Facing(Vector3.right)),
+                VRSchoolHallwayAssets.MatAffiche1);
+            VRSchoolHallwayAssets.ApplyInfoScreen(
+                Spawn("SM_Hall_InfoScreen", props, new Vector3(wallE, 1.7f, 22.6f), Facing(Vector3.left)));
             foreach (var x in new[] { -1.55f, 1.55f })
             {
                 Spawn("SM_Hall_Planter", props, new Vector3(x, 0f, EntryWallZ + 0.45f), Quaternion.identity);
@@ -299,10 +310,14 @@ namespace VRSchool.Editor
             props = Child(hall, "Props");
             var lockers = Child(hall, "Lockers");
             FloorCeiling(hall, -SideX, HallSouthZ, SideX, HallNorthZ);
+            VRSchoolHallwayAssets.ApplyHallwayFloor(hall.Find("Floor"));
             var ceiling = Child(hall, "Ceiling");
+            VRSchoolHallwayAssets.ApplyHallwayCeiling(ceiling);
             var midZ = (HallSouthZ + HallNorthZ) / 2f;
             for (var x = -14f; x <= 14f; x += 4f)
-                Spawn("SM_Build_Light_TL", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity);
+                VRSchoolHallwayAssets.ApplyColdTL(
+                    Spawn("SM_Build_Light_TL", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity),
+                    keepLight: true);
             foreach (var x in new[] { -8f, 8f })
                 Spawn("SM_Build_SmokeDetector", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity);
 
@@ -310,9 +325,15 @@ namespace VRSchool.Editor
             var south = HallSouthZ + Face;
             var toNorth = Facing(Vector3.forward);
             var count = 0;
+            GameObject firstSouthLocker = null;
             foreach (var (a, b) in new[] { (-15.75f, -12.8f), (-7.8f, -2.4f), (4.4f, 10.2f), (12.8f, 15.75f) })
                 for (var x = a + 0.75f; x + 0.75f <= b; x += 1.5f, count++)
-                    Spawn("SM_Hall_Locker_Row_5", lockers, new Vector3(x, 0f, south), toNorth);
+                {
+                    var locker = Spawn("SM_Hall_Locker_Row_5", lockers, new Vector3(x, 0f, south), toNorth);
+                    if (firstSouthLocker == null)
+                        firstSouthLocker = locker;
+                }
+            VRSchoolHallwayAssets.SetLockerDoorPartiallyOpen(firstSouthLocker, 3, 38f);
 
             // Noordzijde (kijkt naar het zuiden): automaat + fontein bij de refter, vitrine recht tegenover de instapgang
             var north = HallNorthZ - Face;
@@ -320,18 +341,42 @@ namespace VRSchool.Editor
             Spawn("SM_Hall_VendingMachine", props, new Vector3(-9.1f, 0f, north), toSouth);
             Spawn("SM_Hall_WaterFountain", props, new Vector3(-8.2f, 0f, north), toSouth);
             Spawn("SM_Hall_Bench", props, new Vector3(-6.2f, 0f, north - 0.3f), toSouth);
-            Spawn("SM_Hall_TrophyCase", props, new Vector3(0f, 0f, north), toSouth);
-            Spawn("SM_Hall_PictureFrame", props, new Vector3(-1.4f, 1.6f, north), toSouth);
-            Spawn("SM_Hall_PictureFrame", props, new Vector3(1.4f, 1.6f, north), toSouth);
+            var trophyCase = Spawn("SM_Hall_TrophyCase", props, new Vector3(0f, 0f, north), toSouth).transform;
+            VRSchoolHallwayAssets.SpawnTrophiesInCase(trophyCase, props, 7);
+            VRSchoolHallwayAssets.ApplyPictureMaterial(
+                Spawn("SM_Hall_PictureFrame", props, new Vector3(-1.4f, 1.6f, north), toSouth),
+                VRSchoolHallwayAssets.MatAffiche1);
+            VRSchoolHallwayAssets.ApplyPictureMaterial(
+                Spawn("SM_Hall_PictureFrame", props, new Vector3(1.4f, 1.6f, north), toSouth),
+                VRSchoolHallwayAssets.MatAffiche5);
             Spawn("SM_Hall_Bench", props, new Vector3(3.3f, 0f, north - 0.3f), toSouth);
+
+            // Extra gangprops en subtiele "net verlaten"-details
+            VRSchoolHallwayAssets.SetWallClockFixedTime(
+                Spawn("SM_Class_WallClock", props, new Vector3(-3.9f, 2.45f, north), toSouth), "08:25");
+            Spawn("SM_Build_Speaker", props, new Vector3(0f, 2.55f, south), toNorth);
+            Spawn("SM_Class_TrashBin", props, new Vector3(-10.0f, 0f, north - 0.25f), Quaternion.identity);
+            Spawn("SM_Class_TrashBin", props, new Vector3(10.6f, 0f, south + 0.25f), Quaternion.identity);
+            Spawn("SM_Build_LightSwitch", props, new Vector3(-2.35f, 1.1f, south), toNorth);
+            Spawn("SM_Prop_Backpack_A", props, new Vector3(-5.1f, 0f, north - 0.35f), Quaternion.Euler(0f, 20f, 0f));
+            Spawn("SM_Prop_Notebook", props, new Vector3(3.6f, 0.46f, north - 0.3f), Quaternion.Euler(0f, -14f, 0f));
+
+            GameObject firstNorthLocker = null;
             foreach (var x in new[] { 11.8f, 13.3f })
-                Spawn("SM_Hall_Locker_Row_5", lockers, new Vector3(x, 0f, north), toSouth);
+            {
+                var locker = Spawn("SM_Hall_Locker_Row_5", lockers, new Vector3(x, 0f, north), toSouth);
+                if (firstNorthLocker == null)
+                    firstNorthLocker = locker;
+            }
+            VRSchoolHallwayAssets.SetLockerDoorPartiallyOpen(firstNorthLocker, 2, 52f);
             // alleen aan het westelijke einde: het oosten loopt door in de eindeloze gang
             Spawn("SM_Hall_Planter", props, new Vector3(-15.4f, 0f, midZ), Quaternion.identity);
             Spawn("SM_Hall_Plant", props, new Vector3(-15.4f, 0.40f, midZ), Quaternion.Euler(0f, -15.4f * 11f, 0f));
             Spawn("SM_Build_FireExtinguisher", props, new Vector3(-6.8f, 0f, south + 0.15f), Quaternion.identity);
             Spawn("SM_Build_FireExtinguisher", props, new Vector3(7.2f, 0f, north - 0.15f), Quaternion.identity);
-            log.AppendLine($"Gangen: instapgang {HallSouthZ - EntryWallZ:0.0} m, hoofdgang {2 * SideX} m met {count + 2} lockerblokken");
+            VRSchoolHallwayAssets.AddReflectionProbe(hall, "HallwayReflectionProbe",
+                new Vector3(0f, 1.5f, midZ), new Vector3(2 * SideX, Ceiling, HallNorthZ - HallSouthZ));
+            log.AppendLine($"Gangen: instapgang {HallSouthZ - EntryWallZ:0.0} m, hoofdgang {2 * SideX} m met {count + 2} lockerblokken, 9 trofeeën");
         }
 
         /// <summary>
@@ -347,10 +392,18 @@ namespace VRSchool.Editor
             var lockers = Child(wing, "Lockers");
             float x0 = SideX, x1 = SideX + EndlessLength;
             FloorCeiling(wing, x0, HallSouthZ, x1, HallNorthZ, 6f);
+            VRSchoolHallwayAssets.ApplyHallwayFloor(wing.Find("Floor"));
             var midZ = (HallSouthZ + HallNorthZ) / 2f;
             var ceiling = Child(wing, "Ceiling");
-            for (var x = x0 + 2f; x < x0 + EndlessLitLength; x += 4f)
-                Spawn("SM_Build_Light_TL", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity);
+            VRSchoolHallwayAssets.ApplyHallwayCeiling(ceiling);
+            var tlIdx = 0;
+            for (var x = x0 + 2f; x < x0 + EndlessLitLength; x += 4f, tlIdx++)
+            {
+                var tl = Spawn("SM_Build_Light_TL", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity);
+                var keepLight = x < x0 + 96f && (tlIdx % 3 == 0);
+                var flicker = tlIdx == 2 || tlIdx == 7;
+                VRSchoolHallwayAssets.ApplyColdTL(tl, keepLight, intensity: 2.2f, range: 9.5f, flicker: flicker, flickerSeed: 100 + tlIdx);
+            }
 
             float south = HallSouthZ + Face, north = HallNorthZ - Face;
             for (var a = x0; a < x1 - 0.01f; a += EndlessSegment)
@@ -374,13 +427,24 @@ namespace VRSchool.Editor
                     Object.DestroyImmediate(interactable);
             }
 
+            var lockerDoors = lockers.GetComponentsInChildren<SwingDoor>(true);
+            foreach (var door in lockerDoors)
+            {
+                var leaf = door.gameObject;
+                Object.DestroyImmediate(door);
+                foreach (var interactable in leaf.GetComponentsInChildren<XRBaseInteractable>(true))
+                    Object.DestroyImmediate(interactable);
+                foreach (var rb in leaf.GetComponentsInChildren<Rigidbody>(true))
+                    Object.DestroyImmediate(rb);
+            }
+
             // buitenkant tussen oostgevel en terreinmuur
             var skin = Child(wing, "Exterior");
             float xa = SideX + 0.15f, xb = PerimeterX - PerimeterHalf;
             Box(skin, "Skin_S", new Vector3(xa, 0f, HallSouthZ - Face - WingSkin), new Vector3(xb, WingRoofTop, HallSouthZ - Face), BrickPath, true);
             Box(skin, "Skin_N", new Vector3(xa, 0f, HallNorthZ + Face), new Vector3(xb, WingRoofTop, HallNorthZ + Face + WingSkin), BrickPath, true);
             Box(skin, "Roof", new Vector3(SideX, Ceiling + 0.1f, HallSouthZ - Face - WingSkin), new Vector3(xb, WingRoofTop, HallNorthZ + Face + WingSkin), ConcretePath, false);
-            log.AppendLine($"Eindeloze gang: {EndlessLength} m oostwaarts, {doors.Length} deuren op slot, TL's tot {EndlessLitLength} m");
+            log.AppendLine($"Eindeloze gang: {EndlessLength} m oostwaarts, {doors.Length} klasdeuren + {lockerDoors.Length} lockerdeuren gestript, TL's tot {EndlessLitLength} m");
         }
 
         // ------------------------------------------------------------------ lokalen
@@ -869,12 +933,56 @@ namespace VRSchool.Editor
             wing.center = (wingMin + wingMax) / 2f - go.transform.position;
             wing.size = wingMax - wingMin;
 
+            var moodGo = new GameObject("InteriorMoodVolume");
+            moodGo.transform.SetParent(go.transform, false);
+            var moodVolume = moodGo.AddComponent<Volume>();
+            moodVolume.isGlobal = true;
+            moodVolume.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VRSchoolHallwayAssets.ColdVolumePath);
+            moodVolume.weight = 0f;
+            moodVolume.priority = 1f;
+
             var focus = Object.FindObjectsByType<FocusOnTarget>(FindObjectsInactive.Include).FirstOrDefault();
             var zone = new SerializedObject(go.AddComponent<InteriorZone>());
             zone.FindProperty("outdoorFocus").objectReferenceValue = focus;
             zone.FindProperty("outdoorVolume").objectReferenceValue = focus != null ? focus.GetComponent<Volume>() : null;
+            zone.FindProperty("interiorVolume").objectReferenceValue = moodVolume;
             zone.ApplyModifiedPropertiesWithoutUndo();
-            log.AppendLine($"InteriorZone {box.size.x:0.0} x {box.size.z:0.0} m (focus {(focus != null ? "gekoppeld" : "NIET gevonden")})");
+            log.AppendLine($"InteriorZone {box.size.x:0.0} x {box.size.z:0.0} m (focus {(focus != null ? "gekoppeld" : "NIET gevonden")}, moodVolume gekoppeld)");
+        }
+
+        static void AddHallwayEndSequence(Transform systems, Transform corridors, Transform rooms, StringBuilder log)
+        {
+            var go = new GameObject("HallwayEndSequence");
+            go.transform.SetParent(systems, false);
+            var seq = go.AddComponent<HallwayEndSequence>();
+
+            var hallwayDoors = new List<SwingDoor>();
+            var entryWalls = corridors.Find("EntryCorridor/Walls");
+            if (entryWalls != null)
+                hallwayDoors.AddRange(entryWalls.GetComponentsInChildren<SwingDoor>(true));
+
+            foreach (var door in rooms.GetComponentsInChildren<SwingDoor>(true))
+            {
+                var c = Bounds(door.gameObject).center;
+                if (Mathf.Abs(c.x) <= SideX + 0.5f &&
+                    (Mathf.Abs(c.z - HallSouthZ) < 0.35f || Mathf.Abs(c.z - HallNorthZ) < 0.35f))
+                {
+                    hallwayDoors.Add(door);
+                }
+            }
+
+            var zone = systems.GetComponentInChildren<InteriorZone>(true);
+            var so = new SerializedObject(seq);
+            SetArray(so.FindProperty("hallwayDoors"), hallwayDoors.ToArray());
+            so.FindProperty("interiorZone").objectReferenceValue = zone;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var day = systems.GetComponentInChildren<SchoolDay>(true);
+            var step2Completed = day != null ? day.GetStepCompletedEvent(2) : null;
+            if (step2Completed != null)
+                UnityEventTools.AddPersistentListener(step2Completed, seq.ActivateHallwayLockdown);
+
+            log.AppendLine($"Scène 5 HallwayEndSequence: {hallwayDoors.Count} gangdeuren, {(step2Completed != null ? "gekoppeld aan einde Toilet-stap" : "NIET gekoppeld")}");
         }
 
         // Naambordjes boven de gangdeuren: de doelen op de telefoon noemen een lokaal ("lokaal A", "refter").

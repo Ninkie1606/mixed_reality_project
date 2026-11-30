@@ -977,20 +977,17 @@ namespace VRSchool.Editor
             so.FindProperty("interiorZone").objectReferenceValue = zone;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            var day = systems.GetComponentInChildren<SchoolDay>(true);
-            var step2Completed = day != null ? day.GetStepCompletedEvent(2) : null;
-            if (step2Completed != null)
-                UnityEventTools.AddPersistentListener(step2Completed, seq.ActivateHallwayLockdown);
+            var connected = VRSchoolDayBuilder.ConnectHallwayLockdown(systems.GetComponentInChildren<SchoolDay>(true), seq);
 
-            log.AppendLine($"Scène 5 HallwayEndSequence: {hallwayDoors.Count} gangdeuren, {(step2Completed != null ? "gekoppeld aan einde Toilet-stap" : "NIET gekoppeld")}");
+            log.AppendLine($"Scène 5 HallwayEndSequence: {hallwayDoors.Count} gangdeuren, {(connected ? "gekoppeld aan aankomst in scène 5" : "NIET gekoppeld")}");
         }
 
-        // Naambordjes boven de gangdeuren: de doelen op de telefoon noemen een lokaal ("lokaal A", "refter").
-        static readonly Dictionary<string, string> RoomSignNames = new()
+        // Naambordjes boven de gangdeuren: de doelen op de telefoon noemen een lokaal ("Room A", "cafeteria").
+        internal static readonly Dictionary<string, string> RoomSignNames = new()
         {
-            { "Office", "Secretariaat" }, { "Classroom_A", "Lokaal A" }, { "Classroom_B", "Lokaal B" },
-            { "TeachersRoom", "Leraarskamer" }, { "Cafeteria", "Refter" }, { "Bathroom", "Toiletten" },
-            { "Library", "Bibliotheek" }, { "ComputerLab", "Computerlokaal" },
+            { "Office", "Office" }, { "Classroom_A", "Room A" }, { "Classroom_B", "Room B" },
+            { "TeachersRoom", "Staff room" }, { "Cafeteria", "Cafeteria" }, { "Bathroom", "Restrooms" },
+            { "Library", "Library" }, { "ComputerLab", "Computer lab" },
         };
 
         static void AddRoomSigns(Transform rooms, StringBuilder log)

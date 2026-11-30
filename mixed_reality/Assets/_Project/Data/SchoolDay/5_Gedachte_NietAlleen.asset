@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: 5_Gedachte_NietAlleen
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
-  sender: Gedachte
+  kind: 3
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
+  sender: Thought
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: Misschien hoef ik dit niet alleen te dragen.
+  message: "Maybe I don't have to carry this alone."
   displayDuration: 4.7
   notificationSound: {fileID: 0}
   triggerHaptics: 1

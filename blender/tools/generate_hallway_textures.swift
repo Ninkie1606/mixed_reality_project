@@ -184,7 +184,7 @@ func generateInfoScreen() throws {
     let textLight = color(0xAFC3D6)
     let textBright = color(0xDAE6F2)
 
-    _ = drawText("SCHOOLINFO  ·  HOOFDGANG", in: CGRect(x: 42, y: 26, width: 700, height: 44), font: headerFont, color: textBright)
+    _ = drawText("SCHOOL INFO  ·  MAIN HALLWAY", in: CGRect(x: 42, y: 26, width: 700, height: 44), font: headerFont, color: textBright)
     _ = drawText("08:25", in: CGRect(x: w - 200, y: 26, width: 158, height: 44), font: NSFont.monospacedDigitSystemFont(ofSize: 30, weight: .semibold), color: accent, alignment: .right)
 
     // Left panel: LESROOSTER VANDAAG
@@ -195,16 +195,16 @@ func generateInfoScreen() throws {
     cg.setLineWidth(2)
     cg.stroke(leftCard)
 
-    _ = drawText("LESROOSTER VANDAAG", in: CGRect(x: 72, y: 146, width: 630, height: 36), font: NSFont.systemFont(ofSize: 22, weight: .bold), color: accent)
+    _ = drawText("TODAY'S SCHEDULE", in: CGRect(x: 72, y: 146, width: 630, height: 36), font: NSFont.systemFont(ofSize: 22, weight: .bold), color: accent)
     cg.setFillColor(color(0x273D54).cgColor)
     cg.fill(CGRect(x: 72, y: 188, width: 630, height: 2))
 
     let schedule = [
-        ("08:30", "Lokaal A — Nederlands"),
-        ("10:20", "Lokaal B — Wiskunde"),
-        ("12:05", "Refter — Middagpauze"),
-        ("13:15", "Computerlokaal — Project"),
-        ("15:40", "Einde lesdag")
+        ("08:30", "Room A — Dutch"),
+        ("10:20", "Room B — Math"),
+        ("12:05", "Cafeteria — Lunch break"),
+        ("13:15", "Computer lab — Project"),
+        ("15:40", "End of school day")
     ]
     var sy: CGFloat = 216
     for (idx, item) in schedule.enumerated() {
@@ -225,14 +225,14 @@ func generateInfoScreen() throws {
     cg.setLineWidth(2)
     cg.stroke(rightCard)
 
-    _ = drawText("MEDEDELINGEN", in: CGRect(x: 792, y: 146, width: 416, height: 36), font: NSFont.systemFont(ofSize: 22, weight: .bold), color: accent)
+    _ = drawText("ANNOUNCEMENTS", in: CGRect(x: 792, y: 146, width: 416, height: 36), font: NSFont.systemFont(ofSize: 22, weight: .bold), color: accent)
     cg.setFillColor(color(0x273D54).cgColor)
     cg.fill(CGRect(x: 792, y: 188, width: 416, height: 2))
 
     let notices = [
-        "Gangen en nooduitgangen vrijhouden.",
-        "Kluisjes sluiten na gebruik.",
-        "Spreekuur leerlingenbegeleiding: secretariaat."
+        "Keep hallways and emergency exits clear.",
+        "Close your locker after use.",
+        "Student counselling hours: ask at the office."
     ]
     var ny: CGFloat = 222
     for notice in notices {
@@ -440,31 +440,31 @@ func generateLinoleum() throws {
 
 try generateAffiche(
     filename: "T_Hall_Affiche1.png",
-    label: "DE LEGE SCHOOLGANG  ·  VERMOEIDHEID",
-    title: "VERMOEIDHEID IS MEER DAN GEWOON MOE ZIJN",
-    intro: "Bij depressie voel je je vaak uitgeput, zelfs na een goede nacht.",
+    label: "THE EMPTY HALLWAY  ·  FATIGUE",
+    title: "FATIGUE IS MORE THAN JUST BEING TIRED",
+    intro: "With depression you often feel exhausted, even after a good night's sleep.",
     bullets: [
-        "•  Je hebt minder energie, zelfs voor kleine dingen.",
-        "•  Je hoofd voelt zwaar en je motivatie is laag.",
-        "•  Zelfs leuke dingen kosten veel moeite."
+        "•  You have less energy, even for small things.",
+        "•  Your head feels heavy and your motivation is low.",
+        "•  Even fun things take a lot of effort."
     ],
-    italicLine: "Het is niet luiheid. Het is een symptoom.",
-    footer: "Kijk verder dan wat je ziet.",
+    italicLine: "It's not laziness. It's a symptom.",
+    footer: "Look beyond what you see.",
     seed: 101
 )
 
 try generateAffiche(
     filename: "T_Hall_Affiche5.png",
-    label: "DE GANG ZONDER UITGANG  ·  MOTIVATIE",
-    title: "JE HEBT NERGENS MEER ZIN IN",
-    intro: "Bij depressie verlies je vaak interesse in dingen die je vroeger leuk vond, zelfs in school, vrienden of hobby's.",
+    label: "THE HALLWAY WITH NO EXIT  ·  MOTIVATION",
+    title: "NOTHING FEELS WORTH DOING ANYMORE",
+    intro: "With depression you often lose interest in things you used to enjoy, even school, friends or hobbies.",
     bullets: [
-        "•  Dingen die je vroeger leuk vond, voelen nu leeg.",
-        "•  Je hebt moeite om motivatie te vinden.",
-        "•  Dat betekent niet dat je zwak bent."
+        "•  Things you used to enjoy now feel empty.",
+        "•  You struggle to find motivation.",
+        "•  That doesn't mean you are weak."
     ],
     italicLine: nil,
-    footer: "Het is oké om het moeilijk te hebben. Hulp zoeken is een teken van kracht.",
+    footer: "It's okay to struggle. Asking for help is a sign of strength.",
     seed: 505
 )
 

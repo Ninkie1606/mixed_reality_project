@@ -1,20 +1,21 @@
 {
   "SK_Char_Player": {
-    "tris": 3368,
+    "tris": 4030,
     "materials": [
       "M_Char_Dark",
       "M_Char_Hair",
       "M_Char_Hoodie",
       "M_Char_Hoodie_Dark",
       "M_Char_Pants",
+      "M_Char_Print",
       "M_Char_Shoe",
       "M_Char_Skin",
       "M_Char_Skin_Dark"
     ],
     "size_m": [
-      1.037,
-      0.369,
-      1.788
+      1.04,
+      0.383,
+      1.795
     ]
   }
 }

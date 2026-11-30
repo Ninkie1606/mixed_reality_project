@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Quad_5400x2000_r600_u500_v0
+  m_Name: Quad_3480x900_r600_u100_v0
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 2.7, y: 1, z: 0}
-      m_Extent: {x: 2.7, y: 1, z: 0}
+      m_Center: {x: 1.74, y: 0.45, z: 0}
+      m_Extent: {x: 1.74, y: 0.45, z: 0}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 160
-    _typelessdata: 0000000000000000000000000000000000000000000080bf0000003f0000000000000000000000000000000000000040000000000000000000000000000080bf0000003f55555540000000000000803fcdccac4000000040000000000000000000000000000080bf00001841555555400000803f0000803fcdccac4000000000000000000000000000000000000080bf00001841000000000000803f00000000
+    _typelessdata: 0000000000000000000000000000000000000000000080bfcdcccc3d000000000000000000000000000000006666663f000000000000000000000000000080bfcdcccc3dffffbf3f000000000000803f52b85e406666663f000000000000000000000000000080bfccccbc40ffffbf3f0000803f0000803f52b85e4000000000000000000000000000000000000080bfccccbc40000000000000803f00000000
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 2.7, y: 1, z: 0}
-    m_Extent: {x: 2.7, y: 1, z: 0}
+    m_Center: {x: 1.74, y: 0.45, z: 0}
+    m_Extent: {x: 1.74, y: 0.45, z: 0}
   m_MeshUsageFlags: 0
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 

@@ -196,7 +196,7 @@ namespace VRSchool.Editor
             Bays(shell, new Vector3(-SideX, 0f, FrontZ), Vector3.right, Vector3.back, (5.8f, 2), (2.2f, 1));
             Bays(shell, new Vector3(4f, 0f, FrontZ), Vector3.right, Vector3.back, (6.2f, 2), (5.8f, 2));
             // achter: refter | toiletten | bibliotheek | computerlokaal
-            Bays(shell, new Vector3(-SideX, 0f, BackZ), Vector3.right, Vector3.forward, (10.1f, 3), (5.8f, 2), (8.2f, 2), (7.9f, 2));
+            Bays(shell, new Vector3(-SideX, 0f, BackZ), Vector3.right, Vector3.forward, (10.1f, 3), (5.8f, 1), (8.2f, 2), (7.9f, 2));   // toiletten: één raam in het midden
             // zijkanten: voorste lokaal | einde hoofdgang | achterste lokaal; oost blijft de gang open (eindeloze gang)
             Bays(shell, new Vector3(-SideX, 0f, FrontZ), Vector3.forward, Vector3.left, (HallSouthZ - FrontZ, 3), (HallNorthZ - HallSouthZ, 1), (BackZ - HallNorthZ, 3));
             Bays(shell, new Vector3(SideX, 0f, FrontZ), Vector3.forward, Vector3.right, (HallSouthZ - FrontZ, 3), (HallNorthZ - HallSouthZ, 0), (BackZ - HallNorthZ, 3));
@@ -536,6 +536,8 @@ namespace VRSchool.Editor
         const float MirrorZ0 = 31.1f, MirrorZ1 = 34.7f, MirrorY0 = 1.25f, MirrorY1 = 2.05f;   // gat in de zij-muren (boven de zeepdispensers: y 1,0..1,2)
         const float TileGap = 0.002f;      // tegels liggen 2 mm voor het muurvlak
         const float FacadeInnerZ = BackZ - 0.15f;   // binnenkant van de gevel (gevel 0,3 m dik)
+        // Raam van de gevelmodule (4 m-module: raam x 0,8..3,2, gelijkvloers y 0,9..2,4), geschaald naar 5,8 m vanaf x -5,9
+        const float WinX0 = -5.9f + 0.8f * 1.45f, WinX1 = -5.9f + 3.2f * 1.45f, WinY0 = 0.9f, WinY1 = 2.4f;
 
         static void BuildBathroom(Transform rooms, RoomRect r, StringBuilder log)
         {
@@ -566,8 +568,12 @@ namespace VRSchool.Editor
                 hole.transform.position = new Vector3((xa + xb) / 2f, (MirrorY0 + MirrorY1) / 2f, (MirrorZ0 + MirrorZ1) / 2f);
                 hole.AddComponent<BoxCollider>().size = new Vector3(xb - xa, MirrorY1 - MirrorY0, MirrorZ1 - MirrorZ0);
             }
-            // Noord: volle muur van 10 cm voor de gevel, zodat de ramen niet te zien zijn
-            Box(walls, "Wall_N", new Vector3(x0, 0f, zN), new Vector3(x1, Ceiling, FacadeInnerZ), paint, true);
+            // Noord: muur van 10 cm voor de gevel met een opening voor het ene gevelraam (gevelmodule over de hele 5,8 m)
+            Box(walls, "Wall_N_West", new Vector3(x0, 0f, zN), new Vector3(WinX0, Ceiling, FacadeInnerZ), paint, true);
+            Box(walls, "Wall_N_East", new Vector3(WinX1, 0f, zN), new Vector3(x1, Ceiling, FacadeInnerZ), paint, true);
+            Box(walls, "Wall_N_Under", new Vector3(WinX0, 0f, zN), new Vector3(WinX1, WinY0, FacadeInnerZ), paint, true);
+            Box(walls, "Wall_N_Over", new Vector3(WinX0, WinY1, zN), new Vector3(WinX1, Ceiling, FacadeInnerZ), paint, true);
+            Box(walls, "Window_Sill", new Vector3(WinX0 - 0.03f, WinY0 - 0.03f, zN - 0.05f), new Vector3(WinX1 + 0.03f, WinY0, FacadeInnerZ), CeramicPath, false);
             // Zuidmuur (kitstukken): boven de tegels dezelfde koude verf
             VRSchoolTiles.ReplaceMaterial(walls, "M_Wall_Paint_White", AssetDatabase.LoadAssetAtPath<Material>(paint));
 
@@ -576,7 +582,8 @@ namespace VRSchool.Editor
             const float top = VRSchoolTiles.TileTop;
             VRSchoolTiles.TiledWall(tiles, "Tiles_S", new Vector3(x1, 0f, zS + TileGap), Vector3.left, x1 - x0, top, wallTile,
                 (x1 - (doorX + 1f), x1 - (doorX - 1f), 0f, top));   // deurmodule van 2 m blijft vrij
-            VRSchoolTiles.TiledWall(tiles, "Tiles_N", new Vector3(x0, 0f, zN - TileGap), Vector3.right, x1 - x0, top, wallTile);
+            VRSchoolTiles.TiledWall(tiles, "Tiles_N", new Vector3(x0, 0f, zN - TileGap), Vector3.right, x1 - x0, top, wallTile,
+                (WinX0 - x0, WinX1 - x0, WinY0, WinY1));
             VRSchoolTiles.TiledWall(tiles, "Tiles_W", new Vector3(x0 + TileGap, 0f, zS), Vector3.forward, zN - zS, top, wallTile,
                 (MirrorZ0 - zS, MirrorZ1 - zS, MirrorY0, MirrorY1));
             VRSchoolTiles.TiledWall(tiles, "Tiles_E", new Vector3(x1 - TileGap, 0f, zN), Vector3.back, zN - zS, top, wallTile,
@@ -588,7 +595,8 @@ namespace VRSchool.Editor
             const float capDepth = 0.012f, frame = 0.02f;
             Cap("Cap_S_a", x0, doorX - 1f, zS, zS + capDepth);
             Cap("Cap_S_b", doorX + 1f, x1, zS, zS + capDepth);
-            Cap("Cap_N", x0, x1, zN - capDepth, zN);
+            Cap("Cap_N_a", x0, WinX0, zN - capDepth, zN);
+            Cap("Cap_N_b", WinX1, x1, zN - capDepth, zN);
             foreach (var (name, xa, xb) in new[] { ("W", x0, x0 + capDepth), ("E", x1 - capDepth, x1) })
             {
                 Cap($"Cap_{name}_a", xa, xb, zS, MirrorZ0 - frame);

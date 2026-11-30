@@ -125,7 +125,7 @@ namespace VRSchool.Editor
             Def("M_Plant_Leaf", 0.08f, 0.30f, 0.06f, 1, 0, 0.7f),
             // Fase 4 (toiletten)
             Def("M_Ceramic_White", 0.92f, 0.92f, 0.90f, 1, 0, 0.1f),
-            Def("M_Laminate_Teal", 0.10f, 0.38f, 0.40f, 1, 0, 0.4f),
+            Def("M_Laminate_Teal", 0.24f, 0.34f, 0.36f, 1, 0, 0.4f),   // minder verzadigd (scenario: grijs/blauw)
             Def("M_Mirror", 0.95f, 0.95f, 0.95f, 1, 1, 0.02f),
             // Fase 5 (buiten, ingang)
             Def("M_Brick", 0.36f, 0.15f, 0.09f, 1, 0, 0.9f),

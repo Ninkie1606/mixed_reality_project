@@ -979,7 +979,7 @@ namespace VRSchool.Editor
 
             var connected = VRSchoolDayBuilder.ConnectHallwayLockdown(systems.GetComponentInChildren<SchoolDay>(true), seq);
 
-            log.AppendLine($"Scène 5 HallwayEndSequence: {hallwayDoors.Count} gangdeuren, {(connected ? "gekoppeld aan einde Toilet-stap" : "NIET gekoppeld")}");
+            log.AppendLine($"Scène 5 HallwayEndSequence: {hallwayDoors.Count} gangdeuren, {(connected ? "gekoppeld aan aankomst in scène 5" : "NIET gekoppeld")}");
         }
 
         // Naambordjes boven de gangdeuren: de doelen op de telefoon noemen een lokaal ("Room A", "cafeteria").

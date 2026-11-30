@@ -33,6 +33,8 @@ namespace VRSchool.Gameplay
             public BoxCollider area;
             [Tooltip("Het gesprek zodra de speler in het gebied aankomt, in verhaalvolgorde.")]
             public NotificationData[] onArrive;
+            [Tooltip("Meteen bij aankomst, voor het gesprek (bijv. de gang vergrendelen).")]
+            public UnityEvent onArrived;
             public UnityEvent onCompleted;
         }
 
@@ -79,6 +81,8 @@ namespace VRSchool.Gameplay
         public DayTiming Timing => timing;
         public UnityEvent GetStepCompletedEvent(int stepIndex) =>
             steps != null && stepIndex >= 0 && stepIndex < steps.Length ? steps[stepIndex].onCompleted : null;
+        public UnityEvent GetStepArrivedEvent(int stepIndex) =>
+            steps != null && stepIndex >= 0 && stepIndex < steps.Length ? steps[stepIndex].onArrived : null;
 
         void Awake()
         {
@@ -130,7 +134,8 @@ namespace VRSchool.Gameplay
                     Send(step.onStart);
                 }
                 if (step.area != null)
-                    yield return WaitForArrival(index);
+                    yield return WaitForArrival(index);   // meteen klaar als de speler er al staat
+                step.onArrived?.Invoke();
                 yield return Pause(timing.afterArrival);
                 Send(step.onArrive);
                 yield return WaitForConversation();

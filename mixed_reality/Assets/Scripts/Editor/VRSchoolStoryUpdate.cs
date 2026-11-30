@@ -112,9 +112,9 @@ namespace VRSchool.Editor
             if (lockdown == null)
                 log.AppendLine("!! Geen HallwayEndSequence in de scene: de gang gaat in scène 5 niet op slot.");
             else if (VRSchoolDayBuilder.ConnectHallwayLockdown(day, lockdown))
-                log.AppendLine("HallwayEndSequence gekoppeld aan het einde van de toiletstap.");
+                log.AppendLine("HallwayEndSequence gekoppeld aan de aankomst in scène 5.");
             else
-                return log + "!! Toiletstap niet gevonden voor HallwayEndSequence; de scene is NIET opgeslagen (heropen hem om de wijzigingen weg te gooien).";
+                return log + "!! Stap voor scène 5 niet gevonden voor HallwayEndSequence; de scene is NIET opgeslagen (heropen hem om de wijzigingen weg te gooien).";
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

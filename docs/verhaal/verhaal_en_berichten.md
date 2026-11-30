@@ -45,7 +45,7 @@ Samengevoegd uit:
 | 2 | Klaslokaal A | Concentratieproblemen, minder zelfvertrouwen | geen (zie scène 1) |
 | 3 | Eetzaal (refter) | Sociale terugtrekking, eenzaamheid | 12:05 · Lunch break, cafeteria |
 | 4 | Toilet | Somberheid, moeite om gevoelens te uiten | "I need to get away for a bit. To the restrooms." |
-| 5 | Schoolgang | Verlies van interesse; eerste stap naar steun | 15:40 · School's out, head to the exit |
+| 5 | Schoolgang | Verlies van interesse; eerste stap naar steun | 15:40 · School's out, walk to the far end of the hallway |
 
 ---
 
@@ -151,7 +151,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
-| 5.1 | **Wegwijs** | Calendar | 15:40 · School's out, head to the exit | Ja |
+| 5.1 | **Wegwijs** | Calendar | 15:40 · School's out, walk to the far end of the hallway | Ja |
 | 5.2 | Bericht | Lucas | Are you coming to play football later? | Ja |
 | 5.3 | Antwoord | Noah | Nah, sorry man, I'm not really up for it right now. | Ja |
 | 5.4 | Bericht | Lucas | You always say no these days. We miss you, man. | Ja |
@@ -211,7 +211,7 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 - Scène 0 start vanzelf na de zwarte intro (met de Engelse quotes). De voordeur blijft vrij.
 - Scène 1 start wanneer de voordeur achter de speler dichtslaat. Wie vroeg binnengaat, krijgt eerst de rest van scène 0; de wegwijs 0.11 vervalt dan.
 - Scène 2 tot 5 starten bij het **binnenkomen** van de ruimte (lokaal A, refter, toiletten en voor scène 5 de **ingang van de eindeloze gang**, oostwaarts voorbij het einde van de hoofdgang). Er zijn geen vaste verblijfstijden meer.
-- Na het gesprek in de toiletten (4.6) gaan de deuren langs de hoofdgang dicht en op slot, ook de dubbele deur naar de ingang en de toiletdeur, en komt de mist in de gang dichterbij. **Bekend probleem:** wie dan nog in de toiletten is, kan er niet meer uit (zie sectie 9).
+- Zodra de speler in scène 5 de eindeloze gang binnenkomt, gaan de deuren langs de hoofdgang dicht en op slot (ook de toiletdeur en de dubbele deur naar de ingang) en komt de mist in de gang dichterbij. De speler is dan voorbij alle lokalen en kan niet opgesloten raken. Staat de speler daar al wanneer scène 5 aan de beurt is, dan gebeurt dit meteen na de wegwijs.
 - Weggaan is geen trigger: een begonnen gesprek loopt gewoon af.
 - Na het gesprek en een rustige pauze verschijnt de volgende wegwijs.
 - Alleen de ruimte van de huidige scène telt. Een volgende ruimte te vroeg binnengaan slaat niets over. Staat de speler er al wanneer die scène aan de beurt is, dan begint ze daar na de wegwijs.
@@ -309,8 +309,8 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 - [x] **Emoji:** een kleine TMP sprite-asset uit Twemoji (`Assets/_Project/UI/Emoji/`).
 - [x] **Wegwijs:** scène 0 heeft er nu een (0.11). De volgende aanwijzing komt na het gesprek en een rustige pauze.
 - [x] **Naambordjes:** de bordjes boven de deuren zijn vertaald (Office, Room A, Room B, Staff room, Cafeteria, Restrooms, Library, Computer lab).
-- [ ] **Toiletdeur op slot:** de vergrendeling van de gang sluit ook de toiletdeur. Wie na 4.6 nog binnen is, raakt opgesloten en kan scène 5 niet bereiken. Nog te beslissen hoe dit opgelost wordt.
-- [ ] **Wegwijs 5.1:** "head to the exit" zegt niet dat de speler de eindeloze gang (oostwaarts) in moet. De dubbele deur naar de ingang, met het nooduitgangbord, is dan op slot. De tekst is nog niet aangepast.
+- [x] **Toiletdeur op slot:** de gang gaat pas op slot wanneer de speler in scène 5 de eindeloze gang binnenkomt, niet meer na de toiletstap.
+- [x] **Wegwijs 5.1:** aangepast naar "School's out, walk to the far end of the hallway".
 - [ ] **Nederlandse tekst in de omgeving:** het infoscherm in de gang, affiche 1 en 5 en de krabbels in de toiletten zijn nog Nederlands, terwijl de berichten Engels zijn. Het infoscherm noemt ook "Lokaal A" en "Refter", de naambordjes "Room A" en "Cafeteria".
 - [ ] **Schoolbel (0.1):** er is nog geen geluid; nu een stille pauze.
 - [ ] **Projectconcept:** [projectconcept_vr_experience_depressie.md](projectconcept_vr_experience_depressie.md) beschrijft een ander verloop (veranderend doolhof, zwarte ruimte, lichtpunten, eindquote). Dat is hier niet samengevoegd. Beslissen of en hoe het bij deze schooldag past.

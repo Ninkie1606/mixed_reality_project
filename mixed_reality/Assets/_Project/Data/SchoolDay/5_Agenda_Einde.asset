@@ -18,7 +18,7 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Calendar
   senderColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
-  message: "15:40 \u00b7 School's out, head to the exit"
+  message: "15:40 \xB7 School's out, walk to the far end of the hallway"
   displayDuration: 3.5
   notificationSound: {fileID: 0}
   triggerHaptics: 1

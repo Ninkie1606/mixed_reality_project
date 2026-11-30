@@ -20,7 +20,7 @@ namespace VRSchool.Editor
     public static class VRSchoolDayBuilder
     {
         const string Folder = "Assets/_Project/Data/SchoolDay";
-        const string ToiletStep = "Toilet";   // na deze stap gaat de gang op slot (HallwayEndSequence)
+        const string FinalStep = "Gang_Einde";   // bij aankomst in deze stap gaat de gang op slot (HallwayEndSequence)
 
         static readonly Color Mom = new(1f, 0.55f, 0.7f);
         static readonly Color Friend = new(0.4f, 0.9f, 0.5f);
@@ -107,7 +107,7 @@ namespace VRSchool.Editor
                 });
 
             // Scène 4: de toiletten
-            SetStep(steps.GetArrayElementAtIndex(3), ToiletStep,
+            SetStep(steps.GetArrayElementAtIndex(3), "Toilet",
                 new Object[] { Thought("4_Gedachte_Weg", "I need to get away for a bit. To the restrooms.") }, // 4.1
                 // het hele toiletlokaal
                 Area(areas, "Area_Toiletten", new Vector3(-3.0f, 0f, 36.3f), new Vector2(5.2f, 11.4f)),
@@ -121,8 +121,8 @@ namespace VRSchool.Editor
                 });
 
             // Scène 5: de gang zonder uitgang; de speler loopt de eindeloze gang in. Bij 5.7 drukt de speler zelf op Send
-            SetStep(steps.GetArrayElementAtIndex(4), "Gang_Einde",
-                new Object[] { Goal("5_Agenda_Einde", "15:40 · School's out, head to the exit") },       // 5.1
+            SetStep(steps.GetArrayElementAtIndex(4), FinalStep,
+                new Object[] { Goal("5_Agenda_Einde", "15:40 · School's out, walk to the far end of the hallway") }, // 5.1
                 // ingang van de eindeloze gang (x 16..32)
                 Area(areas, "Area_Gang", new Vector3(24.0f, 0f, 28.1f), new Vector2(16.0f, 4.2f)),
                 new Object[]
@@ -151,7 +151,8 @@ namespace VRSchool.Editor
         }
 
         /// <summary>
-        /// Koppelt de vergrendeling van de gang (scène 5) aan het einde van de toiletstap. De stap wordt op naam gezocht,
+        /// Koppelt de vergrendeling van de gang (scène 5) aan de aankomst in de laatste stap: de speler staat dan in de
+        /// eindeloze gang, voorbij alle lokalen, en kan dus nergens opgesloten raken. De stap wordt op naam gezocht,
         /// zodat de koppeling klopt als er stappen bijkomen. Geeft false terug als de stap ontbreekt.
         /// </summary>
         public static bool ConnectHallwayLockdown(SchoolDay day, HallwayEndSequence sequence)
@@ -161,9 +162,9 @@ namespace VRSchool.Editor
             var steps = new SerializedObject(day).FindProperty("steps");
             for (var i = 0; i < steps.arraySize; i++)
             {
-                if (steps.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue != ToiletStep)
+                if (steps.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue != FinalStep)
                     continue;
-                UnityEventTools.AddPersistentListener(day.GetStepCompletedEvent(i), sequence.ActivateHallwayLockdown);
+                UnityEventTools.AddPersistentListener(day.GetStepArrivedEvent(i), sequence.ActivateHallwayLockdown);
                 EditorUtility.SetDirty(day);
                 return true;
             }

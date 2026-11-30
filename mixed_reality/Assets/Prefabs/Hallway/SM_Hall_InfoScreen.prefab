@@ -50,7 +50,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -2025311168394771280, guid: 3292b6c628d69a745a33fced321ec636, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 87
+      value: 85
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3292b6c628d69a745a33fced321ec636, type: 3}
       propertyPath: m_Name
@@ -58,7 +58,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3292b6c628d69a745a33fced321ec636, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 87
+      value: 85
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -67,6 +67,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3292b6c628d69a745a33fced321ec636, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3423171207702208783}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3292b6c628d69a745a33fced321ec636, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8556969921979395660}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3292b6c628d69a745a33fced321ec636, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6564838593125199750}
     - targetCorrespondingSourceObject: {fileID: -2025311168394771280, guid: 3292b6c628d69a745a33fced321ec636, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2948191064979661392}
@@ -123,3 +129,92 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.2500381, y: 0.73003817, z: 0.07503815}
   m_Center: {x: 0, y: 0, z: 0.0375}
+--- !u!114 &8556969921979395660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6339981235986907747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a35f6cfbfba9b548aaa00d52cfe8a50, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.XR.Interaction.Toolkit::UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable
+  m_InteractionManager: {fileID: 0}
+  m_Colliders: []
+  m_InteractionLayers:
+    m_Bits: 1
+  m_DistanceCalculationMode: 1
+  m_SelectMode: 0
+  m_FocusMode: 1
+  m_CustomReticle: {fileID: 0}
+  m_AllowGazeInteraction: 0
+  m_AllowGazeSelect: 0
+  m_OverrideGazeTimeToSelect: 0
+  m_GazeTimeToSelect: 0.5
+  m_OverrideTimeToAutoDeselectGaze: 0
+  m_TimeToAutoDeselectGaze: 3
+  m_AllowGazeAssistance: 0
+  m_FirstHoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastHoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_HoverExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstSelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastSelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_SelectExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FirstFocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_LastFocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusEntered:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FocusExited:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Activated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Deactivated:
+    m_PersistentCalls:
+      m_Calls: []
+  m_StartingHoverFilters: []
+  m_StartingSelectFilters: []
+  m_StartingInteractionStrengthFilters: []
+  m_AutoFindParentInteractableInHierarchy: 0
+  m_ParentInteractableObject: {fileID: 0}
+--- !u!114 &6564838593125199750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6339981235986907747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 355d3774417367d4ea9daebac1e54561, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Interaction.ScreenToggle
+  onColor: {r: 0.35, g: 0.55, b: 0.9, a: 1}
+  onIntensity: 1.2
+  startOn: 0

@@ -91,7 +91,7 @@ namespace VRSchool.Editor
                 },
                 15f);
 
-            // Scène 5: de gang zonder uitgang; vasthouden staat voorlopig voor "het eerlijke bericht sturen"
+            // Scène 5: de gang zonder uitgang; de speler loopt de eindeloze gang in
             SetStep(steps.GetArrayElementAtIndex(3), "Gang",
                 new[]
                 {
@@ -99,13 +99,13 @@ namespace VRSchool.Editor
                     Msg("5_Lucas_Voetbal", "Lucas", Friend, "Ga je straks mee voetballen?"),
                     Msg("5_Lucas_Missen", "Lucas", Friend, "Je zegt tegenwoordig altijd nee. We missen je, man."),
                 },
-                // de hele hoofdgang: waar je ook staat in de gang telt
-                Area(areas, "Area_Gang", new Vector3(0.0f, 0f, 28.1f), new Vector2(32.0f, 4.2f)),
+                // ingang van de eindeloze gang (x 16..32)
+                Area(areas, "Area_Gang", new Vector3(24.0f, 0f, 28.1f), new Vector2(16.0f, 4.2f)),
                 new[]
                 {
                     Msg("5_Gedachte_NietAlleen", "Gedachte", Thought, "Misschien hoef ik dit niet alleen te dragen."),
                 },
-                8f);
+                6f);
 
             SetArray(so.FindProperty("endMessages"), new Object[]
             {

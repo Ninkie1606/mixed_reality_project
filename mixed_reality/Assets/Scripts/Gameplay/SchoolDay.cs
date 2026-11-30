@@ -49,6 +49,8 @@ namespace VRSchool.Gameplay
         public Step Current => index >= 0 && index < steps.Length ? steps[index] : null;
         public bool IsRunning => Current != null;
         public bool IsFinished => index >= steps.Length;
+        public UnityEvent GetStepCompletedEvent(int stepIndex) =>
+            steps != null && stepIndex >= 0 && stepIndex < steps.Length ? steps[stepIndex].onCompleted : null;
 
         void Awake()
         {

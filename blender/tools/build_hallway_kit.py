@@ -170,8 +170,8 @@ def picture_frame(name, coll):
     mb.box((w, -0.02, -h), (w + f, 0, h), "M_Wood_Dark", skip=('+y', '-z', '+z'))
     root = mb.finish(name, coll)
     mb = MB()
-    mb.box((-w, -0.012, -h), (w, -0.012, h), "M_Poster", skip=('+y', '-x', '+x', '-z', '+z'))
-    child(mb, name + "_Picture", coll, root, uv_fill=True)
+    mb.box((-w, -0.002, -h), (w, 0, h), "M_Poster")
+    child(mb, name + "_Picture", coll, root, location=(0, -0.010, 0), uv_fill=True)
     return root
 
 

@@ -13,3 +13,7 @@ Dit project combineert 3D-modellen uit Blender met een interactieve Unity Mixed 
 
 - Grote binaire bestanden (`.blend`, `.fbx`, textures, audio) worden beheerd via **Git LFS**.
 - Voer bij de eerste installatie eenmalig `git lfs install` uit.
+
+## Credits
+
+- Emoji in de berichten (`mixed_reality/Assets/_Project/UI/Emoji/`): [Twemoji](https://github.com/jdecked/twemoji) ("2764", "1f602", "1f605"), © 2022–present Jason Sofonia & Justine De Caires, © 2014–2021 Twitter, licentie [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Wijziging: de drie afbeeldingen zijn samengevoegd tot één atlas (`Emoji_Atlas.png`) voor TextMesh Pro.

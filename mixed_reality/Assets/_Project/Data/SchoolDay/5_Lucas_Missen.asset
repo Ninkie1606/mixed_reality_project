@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: 5_Lucas_Missen
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
+  kind: 0
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
   sender: Lucas
   senderColor: {r: 0.4, g: 0.9, b: 0.5, a: 1}
-  message: Je zegt tegenwoordig altijd nee. We missen je, man.
+  message: "You always say no these days. We miss you, man."
   displayDuration: 5.05
   notificationSound: {fileID: 0}
   triggerHaptics: 1

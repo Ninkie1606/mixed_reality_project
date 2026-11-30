@@ -17,6 +17,9 @@ namespace VRSchool.Notifications
         [SerializeField] private TextMeshProUGUI senderText;
         [SerializeField] private TextMeshProUGUI messageText;
 
+        [Tooltip("Leeg = emoji worden als teksttekens getoond.")]
+        [SerializeField] private TMP_SpriteAsset emojiSprites;
+
         [Header("Audio")]
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip defaultSound;
@@ -59,7 +62,7 @@ namespace VRSchool.Notifications
         /// <summary>
         /// Coroutine die het hele weergavetraject van een notificatie doorloopt.
         /// </summary>
-        public IEnumerator DisplayNotificationRoutine(NotificationData data)
+        public IEnumerator DisplayNotificationRoutine(NotificationData data, float holdSeconds)
         {
             if (data == null) yield break;
 
@@ -78,7 +81,8 @@ namespace VRSchool.Notifications
 
             if (messageText != null)
             {
-                messageText.text = data.message;
+                messageText.spriteAsset = emojiSprites;
+                messageText.text = EmojiText.Format(data.message, emojiSprites);
             }
 
             // Audio afspelen
@@ -98,7 +102,7 @@ namespace VRSchool.Notifications
             yield return AnimateFade(0f, 1f, -slideOffset, 0f, fadeDuration);
 
             // Wachten zolang het bericht getoond moet worden
-            yield return new WaitForSeconds(data.displayDuration);
+            yield return new WaitForSeconds(holdSeconds);
 
             // Fade + Slide Out
             yield return AnimateFade(1f, 0f, 0f, slideOffset, fadeDuration);

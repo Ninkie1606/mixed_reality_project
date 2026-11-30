@@ -9,22 +9,28 @@ using VRSchool.Notifications;
 namespace VRSchool.Editor
 {
     /// <summary>
-    /// Zet de schooldag (scenario "Mixed Reality - Ideeën") in Main: SchoolDay met 4 stappen
-    /// (klas → eetzaal → toilet → gang) en de berichten als NotificationData.
-    /// De meldingen zelf (NotificationManager, banner en 3D-gsm) komen uit VRSchoolGsmSetup.
+    /// Zet de schooldag in Main: SchoolDay met de proloog (scène 0) en 5 stappen
+    /// (gang → klas → eetzaal → toilet → gang) en alle teksten als NotificationData.
+    /// Bron van waarheid voor teksten en volgorde: docs/verhaal/verhaal_en_berichten.md (nummers in de commentaren).
+    /// De meldingen zelf (NotificationManager, banner, ondertitel en 3D-gsm) komen uit VRSchoolGsmSetup.
     /// Berichten in Assets/_Project/Data/SchoolDay worden alleen aangemaakt als ze nog niet bestaan:
     /// tekst die het team in de Inspector aanpast, blijft bij een rebuild staan.
-    /// Teksten zonder bron in het scenario (Agenda, enkele gedachten) zijn voorlopig en mogen vervangen worden.
+    /// Een tekst hier wijzigen past een bestaande asset dus niet aan.
     /// </summary>
     public static class VRSchoolDayBuilder
     {
         const string Folder = "Assets/_Project/Data/SchoolDay";
+        const string FinalStep = "Gang_Einde";   // bij aankomst in deze stap gaat de gang op slot (HallwayEndSequence)
 
-        static readonly Color Mama = new(1f, 0.55f, 0.7f);
+        static readonly Color Mom = new(1f, 0.55f, 0.7f);
         static readonly Color Friend = new(0.4f, 0.9f, 0.5f);
         static readonly Color Classmate = new(1f, 0.8f, 0.35f);
-        static readonly Color Agenda = new(0.7f, 0.7f, 0.75f);
-        static readonly Color Thought = new(0.6f, 0.75f, 0.95f);
+        static readonly Color ClassGroup = new(1f, 0.6f, 0.4f);
+        static readonly Color Calendar = new(0.7f, 0.7f, 0.75f);
+        static readonly Color Thinking = new(0.6f, 0.75f, 0.95f);
+        // De speler: naam en naamkleur op de eigen bubbels (warm lichtgeel, goed leesbaar op het blauw).
+        const string PlayerName = "Noah";
+        static readonly Color Noah = new(1f, 0.93f, 0.6f);
 
         public static void Add(Transform systems, StringBuilder log)
         {
@@ -37,98 +43,140 @@ namespace VRSchool.Editor
             var day = go.AddComponent<SchoolDay>();
 
             var so = new SerializedObject(day);
-            var steps = so.FindProperty("steps");
-            steps.arraySize = 4;
 
-            // Scène 1 + 2: aankomen en naar de klas, daar de les uitzitten
-            SetStep(steps.GetArrayElementAtIndex(0), "Klas",
-                new[]
-                {
-                    Msg("1_Gedachte_Moe", "Gedachte", Thought, "Ik ben nu al moe en de dag is nog maar net begonnen."),
-                    Msg("1_Mama_Ochtend", "Mama", Mama, "Ben je goed opgestaan? Vergeet niet iets te eten, hé."),   // geen emoji: LiberationSans heeft ze niet
-                    Msg("1_Lucas_WaarBlijfJe", "Lucas", Friend, "Bro, waar blijf je? We zijn al op school."),
-                    Msg("1_Agenda_Les", "Agenda", Agenda, "08:30 · Les in lokaal A"),
-                },
-                // alle schoolbanken en stoelen van lokaal A: overal tussen de banken telt
-                Area(areas, "Area_Klas_Banken", new Vector3(-5.3f, 0f, 21.0f), new Vector2(4.8f, 7.0f)),
-                new[]
-                {
-                    Msg("2_Klasgenoot_Opdracht", "Klasgenoot", Classmate, "Heb jij de opdracht begrepen?"),
-                    Msg("2_Gedachte_Uitleg", "Gedachte", Thought, "Ik heb de uitleg gehoord, maar ik weet niet meer wat er gezegd is."),
-                },
-                20f);
-
-            // Scène 3: middagpauze, alleen aan een lege tafel
-            SetStep(steps.GetArrayElementAtIndex(1), "Eetzaal",
-                new[]
-                {
-                    Msg("3_Agenda_Middag", "Agenda", Agenda, "12:05 · Middagpauze, refter"),
-                    Msg("3_Lucas_KomZitten", "Lucas", Friend, "Kom je bij ons zitten?"),
-                },
-                // de hele eetzaal met alle tafels: elke tafel of stoel telt
-                Area(areas, "Area_Eetzaal_Tafels", new Vector3(-12.0f, 0f, 36.25f), new Vector2(6.8f, 9.6f)),
-                new[]
-                {
-                    Msg("3_Lucas_Anders", "Lucas", Friend, "Je bent de laatste tijd precies anders. Is er iets?"),
-                    Msg("3_Gedachte_Alleen", "Gedachte", Thought, "Zelfs wanneer ik tussen mensen zit, voel ik mij alleen."),
-                },
-                15f);
-
-            // Scène 4: toilethokjes (westelijke rij van 3 + het oostelijke hokje, één gebied uit twee boxen)
-            var toiletArea = Area(areas, "Area_Toilet_Hokjes", new Vector3(-4.95f, 0f, 37.0f), new Vector2(1.5f, 2.7f));
-            AddBox(toiletArea, new Vector3(-1.05f, 0f, 38.0f), new Vector2(1.5f, 0.9f));
-            SetStep(steps.GetArrayElementAtIndex(2), "Toilet",
-                new[]
-                {
-                    Msg("4_Gedachte_Weg", "Gedachte", Thought, "Ik moet hier even weg. Naar de toiletten."),
-                },
-                toiletArea,
-                new[]
-                {
-                    Msg("4_Mama_HoeGaatHet", "Mama", Mama, "Hoe gaat het op school, lieverd?"),
-                    Msg("4_Mama_Stil", "Mama", Mama, "Je bent de laatste tijd zo stil. Is er iets dat je dwarszit?"),
-                    Msg("4_Gedachte_Aanstellen", "Gedachte", Thought, "Misschien stel ik mij gewoon aan."),
-                },
-                15f);
-
-            // Scène 5: de gang zonder uitgang; vasthouden staat voorlopig voor "het eerlijke bericht sturen"
-            SetStep(steps.GetArrayElementAtIndex(3), "Gang",
-                new[]
-                {
-                    Msg("5_Agenda_Einde", "Agenda", Agenda, "15:40 · Einde lesdag, naar de uitgang"),
-                    Msg("5_Lucas_Voetbal", "Lucas", Friend, "Ga je straks mee voetballen?"),
-                    Msg("5_Lucas_Missen", "Lucas", Friend, "Je zegt tegenwoordig altijd nee. We missen je, man."),
-                },
-                // de hele hoofdgang: waar je ook staat in de gang telt
-                Area(areas, "Area_Gang", new Vector3(0.0f, 0f, 28.1f), new Vector2(32.0f, 4.2f)),
-                new[]
-                {
-                    Msg("5_Gedachte_NietAlleen", "Gedachte", Thought, "Misschien hoef ik dit niet alleen te dragen."),
-                },
-                8f);
-
-            SetArray(so.FindProperty("endMessages"), new Object[]
+            // Scène 0: de schoolpoort, op het plein. 0.1 (stilstaan, schoolbel) is voorlopig een stille pauze.
+            SetArray(so.FindProperty("prologue"), new Object[]
             {
-                Msg("6_Lucas_ErVoorJe", "Lucas", Friend, "Je hoeft het niet allemaal uit te leggen. Ik ben er voor je."),
-                Msg("6_Lucas_Praten", "Lucas", Friend, "Zullen we even praten?"),
+                Thought("0_Gedachte_DaarGaanWe", "Here we go again.", 4f),                                    // 0.2
+                Thought("0_Gedachte_DoenAlsof", "Another whole day of pretending everything's okay."),         // 0.3
+                Thought("0_Gedachte_NietHier", "I don't want to be here."),                                   // 0.4
+                Thought("0_Gedachte_Bed", "I wish I could just crawl back into bed."),                        // 0.5
+                Msg("0_Klasgroep_Zin", "Class group", ClassGroup, "Who else is sooo excited for today? \U0001F602",
+                    pauseBefore: 2f),                                                                         // 0.6 + 0.7
+                Deleted("0_Gewist_IkNiet", "Class group", "not me"),                                          // 0.8
+                Reply("0_Antwoord_Emoji", "Class group", "\U0001F602"),                                       // 0.9
             });
+            SetArray(so.FindProperty("prologueGoal"), new Object[]
+            {
+                Goal("0_Agenda_Binnen", "08:25 · School starts soon, head inside"),                      // 0.10
+            });
+
+            var steps = so.FindProperty("steps");
+            steps.arraySize = 5;
+
+            // Scène 1: de lege schoolgang. Start zodra de voordeur dichtslaat: geen wegwijs en geen gebied.
+            SetStep(steps.GetArrayElementAtIndex(0), "Gang_Ochtend",
+                new Object[0],
+                null,
+                new Object[]
+                {
+                    Thought("1_Gedachte_Moe", "I'm already tired and the day has only just started."),         // 1.1
+                    Msg("1_Mama_Ochtend", "Mom", Mom, "Did you get up okay? Don't forget to eat something ❤️"), // 1.2
+                    Deleted("1_Gewist_Geslapen", "Mom", "I barely slept"),                                    // 1.3
+                    Reply("1_Antwoord_Mama", "Mom", "Yes mom, I'll be fine."),                                // 1.4
+                    Msg("1_Lucas_WaarBlijfJe", "Lucas", Friend, "Bro, where are you? We're already at school."), // 1.5
+                });
+
+            // Scène 2: het klaslokaal
+            SetStep(steps.GetArrayElementAtIndex(1), "Klas",
+                new Object[] { Goal("1_Agenda_Les", "08:30 · Class in Room A") },                        // 1.6
+                // heel lokaal A
+                Area(areas, "Area_Klas", new Vector3(-6.1f, 0f, 20.9f), new Vector2(7.4f, 9.4f)),
+                new Object[]
+                {
+                    Msg("2_Klasgenoot_Opdracht", "Classmate", Classmate, "Did you get the assignment?"),      // 2.1
+                    Reply("2_Antwoord_Ongeveer", "Classmate", "Yeah, more or less."),                         // 2.2
+                    Msg("2_Klasgenoot_Blad", "Classmate", Classmate, "You sure? Your page is still completely blank \U0001F605"), // 2.3
+                    Reply("2_Antwoord_KomtGoed", "Classmate", "It'll be fine."),                              // 2.4
+                    Thought("2_Gedachte_Uitleg", "I heard the explanation, but I can't remember what was said."), // 2.5
+                });
+
+            // Scène 3: middagpauze in de refter
+            SetStep(steps.GetArrayElementAtIndex(2), "Eetzaal",
+                new Object[] { Goal("3_Agenda_Middag", "12:05 · Lunch break, cafeteria") },              // 3.1
+                // de hele eetzaal
+                Area(areas, "Area_Eetzaal", new Vector3(-10.9f, 0f, 36.3f), new Vector2(9.6f, 11.4f)),
+                new Object[]
+                {
+                    Msg("3_Lucas_KomZitten", "Lucas", Friend, "Come sit with us?"),                           // 3.2
+                    Msg("3_Lucas_Anders", "Lucas", Friend, "You've been kind of different lately. Is something up?"), // 3.3
+                    Reply("3_Antwoord_Moe", "Lucas", "Nah, just tired."),                                     // 3.4
+                    Msg("3_Lucas_WeetOnsTeVinden", "Lucas", Friend, "Okay... you know where to find us."),    // 3.5
+                    Reply("3_Antwoord_AndereKeer", "Lucas", "Yeah, thanks. Another time."),                   // 3.6
+                    Thought("3_Gedachte_Alleen", "Even when I'm surrounded by people, I feel alone."),        // 3.7
+                });
+
+            // Scène 4: de toiletten
+            SetStep(steps.GetArrayElementAtIndex(3), "Toilet",
+                new Object[] { Thought("4_Gedachte_Weg", "I need to get away for a bit. To the restrooms.") }, // 4.1
+                // het hele toiletlokaal
+                Area(areas, "Area_Toiletten", new Vector3(-3.0f, 0f, 36.3f), new Vector2(5.2f, 11.4f)),
+                new Object[]
+                {
+                    Msg("4_Mama_HoeGaatHet", "Mom", Mom, "How's school going, sweetie?"),                     // 4.2
+                    Reply("4_Antwoord_LangeDag", "Mom", "It's okay. Just a long day."),                       // 4.3
+                    Msg("4_Mama_Stil", "Mom", Mom, "You've been so quiet lately. Is something bothering you?"), // 4.4
+                    Deleted("4_Gewist_NietWeten", "Mom", "I don't know what's wrong with me. I'm just tired of everything."), // 4.5
+                    Thought("4_Gedachte_Aanstellen", "Maybe I'm just being dramatic."),                       // 4.6
+                });
+
+            // Scène 5: de gang zonder uitgang; de speler loopt de eindeloze gang in. Bij 5.7 drukt de speler zelf op Send
+            SetStep(steps.GetArrayElementAtIndex(4), FinalStep,
+                new Object[] { Goal("5_Agenda_Einde", "15:40 · School's out, walk to the far end of the hallway") }, // 5.1
+                // ingang van de eindeloze gang (x 16..32)
+                Area(areas, "Area_Gang", new Vector3(24.0f, 0f, 28.1f), new Vector2(16.0f, 4.2f)),
+                new Object[]
+                {
+                    Msg("5_Lucas_Voetbal", "Lucas", Friend, "Are you coming to play football later?"),        // 5.2
+                    Reply("5_Antwoord_GeenZin", "Lucas", "Nah, sorry man, I'm not really up for it right now."), // 5.3
+                    Msg("5_Lucas_Missen", "Lucas", Friend, "You always say no these days. We miss you, man."), // 5.4
+                    Deleted("5_Gewist_MetRust", "Lucas", "Just leave me alone"),                              // 5.5
+                    Thought("5_Gedachte_NietAlleen", "Maybe I don't have to carry this alone."),              // 5.6
+                    Reply("5_Antwoord_Eerlijk", "Lucas",
+                        "Honestly? I'm not doing too well. I don't really know how to explain it.", true),     // 5.7
+                    Msg("6_Lucas_ErVoorJe", "Lucas", Friend, "You don't have to explain it all. I'm here for you."), // 5.8
+                    Msg("6_Lucas_Praten", "Lucas", Friend, "Want to talk for a bit?"),                        // 5.9
+                    Reply("6_Antwoord_NietVeel", "Lucas", "I don't know if I'll be able to say much."),       // 5.10
+                    Msg("6_Lucas_SamenZitten", "Lucas", Friend, "That's okay. We can also just sit together for a while."), // 5.11
+                });
+
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
 
-            // De dag begint zodra de voordeur achter de speler dichtslaat.
+            // De eerste stap mag zodra de voordeur achter de speler dichtslaat.
             var transition = systems.GetComponentInChildren<Phase2Transition>();
             if (transition != null)
                 UnityEventTools.AddPersistentListener(transition.onTriggered, day.Begin);
-            log.AppendLine($"Schooldag: 4 stappen, berichten in {Folder}, start {(transition != null ? "bij de Fase 2-overgang" : "NIET gekoppeld")}");
+            log.AppendLine($"Schooldag: proloog + 5 stappen, berichten in {Folder}, eerste stap {(transition != null ? "gekoppeld aan de Fase 2-overgang" : "NIET gekoppeld")}");
         }
 
-        static void SetStep(SerializedProperty step, string name, Object[] onStart, BoxCollider area, Object[] onArrive, float holdSeconds)
+        /// <summary>
+        /// Koppelt de vergrendeling van de gang (scène 5) aan de aankomst in de laatste stap: de speler staat dan in de
+        /// eindeloze gang, voorbij alle lokalen, en kan dus nergens opgesloten raken. De stap wordt op naam gezocht,
+        /// zodat de koppeling klopt als er stappen bijkomen. Geeft false terug als de stap ontbreekt.
+        /// </summary>
+        public static bool ConnectHallwayLockdown(SchoolDay day, HallwayEndSequence sequence)
+        {
+            if (day == null || sequence == null)
+                return false;
+            var steps = new SerializedObject(day).FindProperty("steps");
+            for (var i = 0; i < steps.arraySize; i++)
+            {
+                if (steps.GetArrayElementAtIndex(i).FindPropertyRelative("name").stringValue != FinalStep)
+                    continue;
+                UnityEventTools.AddPersistentListener(day.GetStepArrivedEvent(i), sequence.ActivateHallwayLockdown);
+                EditorUtility.SetDirty(day);
+                return true;
+            }
+            return false;
+        }
+
+        static void SetStep(SerializedProperty step, string name, Object[] onStart, BoxCollider area, Object[] onArrive)
         {
             step.FindPropertyRelative("name").stringValue = name;
             SetArray(step.FindPropertyRelative("onStart"), onStart);
             step.FindPropertyRelative("area").objectReferenceValue = area;
             SetArray(step.FindPropertyRelative("onArrive"), onArrive);
-            step.FindPropertyRelative("holdSeconds").floatValue = holdSeconds;
         }
 
         static void SetArray(SerializedProperty array, Object[] items)
@@ -150,16 +198,19 @@ namespace VRSchool.Editor
             return box;
         }
 
-        /// <summary>Voegt een extra box toe aan het gebied (zelfde object, zelfde hoogte als Area).</summary>
-        static void AddBox(BoxCollider area, Vector3 floor, Vector2 sizeXZ)
-        {
-            var box = area.gameObject.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            box.center = area.transform.InverseTransformPoint(floor + Vector3.up * 1.5f);
-            box.size = new Vector3(sizeXZ.x, 3f, sizeXZ.y);
-        }
+        static NotificationData Goal(string file, string text) => Msg(file, "Calendar", Calendar, text);
 
-        static NotificationData Msg(string file, string sender, Color color, string text)
+        static NotificationData Thought(string file, string text, float pauseBefore = 0f) =>
+            Msg(file, "Thought", Thinking, text, MessageKind.Thought, pauseBefore: pauseBefore);
+
+        static NotificationData Reply(string file, string contact, string text, bool waitForSend = false) =>
+            Msg(file, PlayerName, Noah, text, MessageKind.Reply, contact, waitForSend);
+
+        static NotificationData Deleted(string file, string contact, string text) =>
+            Msg(file, PlayerName, Noah, text, MessageKind.Deleted, contact);
+
+        static NotificationData Msg(string file, string sender, Color color, string text,
+            MessageKind kind = MessageKind.Incoming, string contact = "", bool waitForSend = false, float pauseBefore = 0f)
         {
             var path = $"{Folder}/{file}.asset";
             var data = AssetDatabase.LoadAssetAtPath<NotificationData>(path);
@@ -169,6 +220,10 @@ namespace VRSchool.Editor
             data.sender = sender;
             data.senderColor = color;
             data.message = text;
+            data.kind = kind;
+            data.contact = contact;
+            data.waitForSend = waitForSend;
+            data.pauseBefore = pauseBefore;
             data.displayDuration = Mathf.Clamp(2.5f + text.Length * 0.05f, 3.5f, 6.5f);
             AssetDatabase.CreateAsset(data, path);
             return data;

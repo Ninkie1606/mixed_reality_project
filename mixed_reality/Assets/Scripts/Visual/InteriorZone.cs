@@ -15,6 +15,7 @@ namespace VRSchool.Visual
     {
         [SerializeField] FocusOnTarget outdoorFocus;
         [SerializeField] Volume outdoorVolume;
+        [SerializeField] Volume interiorVolume;
 
         [Header("Mist binnen")]
         [SerializeField] bool interiorFog = true;
@@ -39,6 +40,20 @@ namespace VRSchool.Visual
         {
             forcedInside = true;
             inside = null;
+        }
+
+        public void SetInteriorFog(float start, float end, Color? color = null)
+        {
+            interiorFogStart = start;
+            interiorFogEnd = end;
+            if (color.HasValue)
+                interiorFogColor = color.Value;
+            if (inside == true && interiorFog)
+            {
+                RenderSettings.fogStartDistance = interiorFogStart;
+                RenderSettings.fogEndDistance = interiorFogEnd;
+                RenderSettings.fogColor = interiorFogColor;
+            }
         }
 
         void Awake()
@@ -69,6 +84,8 @@ namespace VRSchool.Visual
                 outdoorFocus.enabled = !nowInside;
             if (outdoorVolume != null)
                 outdoorVolume.weight = nowInside ? 0f : 1f;
+            if (interiorVolume != null)
+                interiorVolume.weight = nowInside ? 1f : 0f;
 
             if (nowInside && interiorFog)
             {

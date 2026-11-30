@@ -61,13 +61,13 @@ PrefabInstance:
       addedObject: {fileID: 4968541723308223460}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d363fb08550fd0a45bc7a0f66d148914, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2696483991878547617}
+      addedObject: {fileID: 6541154426882030810}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d363fb08550fd0a45bc7a0f66d148914, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7361344655201070935}
+      addedObject: {fileID: 1840177856600508271}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d363fb08550fd0a45bc7a0f66d148914, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4703377669885648427}
+      addedObject: {fileID: 2762417290920233951}
   m_SourcePrefab: {fileID: 100100000, guid: d363fb08550fd0a45bc7a0f66d148914, type: 3}
 --- !u!1 &5783443504260565914 stripped
 GameObject:
@@ -95,7 +95,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.42003334, y: 0.81441224, z: 0.48890337}
   m_Center: {x: 0, y: 0.40718943, z: -0.03443501}
---- !u!54 &2696483991878547617
+--- !u!54 &6541154426882030810
 Rigidbody:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -122,7 +122,7 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 3
---- !u!114 &7361344655201070935
+--- !u!114 &1840177856600508271
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -251,7 +251,7 @@ MonoBehaviour:
   m_LimitAngularVelocity: 0
   m_MaxLinearVelocityDelta: 10
   m_MaxAngularVelocityDelta: 20
---- !u!114 &4703377669885648427
+--- !u!114 &2762417290920233951
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

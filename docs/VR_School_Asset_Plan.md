@@ -257,14 +257,14 @@ Dienbladen, brooddozen, drinkflessen en rugzakken reproduceerbaar verspreid (see
 - **Leerlingen**: 18 zittende silhouetten in 5 groepjes, hoofden naar elkaar gedraaid. `DistantPresence` laat ze vervagen
   als je dichterbij komt (85 % zichtbaar op ≥ 6 m, 8 % op ≤ 1,5 m) en ze wiegen licht. Scène 3: "iedereen lijkt ver weg".
 - **Lege tafel** aan het raam (zuidwest, x 2,5 / z 1,6): geen props, één stoel uitgeschoven, koude flikkerende TL erboven
-  (`FlickerLight`, met zoem). Daar gaat de jongen alleen zitten.
+  (`FlickeringTL` met lichtvlekken en zoem). Daar gaat de jongen alleen zitten.
 - **Licht**: warmhoudlampen boven het buffet met zichtbare lichtkegel en warme vlek op het eten, zachte lichtvlekken onder
   de TL's. Dat zijn additieve meshes (`Art/Cafeteria/Generated`, URP Particles/Unlit), geen realtime lichten: de actieve
   URP-config (`Performance URP Config`, editor + Quest) rendert geen extra lichten en Main heeft geen lightmaps.
   De Light-componenten van de warmhoudlampen staan op Baked, zodat ze meetellen zodra iemand bakt.
 - **Geluid**: geroezemoes (`s03_amb_cafeteria_murmur`, 3D over de hele zaal, lowpass 1800 Hz = gedempt, streaming),
   tikkende klok, TL-zoem, af en toe een schrapende stoel bij een bezette stoel (`AmbientOneShots`, elke 7-20 s).
-- **Aankleding**: menubord met krijttekst (TMP) boven het buffet, bordje "Neem hier je dienblad", eten in de
+- **Aankleding**: menubord met krijttekst (TMP, Engels: "TODAY'S MENU") boven het buffet, bordje "Take your tray here", eten in de
   warmhoudbakken (spaghetti, frietjes, groenten, soep, broodjes), 8 stuks fruit om te pakken, stapel borden en bekers,
   servethouder + peper en zout op elke tafel, lambrisering (teal, tot 1 m) op noord- en oostwand, prikbord, 2 planten.
 
@@ -289,6 +289,7 @@ Play mode 0 fouten: alle SwingDoors openen via script, 33 dienbladen / 27 broodd
 ### Toiletten ✅
 - [x] `SM_WC_Stall` (deur apart), `SM_WC_Toilet`, `SM_WC_Sink`, `SM_WC_Mirror`
 - [x] `SM_WC_HandDryer`, `SM_WC_SoapDispenser`
+- [x] `SM_WC_PaperHolder` (wc-rolhouder met rol, pivot achteraan-midden), `SM_WC_WetFloorSign` (gele A-frame "natte vloer"-bord, pivot onderaan-midden op de vloer)
 
 **Unity**: [x] scene `Scenes/Toilets_01` (6 × 4 m): 4 cabines met toilet tegen de noordwand, 3 lavabo's met spiegel en
 zeepdispenser (zuid), handendroger, vuilbak, deur (oost), 3 TL's, rookmelder, baked reflectieprobe + showcase-rij + XR Origin.

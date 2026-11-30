@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using VRSchool.Gameplay;
 using VRSchool.Interaction;
 using VRSchool.Visual;
 using static VRSchool.Editor.VRSchoolBuildCore;
@@ -24,16 +26,15 @@ namespace VRSchool.Editor
     ///   achterkant (diepte 12): refter | toiletten | bibliotheek | computerlokaal
     /// Elke deur in de gangen hoort bij een lokaal. Lokalen staan 0,2 m uit elkaar (twee muren rug aan rug);
     /// waar een lokaal tegen de gevel ligt, is de gevel (baksteen met ramen) zijn buitenmuur.
-    /// Klas A/B en de refter komen uit Classroom_01 / Cafeteria_01 (hun muren aan de gevelkant worden weggehaald),
-    /// de andere lokalen bouwt dit script met de bestaande prefabs.
-    /// Vereist dat Fase 1-5 en de graffiti gebouwd zijn. Opnieuw uitvoeren is veilig (de bronscenes blijven ongewijzigd).
+    /// Klas A/B, de refter, de toiletten en de ingang worden als gedeelde room-prefabs (PF_Room_*) geplaatst,
+    /// zodat aanpassingen in de losse ruimtescenes automatisch doorwerken in Main.unity.
+    /// De overige lokalen (kantoor, leraarskamer, bibliotheek, computerlokaal) bouwt dit script met de kit-prefabs.
+    /// Vereist dat Fase 1-5 en de graffiti gebouwd zijn. Opnieuw uitvoeren is veilig.
     /// </summary>
     public static class VRSchoolMainSceneBuilder
     {
         const string ScenePath = "Assets/Scenes/Main.unity";
         const string EntrancePath = "Assets/Scenes/Entrance_01.unity";
-        const string ClassroomPath = "Assets/Scenes/Classroom_01.unity";
-        const string CafeteriaPath = "Assets/Scenes/Cafeteria_01.unity";
         const string ConcretePath = "Assets/Art/Materials/M_Concrete.mat";
         const string BrickPath = "Assets/Art/Materials/M_Brick.mat";
 
@@ -71,13 +72,26 @@ namespace VRSchool.Editor
         public static string BuildAll()
         {
             var log = new StringBuilder();
-            foreach (var path in new[] { EntrancePath, ClassroomPath, CafeteriaPath })
-                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(path) == null)
-                    return $"!! {path} ontbreekt: bouw eerst die fase (menu VR School).";
+            VRSchoolMirrors.EnsureRendering(log);
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(EntrancePath) == null)
+                return $"!! {EntrancePath} ontbreekt: bouw eerst Fase 5 - Entrance (menu VR School).";
+            foreach (var path in new[]
+            {
+                VRSchoolRoomSync.ClassroomPrefabPath,
+                VRSchoolRoomSync.HallwaySharedPrefabPath,
+                VRSchoolRoomSync.CafeteriaPrefabPath,
+                VRSchoolRoomSync.BathroomPrefabPath,
+                VRSchoolRoomSync.EntrancePrefabPath,
+            })
+            {
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
+                    return $"!! {path} ontbreekt: bouw eerst de bijbehorende fase (of 'VR School/Rebuild Alle Room Prefabs + Main').";
+            }
             if (SceneManager.GetActiveScene().path == ScenePath)
                 return $"!! {ScenePath} is open: open eerst een andere scene en voer dit opnieuw uit.";
 
             var previousActive = SceneManager.GetActiveScene();
+            VRSchoolRoomSync.SuppressAutoSync = true;
             var main = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             try
             {
@@ -88,24 +102,30 @@ namespace VRSchool.Editor
                 var shell = Child(school, "Shell");
                 var corridors = Child(school, "Corridors");
                 var rooms = Child(school, "Rooms");
-                var lighting = Root("Lighting");
+                Root("Lighting");
                 var player = Root("Player");
                 var systems = Root("Systems");
 
                 EnsureBlankFacadePrefab(log);
-                ImportEntrance(main, outdoor, shell, lighting, player, log);
+                ImportEntrance(main, environment, outdoor, shell, player, log);
                 BuildShell(shell, log);
-                FixGround(outdoor, log);
+                FixGround(environment, outdoor, log);
+                VRSchoolHallwayAssets.BuildAll(log);
                 BuildCorridors(corridors, log);
                 BuildEndlessCorridor(corridors, log);
                 BuildRooms(rooms, log);
                 AddRoomSigns(rooms, log);
+                // als laatste van alles wat in de toiletten komt: de spiegelwereld kopieert het lokaal
+                VRSchoolMirrors.BuildReflections(rooms.Find("Bathroom"), Child(school, "MirrorWorld"), 4, log);
+                AddMirrorWorldToggle(systems, school.Find("MirrorWorld").gameObject, log);
                 BuildPerimeterWall(Child(environment, "PerimeterWall"), log);
                 PlaceGraffiti(Child(environment, "Graffiti"), log);
                 AddInteriorZone(systems, log);
-                AddPhase2Transition(systems, shell, log);
+                AddPhase2Transition(systems, environment, log);
                 VRSchoolDayBuilder.Add(systems, log);
+                AddHallwayEndSequence(systems, corridors, rooms, log);
                 VRSchoolGsmSetup.AddToScene(main, log);   // meldingen en 3D-gsm: hier komen de schooldagberichten binnen
+                VRSchoolHallwaySync.SyncFromHallwayAssetInto(main, log);
 
                 EditorSceneManager.SaveScene(main, ScenePath);
                 AddToBuildSettings(log);
@@ -116,23 +136,22 @@ namespace VRSchool.Editor
                 if (previousActive.IsValid())
                     SceneManager.SetActiveScene(previousActive);
                 EditorSceneManager.CloseScene(main, true);
+                VRSchoolRoomSync.SuppressAutoSync = false;
             }
             return log.ToString();
         }
 
         // ------------------------------------------------------------------ buitenkant
 
-        /// <summary>Haalt de buitenkant uit Entrance_01 (zonder showcase) en hangt alles in de nieuwe structuur.</summary>
-        static void ImportEntrance(Scene main, Transform outdoor, Transform shell, Transform lighting, Transform player, StringBuilder log)
+        /// <summary>Koppelt Entrance_01 via PF_Room_Entrance_01 en neemt fog + XROrigin uit Entrance_01.unity over.</summary>
+        static void ImportEntrance(Scene main, Transform environment, Transform outdoor, Transform shell, Transform player, StringBuilder log)
         {
             var scene = EditorSceneManager.OpenScene(EntrancePath, OpenSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             var fog = (RenderSettings.fog, RenderSettings.fogMode, RenderSettings.fogColor,
                        RenderSettings.fogStartDistance, RenderSettings.fogEndDistance);
-            var site = scene.GetRootGameObjects().First(g => g.name == "Entrance_01").transform;
             var rig = scene.GetRootGameObjects().First(g => g.GetComponent<Unity.XR.CoreUtils.XROrigin>() != null);
-            foreach (var go in new[] { site.gameObject, rig })
-                SceneManager.MoveGameObjectToScene(go, main);
+            SceneManager.MoveGameObjectToScene(rig, main);
             EditorSceneManager.CloseScene(scene, true);
 
             SceneManager.SetActiveScene(main);
@@ -142,28 +161,26 @@ namespace VRSchool.Editor
             rig.transform.SetParent(player, true);
             // Start midden op het plein (bestrating x -8..8, z 8..16), kijkend naar de ingang; WakeUpIntro speelt daar.
             rig.transform.SetPositionAndRotation(StartPosition, Quaternion.identity);
-            foreach (var name in new[] { "Ground", "Street", "Greenery" })
-                site.Find(name).SetParent(outdoor, true);
-            foreach (Transform light in site.Find("Lighting").Cast<Transform>().ToArray())
-                light.SetParent(lighting, true);
-            var building = site.Find("Building");
-            foreach (Transform piece in building.Cast<Transform>().ToArray())
-                piece.SetParent(shell, true);
-            Object.DestroyImmediate(site.gameObject);
 
-            // De korte zijgevels (8 m) van de ingangsscene maken plaats voor de volledige zijgevels.
-            var removed = 0;
-            foreach (var piece in shell.Cast<Transform>().Where(t => t.name == "SM_Out_Facade_4m" && Mathf.Abs(Center(t).x) > SideX - 1f).ToArray())
-            {
-                Object.DestroyImmediate(piece.gameObject);
-                removed++;
-            }
+            var site = VRSchoolRoomSync.InstantiateRoomPrefab(
+                VRSchoolRoomSync.EntrancePrefabPath, environment, "Entrance_01", Vector3.zero, Quaternion.identity).transform;
+            var building = site.Find("Building");
+
             // Gevelmodule links van de ingang zonder raam op het gelijkvloers: muur voor de controls-graffiti.
-            var left = shell.Cast<Transform>().First(t => t.name == "SM_Out_Facade_4m" && Mathf.Abs(Center(t).x - GraffitiModuleX) < 1f);
-            var blank = Spawn(BlankFacade, shell, left.position, left.rotation);
-            blank.transform.SetSiblingIndex(left.GetSiblingIndex());
-            Object.DestroyImmediate(left.gameObject);
-            log.AppendLine($"Buitenkant uit Entrance_01 overgenomen ({removed} korte zijgevelstukken vervangen, blinde module op x = {GraffitiModuleX})");
+            var left = building.Cast<Transform>().First(t => t.name == "SM_Out_Facade_4m" && Mathf.Abs(Center(t).x - GraffitiModuleX) < 1f);
+            Spawn(BlankFacade, shell, left.position, left.rotation);
+
+            // De 4m-gevelmodules worden in Main vervangen door BuildShell(); deactiveer als prefab-override.
+            var deactivated = 0;
+            foreach (Transform piece in building)
+            {
+                if (piece.name == "SM_Out_Facade_4m")
+                {
+                    piece.gameObject.SetActive(false);
+                    deactivated++;
+                }
+            }
+            log.AppendLine($"Buitenkant uit PF_Room_Entrance_01 gekoppeld ({deactivated} 4m-gevelstukken gedeactiveerd, blinde module op x = {GraffitiModuleX})");
         }
 
         static readonly Vector3 StartPosition = new Vector3(0f, 0f, 12f);
@@ -192,7 +209,7 @@ namespace VRSchool.Editor
             Bays(shell, new Vector3(-SideX, 0f, FrontZ), Vector3.right, Vector3.back, (5.8f, 2), (2.2f, 1));
             Bays(shell, new Vector3(4f, 0f, FrontZ), Vector3.right, Vector3.back, (6.2f, 2), (5.8f, 2));
             // achter: refter | toiletten | bibliotheek | computerlokaal
-            Bays(shell, new Vector3(-SideX, 0f, BackZ), Vector3.right, Vector3.forward, (10.1f, 3), (5.8f, 2), (8.2f, 2), (7.9f, 2));
+            Bays(shell, new Vector3(-SideX, 0f, BackZ), Vector3.right, Vector3.forward, (10.1f, 3), (5.8f, 1), (8.2f, 2), (7.9f, 2));   // toiletten: één raam in het midden
             // zijkanten: voorste lokaal | einde hoofdgang | achterste lokaal; oost blijft de gang open (eindeloze gang)
             Bays(shell, new Vector3(-SideX, 0f, FrontZ), Vector3.forward, Vector3.left, (HallSouthZ - FrontZ, 3), (HallNorthZ - HallSouthZ, 1), (BackZ - HallNorthZ, 3));
             Bays(shell, new Vector3(SideX, 0f, FrontZ), Vector3.forward, Vector3.right, (HallSouthZ - FrontZ, 3), (HallNorthZ - HallSouthZ, 0), (BackZ - HallNorthZ, 3));
@@ -221,7 +238,7 @@ namespace VRSchool.Editor
         }
 
         /// <summary>Kubus van min tot max met een kitmateriaal; collider alleen waar de speler ertegen kan lopen.</summary>
-        static GameObject Box(Transform parent, string name, Vector3 min, Vector3 max, string materialPath, bool collider)
+        internal static GameObject Box(Transform parent, string name, Vector3 min, Vector3 max, string materialPath, bool collider)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -252,13 +269,14 @@ namespace VRSchool.Editor
         /// Gras en vloeren lagen allebei op y = 0 (z-fighting binnen). Gras 2 cm omlaag; de bestrating (bovenkant 0,02)
         /// en de binnenvloeren blijven erboven. Extra rij gras achter het gebouw.
         /// </summary>
-        static void FixGround(Transform outdoor, StringBuilder log)
+        static void FixGround(Transform environment, Transform outdoor, StringBuilder log)
         {
-            var ground = outdoor.Find("Ground");
+            var ground = environment.Find("Entrance_01/Ground");
             var grass = ground.Cast<Transform>().Where(t => t.name == "SM_Out_Ground_Grass_20x20").ToList();
+            var extraGround = Child(outdoor, "ExtraGround");
             var corner = B2U(1f, 1f, 0f);
             foreach (var x0 in new[] { -20f, 0f })
-                grass.Add(Spawn("SM_Out_Ground_Grass_20x20", ground,
+                grass.Add(Spawn("SM_Out_Ground_Grass_20x20", extraGround,
                     new Vector3(x0 + (corner.x < 0 ? 20f : 0f), 0f, 28f + (corner.z < 0 ? 20f : 0f)), Quaternion.identity).transform);
             foreach (var g in grass)
                 g.position = new Vector3(g.position.x, -0.02f, g.position.z);
@@ -275,15 +293,22 @@ namespace VRSchool.Editor
             var props = Child(entry, "Props");
             var door = Run(walls, new Vector3(-2f, 0f, EntryWallZ), Vector3.right, Vector3.forward, "SM_Build_Wall_Door_Double")[0];
             SpawnLocal("SM_Build_Door_Double", walls, door, 1.15f, 0f, 0f);
-            SpawnLocal("SM_Build_ExitSign", props, door, 2.0f, -0.1f, 2.35f);
+            VRSchoolHallwayAssets.ApplyExitSign(SpawnLocal("SM_Build_ExitSign", props, door, 2.0f, -0.1f, 2.35f));
             FloorCeiling(entry, -EntryX, EntryWallZ, EntryX, HallSouthZ);
+            VRSchoolHallwayAssets.ApplyHallwayFloor(entry.Find("Floor"));
+            VRSchoolHallwayAssets.ApplyHallwayCeiling(entry.Find("Ceiling"));
             foreach (var z in new[] { 21.2f, 24.4f })
-                Spawn("SM_Build_Light_TL", Child(entry, "Ceiling"), new Vector3(0f, Ceiling, z), Quaternion.identity);
+                VRSchoolHallwayAssets.ApplyColdTL(
+                    Spawn("SM_Build_Light_TL", Child(entry, "Ceiling"), new Vector3(0f, Ceiling, z), Quaternion.identity),
+                    keepLight: true);
             var wallW = -EntryX + Face;
             var wallE = EntryX - Face;
             Spawn("SM_Hall_Bench", props, new Vector3(wallW + 0.3f, 0f, 22.6f), Facing(Vector3.right));
-            Spawn("SM_Hall_PictureFrame", props, new Vector3(wallW, 1.6f, 24.6f), Facing(Vector3.right));
-            Spawn("SM_Hall_InfoScreen", props, new Vector3(wallE, 1.7f, 22.6f), Facing(Vector3.left));
+            VRSchoolHallwayAssets.ApplyPictureMaterial(
+                Spawn("SM_Hall_PictureFrame", props, new Vector3(wallW, 1.6f, 24.6f), Facing(Vector3.right)),
+                VRSchoolHallwayAssets.MatAffiche1);
+            VRSchoolHallwayAssets.ApplyInfoScreen(
+                Spawn("SM_Hall_InfoScreen", props, new Vector3(wallE, 1.7f, 22.6f), Facing(Vector3.left)));
             foreach (var x in new[] { -1.55f, 1.55f })
             {
                 Spawn("SM_Hall_Planter", props, new Vector3(x, 0f, EntryWallZ + 0.45f), Quaternion.identity);
@@ -295,10 +320,14 @@ namespace VRSchool.Editor
             props = Child(hall, "Props");
             var lockers = Child(hall, "Lockers");
             FloorCeiling(hall, -SideX, HallSouthZ, SideX, HallNorthZ);
+            VRSchoolHallwayAssets.ApplyHallwayFloor(hall.Find("Floor"));
             var ceiling = Child(hall, "Ceiling");
+            VRSchoolHallwayAssets.ApplyHallwayCeiling(ceiling);
             var midZ = (HallSouthZ + HallNorthZ) / 2f;
             for (var x = -14f; x <= 14f; x += 4f)
-                Spawn("SM_Build_Light_TL", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity);
+                VRSchoolHallwayAssets.ApplyColdTL(
+                    Spawn("SM_Build_Light_TL", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity),
+                    keepLight: true);
             foreach (var x in new[] { -8f, 8f })
                 Spawn("SM_Build_SmokeDetector", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity);
 
@@ -306,9 +335,15 @@ namespace VRSchool.Editor
             var south = HallSouthZ + Face;
             var toNorth = Facing(Vector3.forward);
             var count = 0;
+            GameObject firstSouthLocker = null;
             foreach (var (a, b) in new[] { (-15.75f, -12.8f), (-7.8f, -2.4f), (4.4f, 10.2f), (12.8f, 15.75f) })
                 for (var x = a + 0.75f; x + 0.75f <= b; x += 1.5f, count++)
-                    Spawn("SM_Hall_Locker_Row_5", lockers, new Vector3(x, 0f, south), toNorth);
+                {
+                    var locker = Spawn("SM_Hall_Locker_Row_5", lockers, new Vector3(x, 0f, south), toNorth);
+                    if (firstSouthLocker == null)
+                        firstSouthLocker = locker;
+                }
+            VRSchoolHallwayAssets.SetLockerDoorPartiallyOpen(firstSouthLocker, 3, 38f);
 
             // Noordzijde (kijkt naar het zuiden): automaat + fontein bij de refter, vitrine recht tegenover de instapgang
             var north = HallNorthZ - Face;
@@ -316,18 +351,44 @@ namespace VRSchool.Editor
             Spawn("SM_Hall_VendingMachine", props, new Vector3(-9.1f, 0f, north), toSouth);
             Spawn("SM_Hall_WaterFountain", props, new Vector3(-8.2f, 0f, north), toSouth);
             Spawn("SM_Hall_Bench", props, new Vector3(-6.2f, 0f, north - 0.3f), toSouth);
-            Spawn("SM_Hall_TrophyCase", props, new Vector3(0f, 0f, north), toSouth);
-            Spawn("SM_Hall_PictureFrame", props, new Vector3(-1.4f, 1.6f, north), toSouth);
-            Spawn("SM_Hall_PictureFrame", props, new Vector3(1.4f, 1.6f, north), toSouth);
+            var trophyCase = Spawn("SM_Hall_TrophyCase", props, new Vector3(0f, 0f, north), toSouth).transform;
+            VRSchoolHallwayAssets.SpawnTrophiesInCase(trophyCase, props, 7);
+            VRSchoolHallwayAssets.ApplyPictureMaterial(
+                Spawn("SM_Hall_PictureFrame", props, new Vector3(-1.4f, 1.6f, north), toSouth),
+                VRSchoolHallwayAssets.MatAffiche1);
+            VRSchoolHallwayAssets.ApplyPictureMaterial(
+                Spawn("SM_Hall_PictureFrame", props, new Vector3(1.4f, 1.6f, north), toSouth),
+                VRSchoolHallwayAssets.MatAffiche5);
             Spawn("SM_Hall_Bench", props, new Vector3(3.3f, 0f, north - 0.3f), toSouth);
+
+            // Extra gangprops en subtiele "net verlaten"-details
+            VRSchoolHallwayAssets.SetWallClockFixedTime(
+                Spawn("SM_Class_WallClock", props, new Vector3(-3.9f, 2.45f, north), toSouth), "08:25");
+            Spawn("SM_Build_Speaker", props, new Vector3(0f, 2.55f, south), toNorth);
+            Spawn("SM_Class_TrashBin", props, new Vector3(-10.0f, 0f, north - 0.25f), Quaternion.identity);
+            Spawn("SM_Class_TrashBin", props, new Vector3(10.6f, 0f, south + 0.25f), Quaternion.identity);
+            Spawn("SM_Build_LightSwitch", props, new Vector3(-2.35f, 1.1f, south), toNorth);
+            Spawn("SM_Prop_Backpack_A", props, new Vector3(-5.1f, 0f, north - 0.35f), Quaternion.Euler(0f, 20f, 0f));
+            Spawn("SM_Prop_Notebook", props, new Vector3(3.6f, 0.46f, north - 0.3f), Quaternion.Euler(0f, -14f, 0f));
+
+            GameObject firstNorthLocker = null;
             foreach (var x in new[] { 11.8f, 13.3f })
-                Spawn("SM_Hall_Locker_Row_5", lockers, new Vector3(x, 0f, north), toSouth);
+            {
+                var locker = Spawn("SM_Hall_Locker_Row_5", lockers, new Vector3(x, 0f, north), toSouth);
+                if (firstNorthLocker == null)
+                    firstNorthLocker = locker;
+            }
+            VRSchoolHallwayAssets.SetLockerDoorPartiallyOpen(firstNorthLocker, 2, 52f);
             // alleen aan het westelijke einde: het oosten loopt door in de eindeloze gang
             Spawn("SM_Hall_Planter", props, new Vector3(-15.4f, 0f, midZ), Quaternion.identity);
             Spawn("SM_Hall_Plant", props, new Vector3(-15.4f, 0.40f, midZ), Quaternion.Euler(0f, -15.4f * 11f, 0f));
             Spawn("SM_Build_FireExtinguisher", props, new Vector3(-6.8f, 0f, south + 0.15f), Quaternion.identity);
             Spawn("SM_Build_FireExtinguisher", props, new Vector3(7.2f, 0f, north - 0.15f), Quaternion.identity);
-            log.AppendLine($"Gangen: instapgang {HallSouthZ - EntryWallZ:0.0} m, hoofdgang {2 * SideX} m met {count + 2} lockerblokken");
+            VRSchoolHallwayAssets.AddReflectionProbe(hall, "HallwayReflectionProbe",
+                new Vector3(0f, 1.5f, midZ), new Vector3(2 * SideX, Ceiling, HallNorthZ - HallSouthZ));
+            VRSchoolRoomSync.InstantiateRoomPrefab(
+                VRSchoolRoomSync.HallwaySharedPrefabPath, hall, "SyncedFromHallway", new Vector3(0f, 0f, midZ), Quaternion.identity);
+            log.AppendLine($"Gangen: instapgang {HallSouthZ - EntryWallZ:0.0} m, hoofdgang {2 * SideX} m met {count + 2} lockerblokken, 9 trofeeën");
         }
 
         /// <summary>
@@ -343,10 +404,18 @@ namespace VRSchool.Editor
             var lockers = Child(wing, "Lockers");
             float x0 = SideX, x1 = SideX + EndlessLength;
             FloorCeiling(wing, x0, HallSouthZ, x1, HallNorthZ, 6f);
+            VRSchoolHallwayAssets.ApplyHallwayFloor(wing.Find("Floor"));
             var midZ = (HallSouthZ + HallNorthZ) / 2f;
             var ceiling = Child(wing, "Ceiling");
-            for (var x = x0 + 2f; x < x0 + EndlessLitLength; x += 4f)
-                Spawn("SM_Build_Light_TL", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity);
+            VRSchoolHallwayAssets.ApplyHallwayCeiling(ceiling);
+            var tlIdx = 0;
+            for (var x = x0 + 2f; x < x0 + EndlessLitLength; x += 4f, tlIdx++)
+            {
+                var tl = Spawn("SM_Build_Light_TL", ceiling, new Vector3(x, Ceiling, midZ), Quaternion.identity);
+                var keepLight = x < x0 + 96f && (tlIdx % 3 == 0);
+                var flicker = tlIdx == 2 || tlIdx == 7;
+                VRSchoolHallwayAssets.ApplyColdTL(tl, keepLight, intensity: 2.2f, range: 9.5f, flicker: flicker, flickerSeed: 100 + tlIdx);
+            }
 
             float south = HallSouthZ + Face, north = HallNorthZ - Face;
             for (var a = x0; a < x1 - 0.01f; a += EndlessSegment)
@@ -370,13 +439,24 @@ namespace VRSchool.Editor
                     Object.DestroyImmediate(interactable);
             }
 
+            var lockerDoors = lockers.GetComponentsInChildren<SwingDoor>(true);
+            foreach (var door in lockerDoors)
+            {
+                var leaf = door.gameObject;
+                Object.DestroyImmediate(door);
+                foreach (var interactable in leaf.GetComponentsInChildren<XRBaseInteractable>(true))
+                    Object.DestroyImmediate(interactable);
+                foreach (var rb in leaf.GetComponentsInChildren<Rigidbody>(true))
+                    Object.DestroyImmediate(rb);
+            }
+
             // buitenkant tussen oostgevel en terreinmuur
             var skin = Child(wing, "Exterior");
             float xa = SideX + 0.15f, xb = PerimeterX - PerimeterHalf;
             Box(skin, "Skin_S", new Vector3(xa, 0f, HallSouthZ - Face - WingSkin), new Vector3(xb, WingRoofTop, HallSouthZ - Face), BrickPath, true);
             Box(skin, "Skin_N", new Vector3(xa, 0f, HallNorthZ + Face), new Vector3(xb, WingRoofTop, HallNorthZ + Face + WingSkin), BrickPath, true);
             Box(skin, "Roof", new Vector3(SideX, Ceiling + 0.1f, HallSouthZ - Face - WingSkin), new Vector3(xb, WingRoofTop, HallNorthZ + Face + WingSkin), ConcretePath, false);
-            log.AppendLine($"Eindeloze gang: {EndlessLength} m oostwaarts, {doors.Length} deuren op slot, TL's tot {EndlessLitLength} m");
+            log.AppendLine($"Eindeloze gang: {EndlessLength} m oostwaarts, {doors.Length} klasdeuren + {lockerDoors.Length} lockerdeuren gestript, TL's tot {EndlessLitLength} m");
         }
 
         // ------------------------------------------------------------------ lokalen
@@ -384,36 +464,32 @@ namespace VRSchool.Editor
         static void BuildRooms(Transform rooms, StringBuilder log)
         {
             // Voorkant (deur in de zuidmuur van de hoofdgang, z = 26)
-            var classA = ImportRoom(rooms, ClassroomPath, "Classroom_01", "Classroom_A", new Vector3(-EntryX, 0f, FrontZ), -90f);
-            var classB = ImportRoom(rooms, ClassroomPath, "Classroom_01", "Classroom_B", new Vector3(10.1f, 0f, FrontZ), -90f);
+            var classA = VRSchoolRoomSync.InstantiateRoomPrefab(
+                VRSchoolRoomSync.ClassroomPrefabPath, rooms, "Classroom_A", new Vector3(-EntryX, 0f, FrontZ), Quaternion.Euler(0f, -90f, 0f)).transform;
+            var classB = VRSchoolRoomSync.InstantiateRoomPrefab(
+                VRSchoolRoomSync.ClassroomPrefabPath, rooms, "Classroom_B", new Vector3(10.1f, 0f, FrontZ), Quaternion.Euler(0f, -90f, 0f)).transform;
             BuildOffice(rooms, new RoomRect(-SideX, FrontZ, -10.3f, HallSouthZ));
             BuildTeachersRoom(rooms, new RoomRect(10.3f, FrontZ, SideX, HallSouthZ));
 
             // Achterkant (deur in de noordmuur van de hoofdgang, z = 30,2)
-            var cafeteria = ImportRoom(rooms, CafeteriaPath, "Cafeteria_01", "Cafeteria", new Vector3(-SideX, 0f, BackZ), 90f);
-            BuildBathroom(rooms, new RoomRect(-5.8f, HallNorthZ, -0.2f, BackZ));
+            var cafeteria = VRSchoolRoomSync.InstantiateRoomPrefab(
+                VRSchoolRoomSync.CafeteriaPrefabPath, rooms, "Cafeteria", new Vector3(-SideX, 0f, BackZ), Quaternion.Euler(0f, 90f, 0f)).transform;
+            VRSchoolRoomSync.InstantiateRoomPrefab(
+                VRSchoolRoomSync.BathroomPrefabPath, rooms, "Bathroom", new Vector3(-5.8f, 0f, HallNorthZ), Quaternion.identity);
             BuildLibrary(rooms, new RoomRect(0f, HallNorthZ, 8f, BackZ));
             BuildComputerLab(rooms, new RoomRect(8.2f, HallNorthZ, SideX, BackZ));
 
-            var removed = new[] { classA, classB, cafeteria }.Sum(RemoveFacadeSide);
+            // klas A/B en de refter zijn al gedimd in hun room-prefab; hier alleen de lokalen die dit script zelf bouwt
+            foreach (var name in new[] { "Office", "TeachersRoom", "Library", "ComputerLab" })
+                VRSchoolTiles.DimRoom(rooms.Find(name));
+
+            var deactivated = new[] { classA, classB, cafeteria }.Sum(DeactivateFacadeSide);
             log.AppendLine($"Lokalen: {rooms.childCount} ({string.Join(", ", rooms.Cast<Transform>().Select(t => t.name))}); " +
-                           $"{removed} muurstukken/ramen/radiatoren aan de gevelkant van de geïmporteerde lokalen verwijderd");
+                           $"{deactivated} muurstukken/ramen/radiatoren aan de gevelkant van de room-prefabs gedeactiveerd");
         }
 
-        static Transform ImportRoom(Transform rooms, string scenePath, string rootName, string newName, Vector3 origin, float yaw)
-        {
-            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
-            var root = scene.GetRootGameObjects().First(g => g.name == rootName);
-            SceneManager.MoveGameObjectToScene(root, rooms.gameObject.scene);
-            EditorSceneManager.CloseScene(scene, true);
-            root.name = newName;
-            root.transform.SetParent(rooms, false);
-            root.transform.SetPositionAndRotation(origin, Quaternion.Euler(0f, yaw, 0f));
-            return root.transform;
-        }
-
-        /// <summary>Waar een geïmporteerd lokaal tegen de gevel ligt, is de gevel de buitenmuur: eigen muur, ramen en radiatoren weg.</summary>
-        static int RemoveFacadeSide(Transform room)
+        /// <summary>Waar een room-prefab tegen de gevel ligt, is de gevel de buitenmuur: eigen muur, ramen en radiatoren uit (prefab-override).</summary>
+        static int DeactivateFacadeSide(Transform room)
         {
             var doomed = room.GetComponentsInChildren<Transform>(true)
                 .Where(t => t.parent != null && t.parent.parent == room)
@@ -421,7 +497,7 @@ namespace VRSchool.Editor
                 .Where(t => NearFacade(Center(t)))
                 .ToArray();
             foreach (var t in doomed)
-                Object.DestroyImmediate(t.gameObject);
+                t.gameObject.SetActive(false);
             return doomed.Length;
         }
 
@@ -525,40 +601,7 @@ namespace VRSchool.Editor
             Planter(furniture, new Vector3(15.4f, 0f, 16.6f));
         }
 
-        static void BuildBathroom(Transform rooms, RoomRect r)
-        {
-            // Toiletten: cabines langs beide zijmuren, lavabo's met spiegels vooraan rechts.
-            var room = CustomRoom(rooms, "Bathroom", r, Side.N, Side.S, -3f, out var furniture, out var props);
-            float xw = r.x0 + Face, xe = r.x1 - Face;
-            for (var i = 0; i < 6; i++)
-            {
-                var p = new Vector3(xw, 0f, 36.1f + i * 0.9f);
-                Spawn("SM_WC_Stall", furniture, p, Facing(Vector3.right));
-                Spawn("SM_WC_Toilet", furniture, p, Facing(Vector3.right));
-            }
-            for (var i = 0; i < 4; i++)
-            {
-                var p = new Vector3(xe, 0f, 38.0f + i * 0.9f);
-                Spawn("SM_WC_Stall", furniture, p, Facing(Vector3.left));
-                Spawn("SM_WC_Toilet", furniture, p, Facing(Vector3.left));
-            }
-            foreach (var z in new[] { 31.5f, 32.4f, 33.3f, 34.2f })
-            {
-                Spawn("SM_WC_Sink", furniture, new Vector3(xe, 0f, z), Facing(Vector3.left));
-                Spawn("SM_WC_Mirror", props, new Vector3(xe, 1.45f, z), Facing(Vector3.left));
-                Spawn("SM_WC_SoapDispenser", props, new Vector3(xe, 1.1f, z + 0.45f), Facing(Vector3.left));
-            }
-            Spawn("SM_WC_HandDryer", props, new Vector3(xe, 1.2f, 35.3f), Facing(Vector3.left));
-            Spawn("SM_Class_TrashBin", props, new Vector3(xe - 0.3f, 0f, 35.9f), Quaternion.identity);
-            Spawn("SM_WC_HandDryer", props, new Vector3(xw, 1.2f, 32.5f), Facing(Vector3.right));
-
-            var probe = new GameObject("ReflectionProbe").AddComponent<ReflectionProbe>();
-            probe.transform.SetParent(room, false);
-            probe.transform.position = new Vector3(r.Cx, 1.5f, r.Cz);
-            probe.mode = ReflectionProbeMode.Baked;
-            probe.size = new Vector3(r.x1 - r.x0, Ceiling, r.z1 - r.z0);
-            probe.boxProjection = true;
-        }
+        // Toiletten komen uit PF_Room_Bathroom (gebouwd door VRSchoolToiletsBuilder).
 
         static void BuildLibrary(Transform rooms, RoomRect r)
         {
@@ -620,7 +663,7 @@ namespace VRSchool.Editor
         // ------------------------------------------------------------------ muren, vloeren
 
         /// <summary>Gladde muur van a naar b (een geschaald 4 m-stuk); de kamerzijde kijkt naar inward.</summary>
-        static void PlainWall(Transform parent, Vector3 a, Vector3 b, Vector3 inward)
+        internal static void PlainWall(Transform parent, Vector3 a, Vector3 b, Vector3 inward)
         {
             var length = Vector3.Distance(a, b);
             if (length < 0.05f)
@@ -632,7 +675,7 @@ namespace VRSchool.Editor
         }
 
         /// <summary>Muur van a naar b met een klasdeur (2 m-stuk) waarvan het midden op 'doorAt' meter vanaf a ligt.</summary>
-        static void WallWithDoor(Transform walls, Transform props, Vector3 a, Vector3 b, Vector3 inward, float doorAt)
+        internal static void WallWithDoor(Transform walls, Transform props, Vector3 a, Vector3 b, Vector3 inward, float doorAt)
         {
             var dir = (b - a).normalized;
             var d0 = a + dir * (doorAt - 1f);
@@ -647,7 +690,7 @@ namespace VRSchool.Editor
         /// Vloer- en plafondtegels over [x0,x1] x [z0,z1], 2 m diep en tileX breed (2 x 2 m-tegel geschaald);
         /// de laatste rij/kolom wordt geschaald.
         /// </summary>
-        static void FloorCeiling(Transform room, float x0, float z0, float x1, float z1, float tileX = 2f)
+        internal static void FloorCeiling(Transform room, float x0, float z0, float x1, float z1, float tileX = 2f)
         {
             var floor = Child(room, "Floor");
             var ceiling = Child(room, "Ceiling");
@@ -698,6 +741,21 @@ namespace VRSchool.Editor
             log.AppendLine($"Terreinmuur: {2 * x} x {PerimeterBackZ - PerimeterFrontZ} m, {h} m hoog, opening voor de eindeloze gang");
         }
 
+        /// <summary>Spiegelwereld alleen aan in de toiletten (x -5,8..-0,2, z 30,2..42,2) plus 1,5 m gang voor de deur.</summary>
+        static void AddMirrorWorldToggle(Transform systems, GameObject mirrorWorld, StringBuilder log)
+        {
+            var go = new GameObject("MirrorWorldToggle");
+            go.transform.SetParent(systems, false);
+            var min = new Vector3(-5.8f, -1f, HallNorthZ - 1.5f);
+            var max = new Vector3(-0.2f, Ceiling + 1f, BackZ);
+            var toggle = new SerializedObject(go.AddComponent<MirrorWorldToggle>());
+            toggle.FindProperty("mirrorWorld").objectReferenceValue = mirrorWorld;
+            toggle.FindProperty("area").boundsValue = new Bounds((min + max) / 2f, max - min);
+            toggle.ApplyModifiedPropertiesWithoutUndo();
+            mirrorWorld.SetActive(false);   // de toggle zet hem aan zodra de camera in de toiletten staat
+            log.AppendLine("Spiegelwereld: alleen actief in de toiletten (MirrorWorldToggle)");
+        }
+
         static void AddInteriorZone(Transform systems, StringBuilder log)
         {
             var go = new GameObject("InteriorZone");
@@ -716,20 +774,61 @@ namespace VRSchool.Editor
             wing.center = (wingMin + wingMax) / 2f - go.transform.position;
             wing.size = wingMax - wingMin;
 
+            var moodGo = new GameObject("InteriorMoodVolume");
+            moodGo.transform.SetParent(go.transform, false);
+            var moodVolume = moodGo.AddComponent<Volume>();
+            moodVolume.isGlobal = true;
+            moodVolume.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VRSchoolHallwayAssets.ColdVolumePath);
+            moodVolume.weight = 0f;
+            moodVolume.priority = 1f;
+
             var focus = Object.FindObjectsByType<FocusOnTarget>(FindObjectsInactive.Include).FirstOrDefault();
             var zone = new SerializedObject(go.AddComponent<InteriorZone>());
             zone.FindProperty("outdoorFocus").objectReferenceValue = focus;
             zone.FindProperty("outdoorVolume").objectReferenceValue = focus != null ? focus.GetComponent<Volume>() : null;
+            zone.FindProperty("interiorVolume").objectReferenceValue = moodVolume;
             zone.ApplyModifiedPropertiesWithoutUndo();
-            log.AppendLine($"InteriorZone {box.size.x:0.0} x {box.size.z:0.0} m (focus {(focus != null ? "gekoppeld" : "NIET gevonden")})");
+            log.AppendLine($"InteriorZone {box.size.x:0.0} x {box.size.z:0.0} m (focus {(focus != null ? "gekoppeld" : "NIET gevonden")}, moodVolume gekoppeld)");
         }
 
-        // Naambordjes boven de gangdeuren: de doelen op de telefoon noemen een lokaal ("lokaal A", "refter").
-        static readonly Dictionary<string, string> RoomSignNames = new()
+        static void AddHallwayEndSequence(Transform systems, Transform corridors, Transform rooms, StringBuilder log)
         {
-            { "Office", "Secretariaat" }, { "Classroom_A", "Lokaal A" }, { "Classroom_B", "Lokaal B" },
-            { "TeachersRoom", "Leraarskamer" }, { "Cafeteria", "Refter" }, { "Bathroom", "Toiletten" },
-            { "Library", "Bibliotheek" }, { "ComputerLab", "Computerlokaal" },
+            var go = new GameObject("HallwayEndSequence");
+            go.transform.SetParent(systems, false);
+            var seq = go.AddComponent<HallwayEndSequence>();
+
+            var hallwayDoors = new List<SwingDoor>();
+            var entryWalls = corridors.Find("EntryCorridor/Walls");
+            if (entryWalls != null)
+                hallwayDoors.AddRange(entryWalls.GetComponentsInChildren<SwingDoor>(true));
+
+            foreach (var door in rooms.GetComponentsInChildren<SwingDoor>(true))
+            {
+                var c = Bounds(door.gameObject).center;
+                if (Mathf.Abs(c.x) <= SideX + 0.5f &&
+                    (Mathf.Abs(c.z - HallSouthZ) < 0.35f || Mathf.Abs(c.z - HallNorthZ) < 0.35f))
+                {
+                    hallwayDoors.Add(door);
+                }
+            }
+
+            var zone = systems.GetComponentInChildren<InteriorZone>(true);
+            var so = new SerializedObject(seq);
+            SetArray(so.FindProperty("hallwayDoors"), hallwayDoors.ToArray());
+            so.FindProperty("interiorZone").objectReferenceValue = zone;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            var connected = VRSchoolDayBuilder.ConnectHallwayLockdown(systems.GetComponentInChildren<SchoolDay>(true), seq);
+
+            log.AppendLine($"Scène 5 HallwayEndSequence: {hallwayDoors.Count} gangdeuren, {(connected ? "gekoppeld aan aankomst in scène 5" : "NIET gekoppeld")}");
+        }
+
+        // Naambordjes boven de gangdeuren: de doelen op de telefoon noemen een lokaal ("Room A", "cafeteria").
+        internal static readonly Dictionary<string, string> RoomSignNames = new()
+        {
+            { "Office", "Office" }, { "Classroom_A", "Room A" }, { "Classroom_B", "Room B" },
+            { "TeachersRoom", "Staff room" }, { "Cafeteria", "Cafeteria" }, { "Bathroom", "Restrooms" },
+            { "Library", "Library" }, { "ComputerLab", "Computer lab" },
         };
 
         static void AddRoomSigns(Transform rooms, StringBuilder log)
@@ -780,7 +879,7 @@ namespace VRSchool.Editor
         // en loopt door tot de achtergevel: wie met teleport over de inkomhal springt, zit er toch in.
         const float TransitionStartZ = 17.6f;
 
-        static void AddPhase2Transition(Transform systems, Transform shell, StringBuilder log)
+        static void AddPhase2Transition(Transform systems, Transform environment, StringBuilder log)
         {
             var go = new GameObject("Phase2Transition");
             go.transform.SetParent(systems, false);
@@ -791,13 +890,10 @@ namespace VRSchool.Editor
             box.isTrigger = true;
             box.size = max - min;
 
-            var entrance = shell.Cast<Transform>().First(t => t.name.StartsWith("SM_Out_Facade_Entrance"));
+            var entrance = environment.GetComponentsInChildren<Transform>(true).First(t => t.name.StartsWith("SM_Out_Facade_Entrance"));
             var doors = entrance.GetComponentsInChildren<SwingDoor>(true);
             var scene = systems.gameObject.scene;
-            var lights = Object.FindObjectsByType<Light>(FindObjectsInactive.Include)
-                .Where(l => l.gameObject.scene == scene)
-                .Where(l => l.type == LightType.Directional || l.transform.root.name is "Lighting" or "Environment")
-                .ToArray();
+            var lights = FindSceneOutdoorLights(scene);
             // Realtime: een Mixed-licht laat na het baken zijn weerkaatst licht in de lightmaps achter, ook als het uit staat.
             foreach (var light in lights)
                 light.lightmapBakeType = LightmapBakeType.Realtime;
@@ -809,6 +905,31 @@ namespace VRSchool.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
             log.AppendLine($"Fase 2-overgang: {doors.Length} voordeurbladen, {lights.Length} buitenlichten");
         }
+
+        internal static void RefreshPhase2OutdoorLights(Scene mainScene)
+        {
+            var lights = FindSceneOutdoorLights(mainScene);
+            foreach (var light in lights)
+            {
+                light.lightmapBakeType = LightmapBakeType.Realtime;
+                EditorUtility.SetDirty(light);
+            }
+            var phase2 = mainScene.GetRootGameObjects()
+                .SelectMany(g => g.GetComponentsInChildren<Gameplay.Phase2Transition>(true))
+                .FirstOrDefault();
+            if (phase2 == null)
+                return;
+            var so = new SerializedObject(phase2);
+            SetArray(so.FindProperty("outdoorLights"), lights);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(phase2);
+        }
+
+        static Light[] FindSceneOutdoorLights(Scene scene) =>
+            Object.FindObjectsByType<Light>(FindObjectsInactive.Include)
+                .Where(l => l.gameObject.scene == scene)
+                .Where(l => l.type == LightType.Directional || l.transform.root.name is "Lighting" or "Environment")
+                .ToArray();
 
         static void SetArray(SerializedProperty array, Object[] items)
         {

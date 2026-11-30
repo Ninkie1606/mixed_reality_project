@@ -11,11 +11,13 @@ Resultaat:
 
 Conventies (zelfde als Fase 1-3, Blender Z-up, voorkant = -Y):
   - Tegen de muur (cabine, toilet, lavabo): oorsprong achteraan-midden op de vloer -> op het muuroppervlak plaatsen.
-  - Wandobjecten (spiegel, handendroger, zeepdispenser): oorsprong achteraan-midden in het centrum.
+  - Wandobjecten (spiegel, handendroger, zeepdispenser, rolhouder): oorsprong achteraan-midden in het centrum.
+  - Losstaand (waarschuwingsbord): oorsprong onderaan-midden op de vloer.
   - Cabine: zijwanden + front met deur; de deur is child "<naam>_Door", scharnier links vooraan, blad naar +X
     (zelfde opbouw als lockers/microgolf -> in Unity +95° = openen naar buiten, weg van het toilet).
 """
 
+import math
 import os
 
 from mathutils import Matrix
@@ -156,6 +158,59 @@ def soap_dispenser(name, coll):
     return root
 
 
+def paper_holder(name, coll):
+    # Toiletrolhouder 14 cm breed met rol (Ø 11 cm, 10 cm lang); oorsprong achteraan-midden tegen de muur.
+    mb = MB()
+    ry, rr = -0.08, 0.055                                                                 # hartlijn en straal van de rol
+    mb.box((-0.07, -0.012, -0.06), (0.07, 0, 0.06), "M_Metal_Chrome", skip=('+y',))        # muurplaat
+    for x0, x1 in ((-0.07, -0.055), (0.055, 0.07)):                                        # twee armen
+        mb.box((x0, -0.14, -0.015), (x1, -0.012, 0.015), "M_Metal_Chrome")
+    mb.cyl((-0.062, ry, 0), 0.008, 0.124, "M_Metal_Chrome", axis='X', seg=8)               # as door de rol
+    mb.cyl((-0.05, ry, 0), rr, 0.1, "M_Paper", axis='X', seg=24)                           # rol
+    return mb.finish(name, coll)
+
+
+def tri_prism(mb, pts, y_front, y_back, mat):
+    # Dunne driehoek in het XZ-vlak (punten tegen de klok in, gezien van voren); achterkant weggelaten.
+    f = [mb.bm.verts.new((x, y_front, z)) for x, z in pts]
+    b = [mb.bm.verts.new((x, y_back, z)) for x, z in pts]
+    mb._face(f, mat)
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        mb._face((f[i], b[i], b[j], f[j]), mat)
+
+
+def wet_floor_sign(name, coll):
+    # A-frame waarschuwingsbord 30 x 62 cm, poten 25 cm uit elkaar; oorsprong onderaan-midden op de vloer.
+    # Twee schuine platen (YZ-profiel, over de breedte geëxtrudeerd); op beide zijden een driehoek met uitroepteken.
+    W, H, HY, T = 0.15, 0.62, 0.125, 0.014                  # halve breedte, hoogte, halve voetafstand, plaatdikte
+    mb = MB()
+    mb.profile_x([(-HY, 0), (-HY + T, 0), (0, H), (-T, H)], -W, W, "M_Plastic_Yellow")     # voorplaat (-Y)
+    mb.profile_x([(HY - T, 0), (HY, 0), (T, H), (0, H)], -W, W, "M_Plastic_Yellow")        # achterplaat (+Y)
+    mb.box((-W, -T, H - 0.012), (W, T, H), "M_Plastic_Yellow", skip=('+z',))                # scharnierkap
+
+    slope = math.atan2(HY - T, H)                          # hoek van de plaat t.o.v. verticaal
+    s = 0.22                                               # zijde van de driehoek
+    h = s * math.sqrt(3) / 2
+    z0 = 0.22                                              # onderkant driehoek langs het plaatvlak
+    cz = z0 + h / 3                                        # zwaartepunt
+    k = 0.72                                               # verhouding binnen- / buitendriehoek
+    outer = [(-s / 2, z0), (s / 2, z0), (0, z0 + h)]
+    inner = [(x * k, cz + (z - cz) * k) for x, z in outer]
+
+    def decal(m):
+        start = mb.mark()
+        tri_prism(mb, outer, -0.003, 0, "M_Plastic_Black")
+        tri_prism(mb, inner, -0.004, 0, "M_Plastic_Yellow")
+        mb.box((-0.009, -0.005, cz + 0.005),(0.009, 0, cz + 0.06), "M_Plastic_Black", skip=('+y',))   # uitroepteken: balk
+        mb.box((-0.009, -0.005, cz - 0.03), (0.009, 0, cz - 0.012), "M_Plastic_Black", skip=('+y',))   # en punt
+        mb.transform_since(start, m)
+
+    decal(Matrix.Translation((0, -HY, 0)) @ Matrix.Rotation(-slope, 4, 'X'))                              # voorkant
+    decal(Matrix.Translation((0, HY, 0)) @ Matrix.Rotation(slope, 4, 'X') @ Matrix.Rotation(math.pi, 4, 'Z'))   # achterkant
+    return mb.finish(name, coll)
+
+
 TOILETS = [
     ("SM_WC_Stall", stall),
     ("SM_WC_Toilet", toilet),
@@ -163,6 +218,8 @@ TOILETS = [
     ("SM_WC_Mirror", mirror),
     ("SM_WC_HandDryer", hand_dryer),
     ("SM_WC_SoapDispenser", soap_dispenser),
+    ("SM_WC_PaperHolder", paper_holder),
+    ("SM_WC_WetFloorSign", wet_floor_sign),
 ]
 
 

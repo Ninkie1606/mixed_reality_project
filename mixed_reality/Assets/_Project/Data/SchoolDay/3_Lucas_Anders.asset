@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: 3_Lucas_Anders
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
+  kind: 0
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
   sender: Lucas
   senderColor: {r: 0.4, g: 0.9, b: 0.5, a: 1}
-  message: Je bent de laatste tijd precies anders. Is er iets?
+  message: "You've been kind of different lately. Is something up?"
   displayDuration: 5.05
   notificationSound: {fileID: 0}
   triggerHaptics: 1

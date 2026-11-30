@@ -204,7 +204,7 @@ namespace VRSchool.Editor
                 Fx(parent, "Flicker_FloorPool", pool, coldPool, new Vector3(tl.position.x, 0.014f, tl.position.z), new Vector3(3.6f, 1f, 3f)),
             };
             var hum = Source(ambience, "TL_Hum", tl.position + Vector3.down * 0.1f, BuzzClip, 0.3f, 0.5f, 5f);
-            var flicker = new SerializedObject(tl.gameObject.AddComponent<FlickerLight>());
+            var flicker = new SerializedObject(tl.gameObject.AddComponent<FlickeringTL>());
             flicker.FindProperty("hum").objectReferenceValue = hum;
             var glowProp = flicker.FindProperty("glows");
             glowProp.arraySize = glows.Length;
@@ -462,18 +462,18 @@ namespace VRSchool.Editor
                 Prim(PrimitiveType.Cube, parent, name, pos, Quaternion.identity, size, wood);
             var chalk = new Color(0.94f, 0.94f, 0.88f);
             Text(parent, "MenuBoard_Title", new Vector3(bx, by1 - 0.16f, bz - 0.017f), Vector3.forward, new Vector2(bw - 0.3f, 0.18f),
-                "<color=#F2C14E>MENU VAN DE DAG</color>", chalk, TMPro.TextAlignmentOptions.Center);
+                "<color=#F2C14E>TODAY'S MENU</color>", chalk, TMPro.TextAlignmentOptions.Center);
             Text(parent, "MenuBoard_Body", new Vector3(bx, by0 + 0.33f, bz - 0.017f), Vector3.forward, new Vector2(bw - 0.4f, 0.54f),
-                "Tomatensoep met balletjes<pos=80%>€ 1,20\n" +
-                "Spaghetti bolognaise<pos=80%>€ 4,50\n" +
-                "Frietjes met groenten<pos=80%>€ 4,00\n" +
-                "Broodje kaas of hesp<pos=80%>€ 2,80\n" +
-                "Stuk fruit<pos=80%>€ 0,50", chalk, TMPro.TextAlignmentOptions.Left);
+                "Tomato soup with meatballs<pos=80%>€ 1.20\n" +
+                "Spaghetti bolognese<pos=80%>€ 4.50\n" +
+                "Fries with vegetables<pos=80%>€ 4.00\n" +
+                "Cheese or ham sandwich<pos=80%>€ 2.80\n" +
+                "Piece of fruit<pos=80%>€ 0.50", chalk, TMPro.TextAlignmentOptions.Left);
 
             // Bordje boven de dienbladen.
             Prim(PrimitiveType.Cube, parent, "TraySign", new Vector3(2.25f, 1.75f, D - Face - 0.01f), Quaternion.identity, new Vector3(0.7f, 0.18f, 0.012f), white);
             Text(parent, "TraySign_Label", new Vector3(2.25f, 1.75f, D - Face - 0.018f), Vector3.forward, new Vector2(0.64f, 0.14f),
-                "Neem hier je dienblad", new Color(0.1f, 0.1f, 0.1f), TMPro.TextAlignmentOptions.Center);
+                "Take your tray here", new Color(0.1f, 0.1f, 0.1f), TMPro.TextAlignmentOptions.Center);
 
             // Prikbord met briefjes op de oostwand (naast de ingang).
             var toWest = Facing(Vector3.left);

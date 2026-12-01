@@ -11,7 +11,8 @@ namespace VRSchool.Editor
     /// <summary>
     /// Fase 4 (refter): prefabs voor tafel, stoel, buffet-toog, microgolfoven, dienblad en brooddoos,
     /// en de scene Cafeteria_01 (12 x 10 m). FBX'en komen uit blender/tools/build_cafeteria_kit.py.
-    /// Vereist Fase 1 (gebouwkit) en Fase 2 (kast, vuilbak, drinkfles, rugzak). Opnieuw uitvoeren is veilig.
+    /// Vereist Fase 1 (gebouwkit), Fase 2 (kast, vuilbak, drinkfles, rugzak, prikbord) en Fase 3 (planten).
+    /// De sfeerlaag (licht, geluid, decor, leerlingen) staat in VRSchoolCafeteriaAtmosphere. Opnieuw uitvoeren is veilig.
     /// </summary>
     public static class VRSchoolCafeteriaBuilder
     {
@@ -135,12 +136,16 @@ namespace VRSchool.Editor
             foreach (var z in new[] { 1.6f, 4.0f, 6.4f })
             {
                 Spawn("SM_Cafe_LongTable", tables, new Vector3(x, 0f, z), Quaternion.identity);
+                var empty = Mathf.Approximately(x, VRSchoolCafeteriaAtmosphere.EmptyTable.x) &&
+                            Mathf.Approximately(z, VRSchoolCafeteriaAtmosphere.EmptyTable.y);
                 foreach (var side in new[] { -1f, 1f })
                 {
                     var towardTable = Facing(side < 0 ? Vector3.forward : Vector3.back);
                     foreach (var dx in seats)
                     {
                         Spawn("SM_Cafe_Chair", tables, new Vector3(x + dx, 0f, z + side * 0.6f), towardTable);
+                        if (empty)
+                            continue;   // de lege tafel aan het raam blijft echt leeg (zie VRSchoolCafeteriaAtmosphere)
                         var spot = new Vector3(x + dx, TableTop, z + side * 0.18f);
                         var roll = rng.NextDouble();
                         if (roll < 0.4)
@@ -162,6 +167,9 @@ namespace VRSchool.Editor
                     }
                 }
             }
+
+            // --- Sfeer: licht, geluid, aankleding, eten en leerlingen (vóór DimRoom en het opslaan als room-prefab)
+            VRSchoolCafeteriaAtmosphere.Build(room, ceiling, tables, serving, log);
 
             VRSchoolTiles.EnsureAssets(log);
             VRSchoolTiles.DimRoom(room);   // zelfde donkere, koele sfeer als de toiletten

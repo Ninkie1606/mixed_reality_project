@@ -253,6 +253,21 @@ klantenzijde naar de zaal), 2 microgolfovens op kasten (west), 9 tafels (3 × 3)
 dubbele deur als ingang (oost), klok, poster, vuilbakken, brandblusser, TL's + showcase-rij + XR Origin.
 Dienbladen, brooddozen, drinkflessen en rugzakken reproduceerbaar verspreid (seed 11).
 
+**Sfeerlaag refter** (`Editor/VRSchoolCafeteriaAtmosphere.cs`, wordt mee uitgevoerd door Build Phase 4; komt mee naar Main):
+- **Leerlingen**: 18 zittende silhouetten in 5 groepjes, hoofden naar elkaar gedraaid. `DistantPresence` laat ze vervagen
+  als je dichterbij komt (85 % zichtbaar op ≥ 6 m, 8 % op ≤ 1,5 m) en ze wiegen licht. Scène 3: "iedereen lijkt ver weg".
+- **Lege tafel** aan het raam (zuidwest, x 2,5 / z 1,6): geen props, één stoel uitgeschoven, koude flikkerende TL erboven
+  (`FlickeringTL` met lichtvlekken en zoem). Daar gaat de jongen alleen zitten.
+- **Licht**: warmhoudlampen boven het buffet met zichtbare lichtkegel en warme vlek op het eten, zachte lichtvlekken onder
+  de TL's. Dat zijn additieve meshes (`Art/Cafeteria/Generated`, URP Particles/Unlit), geen realtime lichten: de actieve
+  URP-config (`Performance URP Config`, editor + Quest) rendert geen extra lichten en Main heeft geen lightmaps.
+  De Light-componenten van de warmhoudlampen staan op Baked, zodat ze meetellen zodra iemand bakt.
+- **Geluid**: geroezemoes (`s03_amb_cafeteria_murmur`, 3D over de hele zaal, lowpass 1800 Hz = gedempt, streaming),
+  tikkende klok, TL-zoem, af en toe een schrapende stoel bij een bezette stoel (`AmbientOneShots`, elke 7-20 s).
+- **Aankleding**: menubord met krijttekst (TMP, Engels: "TODAY'S MENU") boven het buffet, bordje "Take your tray here", eten in de
+  warmhoudbakken (spaghetti, frietjes, groenten, soep, broodjes), 8 stuks fruit om te pakken, stapel borden en bekers,
+  servethouder + peper en zout op elke tafel, lambrisering (teal, tot 1 m) op noord- en oostwand, prikbord, 2 planten.
+
 **Ontwerpkeuzes refter**
 - Alle refter-assets: pivot onderaan-midden. Stoel kijkt naar −Y zoals de klasstoel; toog: klantenzijde (glijbaan, glazen kap) = −Y.
 - **Microgolfoven**: open binnenruimte + deur als child `_Door` (scharnier links) → zelfde `Kind.HingedCabinet` als de lockers
@@ -433,7 +448,7 @@ Bron: Freesound (let op licentie) → `Assets/Art/Audio/`.
 - [ ] Voetstappen: linoleum, tegels, buiten
 - [ ] Deur open/dicht, locker dichtslaan
 - [ ] Stoel schuiven, krijt op bord
-- [ ] Ambience: klas, gang, refter, buiten
+- [ ] Ambience: klas, gang, buiten (refter ✅: geroezemoes, klok, TL-zoem, stoelen)
 - Unity: Audio Sources 3D (spatial blend 1) voor objecten, ambience 2D per ruimte.
 
 ---
@@ -493,9 +508,14 @@ Na elke fase:
 
 ### Fase 4 — Refter
 - **Dienbladstapel** zakt ~5 mm per blad in elkaar (dunne BoxColliders van 2 cm); blijft wel stabiel staan. Eventueel kinematic maken tot het eerste pakken.
-- **Warmhoudbakken** op de toog zijn effen chroom (geen eten); eten/borden zijn nog geen assets.
+- **Eten** is opgebouwd uit Unity-primitieven (geen FBX); alleen het fruit is grijpbaar. Echte food-assets kunnen later
+  in `build_cafeteria_kit.py`.
+- **Licht**: zonder gebakken lightmaps is de zaal donker op de emissie en de nep-lichtvlekken na. Lightmaps bakken (of
+  extra lichten aanzetten in de URP-config) zou het meeste verschil maken, maar kost GPU op de Quest.
+- **Silhouetten** zijn transparant (ZWrite aan); nog niet in de headset bekeken hoe het vervagen voelt.
 - **Microgolfoven** doet niets behalve open/dicht (geen licht, geen timer).
-- Stoelen zijn statisch (BoxCollider) zoals in de klas; aanschuiven/verplaatsen in VR kan nog niet.
+- Stoelen zijn grijpbaar/verschuifbaar (`PushableChair`, zoals in de klas). Schuif je de stoel van een silhouet weg,
+  dan blijft het silhouet zweven.
 - 72 stoelen + 9 tafels + ~100 props → draw calls nakijken in de Profiler (GPU instancing op de materialen).
 
 ### Fase 4 — Toiletten

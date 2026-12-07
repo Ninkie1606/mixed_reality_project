@@ -15,7 +15,16 @@ namespace VRSchool.Visual
         [SerializeField] float minInterval = 4f;
         [SerializeField] float maxInterval = 11f;
         [SerializeField] int seed = 1;
+        [Tooltip("Optioneel: additieve 'nep-licht'-meshes (lichtvlekken) waarvan _BaseColor mee dipt.")]
+        [SerializeField] Renderer[] glows;
+        [Tooltip("Optioneel: zoemgeluid dat bij een dip mee zachter wordt.")]
+        [SerializeField] AudioSource hum;
 
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        Color[] glowColors;
+        MaterialPropertyBlock glowBlock;
+        float humVolume;
         Light tlLight;
         float baseLightIntensity;
         Renderer[] renderers;
@@ -37,6 +46,12 @@ namespace VRSchool.Visual
             fixture = GetComponent<LightFixture>();
             block = new MaterialPropertyBlock();
             rng = new System.Random(seed);
+            glows ??= System.Array.Empty<Renderer>();
+            glowColors = System.Array.ConvertAll(glows, r =>
+                r != null && r.sharedMaterial != null && r.sharedMaterial.HasProperty(BaseColorId) ? r.sharedMaterial.GetColor(BaseColorId) : Color.white);
+            glowBlock = new MaterialPropertyBlock();
+            if (hum != null)
+                humVolume = hum.volume;
             ScheduleNext();
         }
 
@@ -76,6 +91,16 @@ namespace VRSchool.Visual
 
             if (tlLight != null && tlLight.enabled)
                 tlLight.intensity = baseLightIntensity * factor;
+
+            for (var i = 0; i < glows.Length; i++)
+            {
+                if (glows[i] == null)
+                    continue;
+                glowBlock.SetColor(BaseColorId, glowColors[i] * factor);
+                glows[i].SetPropertyBlock(glowBlock);
+            }
+            if (hum != null)
+                hum.volume = humVolume * Mathf.Lerp(0.3f, 1f, factor);
 
             block.SetColor(EmissionColorId, baseEmission * factor);
             foreach (var r in renderers)

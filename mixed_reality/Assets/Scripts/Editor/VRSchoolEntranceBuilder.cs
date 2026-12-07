@@ -55,6 +55,7 @@ namespace VRSchool.Editor
             var profile = BuildFocusProfile(log);
 
             var previousActive = SceneManager.GetActiveScene();
+            VRSchoolRoomSync.SuppressAutoSync = true;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             try
@@ -70,6 +71,7 @@ namespace VRSchool.Editor
                 if (previousActive.IsValid())
                     SceneManager.SetActiveScene(previousActive);
                 EditorSceneManager.CloseScene(scene, true);
+                VRSchoolRoomSync.SuppressAutoSync = false;
             }
             AssetDatabase.SaveAssets();
             return log.ToString();
@@ -234,6 +236,7 @@ namespace VRSchool.Editor
             focusOnTarget.FindProperty("volume").objectReferenceValue = volume;
             focusOnTarget.ApplyModifiedPropertiesWithoutUndo();
 
+            VRSchoolRoomSync.SaveRoomPrefabAndConnect(site.gameObject, VRSchoolRoomSync.EntrancePrefabPath, log);
             BuildShowcase(new Vector3(-16f, 0f, -16f), Assets.Where(a => !a.Prefab.Contains("Ground")).Select(a => a.Prefab));
             PlaceXROrigin(scene, new Vector3(0f, 0f, 1.5f), Quaternion.identity, log);
             var cameras = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Camera>(true)).ToArray();

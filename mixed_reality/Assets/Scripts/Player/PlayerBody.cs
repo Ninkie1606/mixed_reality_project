@@ -12,7 +12,7 @@ namespace VRSchool.Player
     ///   binnenkant van je eigen kap kijkt. Een spiegel kan het later weer tonen (SetFirstPerson(false)).
     /// Hangt aan de root van PF_Player_Body; zoekt de XR Origin, camera en controllers zelf als ze leeg zijn.
     /// </summary>
-    [DefaultExecutionOrder(1000)]   // na de XR-tracking en de locomotion
+    [DefaultExecutionOrder(1010)]   // na de XR-tracking, de locomotion en PlayerBodyCollision (1000)
     public class PlayerBody : MonoBehaviour
     {
         [Header("XR (leeg = automatisch zoeken)")]

@@ -36,6 +36,53 @@ namespace VRSchool.Editor
             ("M_Char_Shoe", new Color(0.50f, 0.48f, 0.43f), 0f, 0.85f),
         };
 
+        const string TestScenePath = "Assets/Scenes/Test_Player.unity";
+
+        /// <summary>
+        /// Testscene voor het speler-lichaam en de movement: gang van 6 x 20 m uit de bouwkit (zelfde helpers als
+        /// Test_Modular), XR Origin met simulator (Play in de editor) en PF_Player_Body. Main.unity blijft onaangeroerd.
+        /// </summary>
+        [MenuItem("VR School/Build Test Scene - Player")]
+        public static void BuildTestSceneMenu() => Debug.Log(BuildTestScene());
+
+        public static string BuildTestScene()
+        {
+            var log = new StringBuilder("VR School - Testscene speler\n");
+            if (SceneManager.GetActiveScene().path == TestScenePath)
+                return $"!! {TestScenePath} is open: open eerst een andere scene en voer dit opnieuw uit.";
+            var previousActive = SceneManager.GetActiveScene();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(scene);
+            try
+            {
+                VRSchoolBuildCore.DetectAxes(log);
+                var corridor = new GameObject("Corridor_6x20").transform;
+                var floor = new GameObject("Floor").transform;
+                var ceiling = new GameObject("Ceiling").transform;
+                var walls = new GameObject("Walls").transform;
+                foreach (var t in new[] { floor, ceiling, walls })
+                    t.SetParent(corridor, false);
+                // Alleen de vloer: zonder plafond valt het licht van de standaard Directional Light binnen.
+                VRSchoolKitBuilder.FloorAndCeiling(floor, ceiling, 3, 10);
+                Object.DestroyImmediate(ceiling.gameObject);
+                var piece = Enumerable.Repeat("SM_Build_Wall_4m", 5).ToArray();
+                VRSchoolBuildCore.Run(walls, new Vector3(0, 0, 0), Vector3.forward, Vector3.right, piece);
+                VRSchoolBuildCore.Run(walls, new Vector3(6, 0, 0), Vector3.forward, Vector3.left, piece);
+
+                VRSchoolBuildCore.PlaceXROrigin(scene, new Vector3(3f, 0f, 2f), Quaternion.identity, log);
+                AddToScene(scene, log);
+                EditorSceneManager.SaveScene(scene, TestScenePath);
+                log.AppendLine($"Scene opgeslagen: {TestScenePath}");
+            }
+            finally
+            {
+                if (previousActive.IsValid())
+                    SceneManager.SetActiveScene(previousActive);
+                EditorSceneManager.CloseScene(scene, true);
+            }
+            return log.ToString();
+        }
+
         [MenuItem("VR School/Speler-lichaam in scene zetten")]
         public static void AddToOpenSceneMenu()
         {
@@ -139,9 +186,15 @@ namespace VRSchool.Editor
             var head = renderers.Where(r => r.name == HeadMesh).Cast<Renderer>().ToArray();
             log.AppendLine($"Meshes: {string.Join(", ", renderers.Select(r => r.name))}; hoofd-mesh: {head.Length}");
 
+            var walk = root.AddComponent<PlayerWalk>();
+            var walkSo = new SerializedObject(walk);
+            walkSo.FindProperty("animator").objectReferenceValue = animator;
+            walkSo.ApplyModifiedPropertiesWithoutUndo();
+
             var body = root.AddComponent<PlayerBody>();
             var so = new SerializedObject(body);
             so.FindProperty("animator").objectReferenceValue = animator;
+            so.FindProperty("walk").objectReferenceValue = walk;
             var headProp = so.FindProperty("headRenderers");
             headProp.arraySize = head.Length;
             for (var i = 0; i < head.Length; i++)

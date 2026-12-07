@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2075847584716029461}
+  - component: {fileID: 1954340450854297614}
   - component: {fileID: 7980437483032356379}
   m_Layer: 0
   m_Name: PF_Player_Body
@@ -33,6 +34,25 @@ Transform:
   - {fileID: 736655179262205524}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1954340450854297614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1037176634139878243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13ebadec1e607df40a3136b77b9eca56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Player.PlayerWalk
+  animator: {fileID: 6690434998603727918}
+  cycleLength: 1.3
+  minSpeed: 0.15
+  thighSwing: 26
+  kneeBend: 48
+  footRoll: 15
+  hipBob: 0.025
 --- !u!114 &7980437483032356379
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50,6 +70,7 @@ MonoBehaviour:
   rightController: {fileID: 0}
   floor: {fileID: 0}
   animator: {fileID: 6690434998603727918}
+  walk: {fileID: 1954340450854297614}
   headRenderers:
   - {fileID: 2469017254025230416}
   firstPerson: 1

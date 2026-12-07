@@ -23,6 +23,8 @@ namespace VRSchool.Player
 
         [Header("Personage")]
         [SerializeField] Animator animator;
+        [Tooltip("Loopanimatie van de benen (leeg = zoeken op dit object).")]
+        [SerializeField] PlayerWalk walk;
         [Tooltip("Hoofd-, haar- en kap-mesh: onzichtbaar voor de speler in first person (alleen schaduw).")]
         [SerializeField] Renderer[] headRenderers;
         [SerializeField] bool firstPerson = true;
@@ -38,6 +40,8 @@ namespace VRSchool.Player
         [SerializeField] float turnSpeed = 2.5f;
 
         [Header("Handen")]
+        [Tooltip("Verberg het controllermodel van de XR-template: je ziet de handen van het personage.")]
+        [SerializeField] bool hideControllerModels = true;
         [Tooltip("Pols t.o.v. de controller (lokale ruimte van de controller).")]
         [SerializeField] Vector3 wristOffset = new Vector3(0f, -0.01f, -0.06f);
 
@@ -59,6 +63,8 @@ namespace VRSchool.Player
         {
             if (animator == null)
                 animator = GetComponentInChildren<Animator>();
+            if (walk == null)
+                walk = GetComponent<PlayerWalk>();
             FindXR();
             SetupBones();
             ApplyFirstPerson();
@@ -103,6 +109,32 @@ namespace VRSchool.Player
             }
         }
 
+        // Het controllermodel van de XR-template ("Left/Right Controller Visual") valt anders samen met de handen
+        // van het personage. Alleen dat model gaat uit; stralen, poke-punt en tooltips blijven werken.
+        void SetControllerModels(bool visible)
+        {
+            foreach (var c in new[] { leftController, rightController })
+            {
+                if (c == null)
+                    continue;
+                foreach (Transform child in c)
+                    if (child.name.EndsWith("Controller Visual"))
+                        child.gameObject.SetActive(visible);
+            }
+        }
+
+        void OnEnable()
+        {
+            if (hideControllerModels)
+                SetControllerModels(false);
+        }
+
+        void OnDisable()
+        {
+            if (hideControllerModels)
+                SetControllerModels(true);
+        }
+
         void SetupBones()
         {
             if (animator == null || !animator.isHuman)
@@ -139,11 +171,16 @@ namespace VRSchool.Player
             return arm;
         }
 
-        void LateUpdate()
+        void LateUpdate() => Tick(Time.deltaTime);
+
+        /// <summary>Eén frame: lichaam onder de headset, benen stappen (PlayerWalk), hoofd en armen volgen.</summary>
+        public void Tick(float dt)
         {
             if (head == null)
                 return;
-            PlaceBody();
+            PlaceBody(dt);
+            if (walk != null)
+                walk.Apply(dt);
             if (!ready)
                 return;
             if (headBone != null)
@@ -152,12 +189,12 @@ namespace VRSchool.Player
             SolveArm(right, rightController);
         }
 
-        void PlaceBody()
+        void PlaceBody(float dt)
         {
             var floorY = floor != null ? floor.position.y : 0f;
             var eyeHeight = head.position.y - floorY;
             var target = Mathf.Clamp(eyeHeight / eyeLocal.y, scaleRange.x, scaleRange.y);
-            scale = Mathf.Lerp(scale, target, 1f - Mathf.Exp(-4f * Time.deltaTime));
+            scale = Mathf.Lerp(scale, target, 1f - Mathf.Exp(-4f * dt));
 
             var flat = Vector3.ProjectOnPlane(head.forward, Vector3.up);
             if (flat.sqrMagnitude < 1e-4f)   // recht naar boven/onder: gebruik de bovenkant van het hoofd
@@ -166,7 +203,7 @@ namespace VRSchool.Player
             var delta = Mathf.DeltaAngle(bodyYaw, headYaw);
             if (Mathf.Abs(delta) > maxHeadTwist)
                 bodyYaw += delta - Mathf.Sign(delta) * maxHeadTwist;
-            bodyYaw = Mathf.LerpAngle(bodyYaw, headYaw, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
+            bodyYaw = Mathf.LerpAngle(bodyYaw, headYaw, 1f - Mathf.Exp(-turnSpeed * dt));
 
             var rot = Quaternion.Euler(0f, bodyYaw, 0f);
             var eyeFlat = new Vector3(eyeLocal.x, 0f, eyeLocal.z) * scale;

@@ -1,0 +1,26 @@
+{
+  "SK_Char_Player": {
+    "tris": 4046,
+    "tris_per_mesh": {
+      "SK_Char_Player_Body": 2517,
+      "SK_Char_Player_Head": 1529
+    },
+    "bones": 22,
+    "materials": [
+      "M_Char_Dark",
+      "M_Char_Hair",
+      "M_Char_Hoodie",
+      "M_Char_Hoodie_Dark",
+      "M_Char_Pants",
+      "M_Char_Print",
+      "M_Char_Shoe",
+      "M_Char_Skin",
+      "M_Char_Skin_Dark"
+    ],
+    "size_m": [
+      1.04,
+      0.305,
+      1.479
+    ]
+  }
+}

@@ -607,30 +607,11 @@ namespace VRSchool.Editor
 
         static void BuildLibrary(Transform rooms, RoomRect r)
         {
-            // Bibliotheek: boekenrekken langs beide zijmuren, twee leestafels met boeken.
-            CustomRoom(rooms, "Library", r, Side.N, Side.S, 6f, out var furniture, out var props);
-            float xw = r.x0 + Face, xe = r.x1 - Face, zs = r.z0 + Face;
-            for (var z = 31.0f; z <= 40.6f; z += 0.95f)
-                Spawn("SM_Class_Bookshelf", furniture, new Vector3(xw + 0.17f, 0f, z), Facing(Vector3.right));
-            for (var z = 32.4f; z <= 40.6f; z += 0.95f)
-                Spawn("SM_Class_Bookshelf", furniture, new Vector3(xe - 0.17f, 0f, z), Facing(Vector3.left));
-            var rng = new System.Random(3);
-            var books = new[] { "SM_Prop_Book_A", "SM_Prop_Book_B", "SM_Prop_Book_C", "SM_Prop_Notebook" };
-            foreach (var z in new[] { 34.6f, 38.4f })
-            {
-                Spawn("SM_Cafe_LongTable", furniture, new Vector3(4f, 0f, z), Quaternion.identity);
-                foreach (var side in new[] { -1f, 1f })
-                foreach (var dx in new[] { -0.8f, 0f, 0.8f })
-                    Spawn("SM_Cafe_Chair", furniture, new Vector3(4f + dx, 0f, z + side * 0.6f), Facing(new Vector3(0f, 0f, -side)));
-                for (var i = 0; i < 4; i++)
-                    Spawn(books[rng.Next(books.Length)], props,
-                        new Vector3(4f + (float)rng.NextDouble() * 2f - 1f, 0.76f, z + (float)rng.NextDouble() * 0.4f - 0.2f),
-                        Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f));
-            }
-            Spawn("SM_Class_WorldMap", props, new Vector3(2.5f, 1.65f, zs), Facing(Vector3.forward));
-            Spawn("SM_Class_WallClock", props, new Vector3(4.2f, 2.45f, zs), Facing(Vector3.forward));
-            foreach (var x in new[] { 1.5f, 6.5f })
-                Planter(furniture, new Vector3(x, 0f, 41.5f));
+            // Bibliotheek: meubels, klok, tapijt en sfeer staan in VRSchoolLibraryAtmosphere (de coördinaten horen bij elkaar).
+            var room = CustomRoom(rooms, "Library", r, Side.N, Side.S, 6f, out var furniture, out var props);
+            var log = new StringBuilder();
+            VRSchoolLibraryAtmosphere.Build(room, furniture, props, log);
+            Debug.Log(log.ToString());
         }
 
         static void BuildComputerLab(Transform rooms, RoomRect r)

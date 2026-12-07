@@ -20,6 +20,7 @@ namespace VRSchool.Editor
     public static class VRSchoolDayBuilder
     {
         const string Folder = "Assets/_Project/Data/SchoolDay";
+        const string VoDir = "Assets/Audio/edit/vo";
         const string FinalStep = "Gang_Einde";   // bij aankomst in deze stap gaat de gang op slot (HallwayEndSequence)
 
         static readonly Color Mom = new(1f, 0.55f, 0.7f);
@@ -70,7 +71,8 @@ namespace VRSchool.Editor
                 null,
                 new Object[]
                 {
-                    Thought("1_Gedachte_Moe", "I'm already tired and the day has only just started."),         // 1.1
+                    Thought("1_Gedachte_Moe", "I'm already tired and the day has only just started.",
+                        voPath: $"{VoDir}/s01_vo_01_already_tired.wav"),                                       // 1.1
                     Msg("1_Mama_Ochtend", "Mom", Mom, "Did you get up okay? Don't forget to eat something ❤️"), // 1.2
                     Deleted("1_Gewist_Geslapen", "Mom", "I barely slept"),                                    // 1.3
                     Reply("1_Antwoord_Mama", "Mom", "Yes mom, I'll be fine."),                                // 1.4
@@ -88,7 +90,8 @@ namespace VRSchool.Editor
                     Reply("2_Antwoord_Ongeveer", "Classmate", "Yeah, more or less."),                         // 2.2
                     Msg("2_Klasgenoot_Blad", "Classmate", Classmate, "You sure? Your page is still completely blank \U0001F605"), // 2.3
                     Reply("2_Antwoord_KomtGoed", "Classmate", "It'll be fine."),                              // 2.4
-                    Thought("2_Gedachte_Uitleg", "I heard the explanation, but I can't remember what was said."), // 2.5
+                    Thought("2_Gedachte_Uitleg", "I heard the explanation, but I can't remember what was said.",
+                        voPath: $"{VoDir}/s02_vo_01_cant_focus.wav"),                                         // 2.5
                 });
 
             // Scène 3: middagpauze in de refter
@@ -100,10 +103,12 @@ namespace VRSchool.Editor
                 {
                     Msg("3_Lucas_KomZitten", "Lucas", Friend, "Come sit with us?"),                           // 3.2
                     Msg("3_Lucas_Anders", "Lucas", Friend, "You've been kind of different lately. Is something up?"), // 3.3
-                    Reply("3_Antwoord_Moe", "Lucas", "Nah, just tired."),                                     // 3.4
+                    Reply("3_Antwoord_Moe", "Lucas", "Nah, just tired.",
+                        voPath: $"{VoDir}/s03_vo_01_no_energy.wav"),                                          // 3.4
                     Msg("3_Lucas_WeetOnsTeVinden", "Lucas", Friend, "Okay... you know where to find us."),    // 3.5
                     Reply("3_Antwoord_AndereKeer", "Lucas", "Yeah, thanks. Another time."),                   // 3.6
-                    Thought("3_Gedachte_Alleen", "Even when I'm surrounded by people, I feel alone."),        // 3.7
+                    Thought("3_Gedachte_Alleen", "Even when I'm surrounded by people, I feel alone.",
+                        voPath: $"{VoDir}/s03_vo_02_alone_in_crowd.wav"),                                     // 3.7
                 });
 
             // Scène 4: de toiletten
@@ -116,8 +121,10 @@ namespace VRSchool.Editor
                     Msg("4_Mama_HoeGaatHet", "Mom", Mom, "How's school going, sweetie?"),                     // 4.2
                     Reply("4_Antwoord_LangeDag", "Mom", "It's okay. Just a long day."),                       // 4.3
                     Msg("4_Mama_Stil", "Mom", Mom, "You've been so quiet lately. Is something bothering you?"), // 4.4
-                    Deleted("4_Gewist_NietWeten", "Mom", "I don't know what's wrong with me. I'm just tired of everything."), // 4.5
-                    Thought("4_Gedachte_Aanstellen", "Maybe I'm just being dramatic."),                       // 4.6
+                    Deleted("4_Gewist_NietWeten", "Mom", "I don't know what's wrong with me. I'm just tired of everything.",
+                        voPath: $"{VoDir}/s04_vo_01_whats_wrong.wav"),                                        // 4.5
+                    Thought("4_Gedachte_Aanstellen", "Maybe I'm just being dramatic.",
+                        voPath: $"{VoDir}/s04_vo_02_making_it_up.wav"),                                       // 4.6
                 });
 
             // Scène 5: de gang zonder uitgang; de speler loopt de eindeloze gang in. Bij 5.7 drukt de speler zelf op Send
@@ -128,12 +135,15 @@ namespace VRSchool.Editor
                 new Object[]
                 {
                     Msg("5_Lucas_Voetbal", "Lucas", Friend, "Are you coming to play football later?"),        // 5.2
-                    Reply("5_Antwoord_GeenZin", "Lucas", "Nah, sorry man, I'm not really up for it right now."), // 5.3
+                    Reply("5_Antwoord_GeenZin", "Lucas", "Nah, sorry man, I'm not really up for it right now.",
+                        voPath: $"{VoDir}/s05_vo_01_used_to_look_forward.wav"),                               // 5.3
                     Msg("5_Lucas_Missen", "Lucas", Friend, "You always say no these days. We miss you, man."), // 5.4
                     Deleted("5_Gewist_MetRust", "Lucas", "Just leave me alone"),                              // 5.5
-                    Thought("5_Gedachte_NietAlleen", "Maybe I don't have to carry this alone."),              // 5.6
+                    Thought("5_Gedachte_NietAlleen", "Maybe I don't have to carry this alone.",
+                        voPath: $"{VoDir}/s05_vo_03_not_alone.wav"),                                          // 5.6
                     Reply("5_Antwoord_Eerlijk", "Lucas",
-                        "Honestly? I'm not doing too well. I don't really know how to explain it.", true),     // 5.7
+                        "Honestly? I'm not doing too well. I don't really know how to explain it.", true,
+                        voPath: $"{VoDir}/s05_vo_02_honest_text.wav"),                                        // 5.7
                     Msg("6_Lucas_ErVoorJe", "Lucas", Friend, "You don't have to explain it all. I'm here for you."), // 5.8
                     Msg("6_Lucas_Praten", "Lucas", Friend, "Want to talk for a bit?"),                        // 5.9
                     Reply("6_Antwoord_NietVeel", "Lucas", "I don't know if I'll be able to say much."),       // 5.10
@@ -200,17 +210,17 @@ namespace VRSchool.Editor
 
         static NotificationData Goal(string file, string text) => Msg(file, "Calendar", Calendar, text);
 
-        static NotificationData Thought(string file, string text, float pauseBefore = 0f) =>
-            Msg(file, "Thought", Thinking, text, MessageKind.Thought, pauseBefore: pauseBefore);
+        static NotificationData Thought(string file, string text, float pauseBefore = 0f, string voPath = null) =>
+            Msg(file, "Thought", Thinking, text, MessageKind.Thought, pauseBefore: pauseBefore, voPath: voPath);
 
-        static NotificationData Reply(string file, string contact, string text, bool waitForSend = false) =>
-            Msg(file, PlayerName, Noah, text, MessageKind.Reply, contact, waitForSend);
+        static NotificationData Reply(string file, string contact, string text, bool waitForSend = false, string voPath = null) =>
+            Msg(file, PlayerName, Noah, text, MessageKind.Reply, contact, waitForSend, voPath: voPath);
 
-        static NotificationData Deleted(string file, string contact, string text) =>
-            Msg(file, PlayerName, Noah, text, MessageKind.Deleted, contact);
+        static NotificationData Deleted(string file, string contact, string text, string voPath = null) =>
+            Msg(file, PlayerName, Noah, text, MessageKind.Deleted, contact, voPath: voPath);
 
         static NotificationData Msg(string file, string sender, Color color, string text,
-            MessageKind kind = MessageKind.Incoming, string contact = "", bool waitForSend = false, float pauseBefore = 0f)
+            MessageKind kind = MessageKind.Incoming, string contact = "", bool waitForSend = false, float pauseBefore = 0f, string voPath = null)
         {
             var path = $"{Folder}/{file}.asset";
             var data = AssetDatabase.LoadAssetAtPath<NotificationData>(path);
@@ -225,6 +235,8 @@ namespace VRSchool.Editor
             data.waitForSend = waitForSend;
             data.pauseBefore = pauseBefore;
             data.displayDuration = Mathf.Clamp(2.5f + text.Length * 0.05f, 3.5f, 6.5f);
+            if (!string.IsNullOrEmpty(voPath))
+                data.voiceOver = AssetDatabase.LoadAssetAtPath<AudioClip>(voPath);
             AssetDatabase.CreateAsset(data, path);
             return data;
         }

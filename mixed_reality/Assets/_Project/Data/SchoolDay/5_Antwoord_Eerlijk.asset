@@ -21,6 +21,7 @@ MonoBehaviour:
   message: Honestly? I'm not doing too well. I don't really know how to explain it.
   displayDuration: 6.1
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: 8bbc0eafdd9a64d7780baae980279120, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

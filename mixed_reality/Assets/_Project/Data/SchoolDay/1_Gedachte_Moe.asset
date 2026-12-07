@@ -18,9 +18,10 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Thought
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: "I'm already tired and the day has only just started."
+  message: I'm already tired and the day has only just started.
   displayDuration: 5.1
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: 5a79f939935df4efc85c14ba7598536c, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

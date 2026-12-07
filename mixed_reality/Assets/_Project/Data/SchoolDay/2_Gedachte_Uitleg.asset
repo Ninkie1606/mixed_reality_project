@@ -18,9 +18,10 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Thought
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: "I heard the explanation, but I can't remember what was said."
+  message: I heard the explanation, but I can't remember what was said.
   displayDuration: 5.8
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: 18d331f8829c448f88acf60f92915baa, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

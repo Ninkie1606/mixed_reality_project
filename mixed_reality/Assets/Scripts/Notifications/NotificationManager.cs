@@ -26,12 +26,18 @@ namespace VRSchool.Notifications
         [Header("Tempo")]
         [SerializeField] private ConversationTiming timing = new ConversationTiming();
 
+        [Header("Audio (Voice-Over)")]
+        [SerializeField] private AudioSource voiceOverAudio;
+
         [Header("Editor Testen")]
         [Tooltip("Optionele test-notificatie voor snelle controle in de Editor via de Inspector context menu.")]
         [SerializeField] private NotificationData testNotification;
 
         /// <summary>Wordt afgevuurd zodra een bericht van iemand anders binnenkomt (o.a. voor het GSM-logboek).</summary>
         public static event System.Action<NotificationData> NotificationShown;
+        public static event System.Action<NotificationData> MessageStarted;
+        public static event System.Action<NotificationData> MessageCommitted;
+        public static event System.Action<NotificationData> MessageCompleted;
 
         private readonly Queue<NotificationData> queue = new Queue<NotificationData>();
         private bool isDisplaying = false;
@@ -41,6 +47,16 @@ namespace VRSchool.Notifications
 
         /// <summary>Waar zolang er nog iets in de wachtrij staat of getoond wordt.</summary>
         public bool IsBusy => isDisplaying || queue.Count > 0;
+        public bool IsVoiceOverPlaying => voiceOverAudio != null && voiceOverAudio.isPlaying;
+
+        public void PlayVoiceOver(AudioClip clip)
+        {
+            if (voiceOverAudio == null || clip == null) return;
+            voiceOverAudio.Stop();
+            voiceOverAudio.clip = clip;
+            voiceOverAudio.loop = false;
+            voiceOverAudio.Play();
+        }
 
         private void Awake()
         {
@@ -105,6 +121,8 @@ namespace VRSchool.Notifications
                     yield return new WaitForSeconds(current.pauseBefore);
                 }
 
+                MessageStarted?.Invoke(current);
+
                 switch (current.kind)
                 {
                     case MessageKind.Thought:
@@ -118,6 +136,8 @@ namespace VRSchool.Notifications
                         yield return IncomingRoutine(current);
                         break;
                 }
+
+                MessageCompleted?.Invoke(current);
 
                 // Rustpauze tussen twee teksten
                 if (queue.Count > 0)
@@ -157,26 +177,45 @@ namespace VRSchool.Notifications
             lastContact = data.Contact;
             if (gsm != null)
             {
-                yield return gsm.ComposeRoutine(data, timing);
+                yield return gsm.ComposeRoutine(data, timing, () =>
+                {
+                    MessageCommitted?.Invoke(data);
+                    if (data.voiceOver != null) PlayVoiceOver(data.voiceOver);
+                });
             }
             else
             {
                 Debug.Log($"[Notification SMS] ({data.kind} aan {data.Contact}) {data.message}");
                 yield return new WaitForSeconds(timing.ReadSeconds(data.message));
+                MessageCommitted?.Invoke(data);
+                if (data.voiceOver != null) PlayVoiceOver(data.voiceOver);
             }
+
+            while (IsVoiceOverPlaying)
+                yield return null;
         }
 
         private IEnumerator ThoughtRoutine(NotificationData data)
         {
+            float hold = timing.ReadSeconds(data.message);
+            if (data.voiceOver != null && voiceOverAudio != null)
+            {
+                PlayVoiceOver(data.voiceOver);
+                hold = Mathf.Max(hold, data.voiceOver.length);
+            }
+
             if (subtitle != null)
             {
-                yield return subtitle.ShowRoutine(data.message, timing.ReadSeconds(data.message));
+                yield return subtitle.ShowRoutine(data.message, hold);
             }
             else
             {
                 Debug.Log($"[Gedachte] {data.message}");
-                yield return new WaitForSeconds(timing.ReadSeconds(data.message));
+                yield return new WaitForSeconds(hold);
             }
+
+            while (IsVoiceOverPlaying)
+                yield return null;
         }
 
         [ContextMenu("Test Notificatie Afspelen")]

@@ -3,8 +3,10 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using VRSchool.Interaction;
 using static VRSchool.Editor.VRSchoolBuildCore;
 
 namespace VRSchool.Editor
@@ -21,6 +23,11 @@ namespace VRSchool.Editor
         const string PaintWhitePath = "Assets/Art/Materials/M_Wall_Paint_White.mat";
         const string CeramicPath = "Assets/Art/Materials/M_Ceramic_White.mat";
         const string ChromePath = "Assets/Art/Materials/M_Metal_Chrome.mat";
+        const string MixerPath = "Assets/Audio/NewAudioMixer.mixer";
+        const string LampBuzzClipPath = "Assets/Audio/edit/sfx/s01_s04_3d_lamp_buzz.wav";
+        const string WaterDripsClipPath = "Assets/Audio/edit/sfx/s04_3d_water_drips.wav";
+        const string DoorSlamClipPath = "Assets/Audio/edit/sfx/s04_3d_toilet_door_slam.wav";
+        const string DoorLockClipPath = "Assets/Audio/edit/sfx/s04_3d_toilet_door_lock.wav";
 
         public static readonly AssetDef[] Assets =
         {
@@ -200,6 +207,7 @@ namespace VRSchool.Editor
 
             // --- Koud licht + reflection probe
             VRSchoolTiles.CoolLights(ceiling);
+            BuildAudio(Group("Ambience"), x1);
 
             var probe = new GameObject("ReflectionProbe").AddComponent<ReflectionProbe>();
             probe.transform.SetParent(room, false);
@@ -228,6 +236,19 @@ namespace VRSchool.Editor
             var stall = Spawn("SM_WC_Stall", parent, pivot, Facing(dir));
             Spawn("SM_WC_Toilet", parent, pivot, Facing(dir));
             VRSchoolTiles.AddPaperHolder(parent, pivot, dir);
+
+            var slamClip = AssetDatabase.LoadAssetAtPath<AudioClip>(DoorSlamClipPath);
+            var lockClip = AssetDatabase.LoadAssetAtPath<AudioClip>(DoorLockClipPath);
+            var masterGroup = LoadMasterGroup();
+            foreach (var door in stall.GetComponentsInChildren<SwingDoor>(true))
+            {
+                var so = new SerializedObject(door);
+                so.FindProperty("closeClip").objectReferenceValue = slamClip;
+                so.FindProperty("lockClip").objectReferenceValue = lockClip;
+                so.FindProperty("closeVolume").floatValue = 0.55f;
+                so.FindProperty("outputGroup").objectReferenceValue = masterGroup;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
 
             var leaf = stall.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith("_Door"));
             if (leaf == null)
@@ -260,6 +281,41 @@ namespace VRSchool.Editor
             tmp.color = MarkerColor;
             tmp.fontSize = text.Length > 12 ? 0.4f : 0.4f + (float)rng.NextDouble() * 0.3f;
             tmp.alignment = TMPro.TextAlignmentOptions.Center;
+        }
+
+        static void BuildAudio(Transform parent, float eastWallX)
+        {
+            var masterGroup = LoadMasterGroup();
+            AddLoop3D(parent, "TL_Hum", new Vector3(W / 2f, Ceiling - 0.15f, D / 2f), LampBuzzClipPath, 0.20f, 1.5f, 7.5f, masterGroup);
+            AddLoop3D(parent, "Water_Drips", new Vector3(eastWallX - 0.3f, 0.9f, 2.65f), WaterDripsClipPath, 0.24f, 0.8f, 7.0f, masterGroup);
+        }
+
+        static void AddLoop3D(Transform parent, string name, Vector3 pos, string clipPath, float volume, float minDist, float maxDist, AudioMixerGroup group)
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(clipPath);
+            if (clip == null) return;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            var src = go.AddComponent<AudioSource>();
+            src.clip = clip;
+            src.loop = true;
+            src.playOnAwake = true;
+            src.volume = volume;
+            src.spatialBlend = 1f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = minDist;
+            src.maxDistance = maxDist;
+            src.dopplerLevel = 0f;
+            src.outputAudioMixerGroup = group;
+        }
+
+        static AudioMixerGroup LoadMasterGroup()
+        {
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
+            if (mixer == null) return null;
+            var groups = mixer.FindMatchingGroups("Master");
+            return groups != null && groups.Length > 0 ? groups[0] : null;
         }
     }
 }

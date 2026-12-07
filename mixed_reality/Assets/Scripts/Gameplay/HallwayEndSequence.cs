@@ -18,6 +18,8 @@ namespace VRSchool.Gameplay
 
         bool activated;
 
+        public event System.Action LockdownActivated;
+
         public void ActivateHallwayLockdown()
         {
             if (activated)
@@ -38,6 +40,8 @@ namespace VRSchool.Gameplay
 
             if (interiorZone != null)
                 interiorZone.SetInteriorFog(scene5FogStart, scene5FogEnd);
+
+            LockdownActivated?.Invoke();
         }
     }
 }

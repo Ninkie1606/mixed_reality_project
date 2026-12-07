@@ -67,7 +67,14 @@ namespace VRSchool.Gameplay
         [Header("Tempo")]
         [SerializeField] DayTiming timing = new DayTiming();
 
+        public UnityEvent onPrologueStarted;
         public UnityEvent onDayCompleted;
+
+        public event Action PrologueStarted;
+        public event Action<int> StepStarted;
+        public event Action<int> StepArrived;
+        public event Action<int> StepCompleted;
+        public event Action DayCompleted;
 
         int index = -1;
         bool begun;
@@ -113,6 +120,8 @@ namespace VRSchool.Gameplay
                 yield return null;
             yield return Pause(timing.afterIntro);
 
+            onPrologueStarted?.Invoke();
+            PrologueStarted?.Invoke();
             Send(prologue);
             yield return WaitForConversation();
             if (!begun)
@@ -128,6 +137,7 @@ namespace VRSchool.Gameplay
             for (index = 0; index < steps.Length; index++)
             {
                 var step = steps[index];
+                StepStarted?.Invoke(index);
                 if (step.onStart != null && step.onStart.Length > 0)
                 {
                     yield return Pause(timing.beforeNextGoal);
@@ -136,13 +146,16 @@ namespace VRSchool.Gameplay
                 if (step.area != null)
                     yield return WaitForArrival(index);   // meteen klaar als de speler er al staat
                 step.onArrived?.Invoke();
+                StepArrived?.Invoke(index);
                 yield return Pause(timing.afterArrival);
                 Send(step.onArrive);
                 yield return WaitForConversation();
                 step.onCompleted?.Invoke();
+                StepCompleted?.Invoke(index);
             }
 
             onDayCompleted?.Invoke();
+            DayCompleted?.Invoke();
         }
 
         IEnumerator WaitForArrival(int stepIndex)

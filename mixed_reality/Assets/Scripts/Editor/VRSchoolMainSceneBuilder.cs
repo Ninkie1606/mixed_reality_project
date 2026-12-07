@@ -125,6 +125,7 @@ namespace VRSchool.Editor
                 VRSchoolDayBuilder.Add(systems, log);
                 AddHallwayEndSequence(systems, corridors, rooms, log);
                 VRSchoolGsmSetup.AddToScene(main, log);   // meldingen en 3D-gsm: hier komen de schooldagberichten binnen
+                VRSchoolAudioSetup.AddToMainScene(main, log);
                 VRSchoolHallwaySync.SyncFromHallwayAssetInto(main, log);
 
                 EditorSceneManager.SaveScene(main, ScenePath);

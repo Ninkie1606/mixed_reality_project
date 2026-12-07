@@ -18,9 +18,10 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Thought
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: "Maybe I'm just being dramatic."
+  message: Maybe I'm just being dramatic.
   displayDuration: 4.15
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: 2dbd8367a2eac4b9f977faa7c1ebb229, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

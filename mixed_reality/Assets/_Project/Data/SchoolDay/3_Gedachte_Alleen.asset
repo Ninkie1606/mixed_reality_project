@@ -18,9 +18,10 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Thought
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: "Even when I'm surrounded by people, I feel alone."
+  message: Even when I'm surrounded by people, I feel alone.
   displayDuration: 5.25
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: 36aea85cff6024aa8ace8cf74acbcbe2, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

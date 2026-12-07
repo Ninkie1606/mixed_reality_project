@@ -21,6 +21,7 @@ MonoBehaviour:
   message: Nah, sorry man, I'm not really up for it right now.
   displayDuration: 5.05
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: d788fdd4c55994974be98bce470a678d, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

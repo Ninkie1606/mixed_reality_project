@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
@@ -16,10 +18,21 @@ namespace VRSchool.Interaction
         [SerializeField] float speed = 160f;
         [SerializeField] bool startOpen;
 
+        [Header("Audio")]
+        [SerializeField] AudioClip closeClip;
+        [SerializeField] AudioClip lockClip;
+        [SerializeField, Range(0f, 1f)] float closeVolume = 0.6f;
+        [SerializeField] float closePitch = 1f;
+        [SerializeField, Min(0f)] float lockDelay = 0.25f;
+        [SerializeField] AudioMixerGroup outputGroup;
+
+        public event System.Action<SwingDoor> Closed;
+
         Quaternion closedRotation;
         float current;
         float target;
         XRBaseInteractable[] interactables;
+        AudioSource doorAudio;
 
         public bool IsOpen => !Mathf.Approximately(target, 0f);
 
@@ -53,12 +66,69 @@ namespace VRSchool.Interaction
 
         public void SetOpen(bool open) => target = open ? openAngle : 0f;
 
+        public void PlaySlamAndLock(AudioClip slam, AudioClip lockSfx, float volume = 0.75f, float pitch = 1f, AudioMixerGroup group = null)
+        {
+            var src = EnsureAudioSource(group != null ? group : outputGroup);
+            if (slam != null)
+            {
+                src.pitch = pitch;
+                src.PlayOneShot(slam, volume);
+            }
+            if (lockSfx != null)
+                StartCoroutine(PlayDelayedLock(src, lockSfx, lockDelay, volume * 0.8f));
+        }
+
         void Update()
         {
             if (Mathf.Approximately(current, target))
                 return;
+            bool wasOpen = Mathf.Abs(current) > 0.5f;
             current = Mathf.MoveTowards(current, target, speed * Time.deltaTime);
             Apply();
+
+            if (wasOpen && Mathf.Approximately(current, 0f) && Mathf.Approximately(target, 0f))
+            {
+                if (closeClip != null || lockClip != null)
+                {
+                    var src = EnsureAudioSource(outputGroup);
+                    if (closeClip != null)
+                    {
+                        src.pitch = closePitch;
+                        src.PlayOneShot(closeClip, closeVolume);
+                    }
+                    if (lockClip != null)
+                        StartCoroutine(PlayDelayedLock(src, lockClip, lockDelay, closeVolume * 0.8f));
+                }
+                Closed?.Invoke(this);
+            }
+        }
+
+        AudioSource EnsureAudioSource(AudioMixerGroup group)
+        {
+            if (doorAudio == null)
+            {
+                doorAudio = GetComponent<AudioSource>();
+                if (doorAudio == null)
+                    doorAudio = gameObject.AddComponent<AudioSource>();
+                doorAudio.playOnAwake = false;
+                doorAudio.loop = false;
+                doorAudio.spatialBlend = 1f;
+                doorAudio.rolloffMode = AudioRolloffMode.Linear;
+                doorAudio.minDistance = 1f;
+                doorAudio.maxDistance = 10f;
+                doorAudio.dopplerLevel = 0f;
+            }
+            if (group != null)
+                doorAudio.outputAudioMixerGroup = group;
+            return doorAudio;
+        }
+
+        static IEnumerator PlayDelayedLock(AudioSource src, AudioClip lockSfx, float delay, float volume)
+        {
+            if (delay > 0f)
+                yield return new WaitForSeconds(delay);
+            if (src != null && lockSfx != null)
+                src.PlayOneShot(lockSfx, volume);
         }
 
         void Apply() => transform.localRotation = closedRotation * Quaternion.Euler(0f, current, 0f);

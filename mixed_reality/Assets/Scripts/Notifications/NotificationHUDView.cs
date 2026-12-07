@@ -23,6 +23,7 @@ namespace VRSchool.Notifications
         [Header("Audio")]
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip defaultSound;
+        [Range(0f, 1f)] [SerializeField] private float notificationVolume = 0.45f;
 
         [Header("Animatie-instellingen")]
         [Tooltip("Duur van de in- en uitfade in seconden")]
@@ -89,7 +90,7 @@ namespace VRSchool.Notifications
             AudioClip clip = data.notificationSound != null ? data.notificationSound : defaultSound;
             if (audioSource != null && clip != null)
             {
-                audioSource.PlayOneShot(clip);
+                audioSource.PlayOneShot(clip, notificationVolume);
             }
 
             // Haptische trilling op VR controllers

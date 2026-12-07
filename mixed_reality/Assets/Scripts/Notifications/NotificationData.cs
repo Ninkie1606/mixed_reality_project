@@ -54,6 +54,9 @@ namespace VRSchool.Notifications
         [Tooltip("Optioneel geluidssignaal bij ontvangst")]
         public AudioClip notificationSound;
 
+        [Tooltip("Optionele voice-over (Noah's innerlijke stem) bij deze gedachte of dit bericht.")]
+        public AudioClip voiceOver;
+
         [Tooltip("Trilsignaal sturen naar de VR controllers")]
         public bool triggerHaptics = true;
 

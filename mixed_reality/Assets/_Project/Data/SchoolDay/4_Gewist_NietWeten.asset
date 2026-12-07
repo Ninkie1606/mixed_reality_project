@@ -21,6 +21,7 @@ MonoBehaviour:
   message: I don't know what's wrong with me. I'm just tired of everything.
   displayDuration: 5.7
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: 31d22a4966a504a4ea8e763870a3d240, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

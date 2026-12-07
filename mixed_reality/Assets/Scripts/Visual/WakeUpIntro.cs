@@ -208,6 +208,12 @@ namespace VRSchool.Visual
 
         void StartAlarm()
         {
+            if (outputGroup == null)
+            {
+                var director = FindAnyObjectByType<VRSchool.Audio.SchoolAudioDirector>();
+                if (director != null)
+                    outputGroup = director.InnerGroup;
+            }
             alarm = gameObject.AddComponent<AudioSource>();
             alarm.clip = alarmClip != null ? alarmClip : SynthesizeAlarm();
             alarm.loop = true;

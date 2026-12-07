@@ -21,6 +21,7 @@ MonoBehaviour:
   message: Nah, just tired.
   displayDuration: 3.5
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: cfa012be5cb2a4d7587f45230a466aa9, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

@@ -18,9 +18,10 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Thought
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: "Maybe I don't have to carry this alone."
+  message: Maybe I don't have to carry this alone.
   displayDuration: 4.7
   notificationSound: {fileID: 0}
+  voiceOver: {fileID: 8300000, guid: 686cba7a3e8464074909acfcfd6bc670, type: 3}
   triggerHaptics: 1
   hapticAmplitude: 0.4
   hapticDuration: 0.2

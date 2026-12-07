@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VRSchool.Interaction;
@@ -31,6 +32,7 @@ namespace VRSchool.Editor
         const float W = 12f, D = 10f, Face = 0.1f, TableTop = 0.75f;
         const string MatDir = MaterialDir;
         const string AudioDir = "Assets/Audio/edit";
+        const string MixerPath = "Assets/Audio/NewAudioMixer.mixer";
         const string MurmurClip = AudioDir + "/amb/s03_amb_cafeteria_murmur.wav";
         const string BuzzClip = AudioDir + "/sfx/s01_s04_3d_lamp_buzz.wav";
         const string TickClip = AudioDir + "/sfx/s02_3d_clock_ticking.wav";
@@ -378,6 +380,13 @@ namespace VRSchool.Editor
             scrapeGo.transform.localPosition = new Vector3(6f, 0.3f, 4f);
             var scrapeSource = scrapeGo.AddComponent<AudioSource>();
             Configure3D(scrapeSource, 1f, 12f);
+            var worldGroup = LoadWorldGroup();
+            if (worldGroup != null)
+            {
+                scrapeSource.outputAudioMixerGroup = worldGroup;
+                foreach (var src in parent.GetComponentsInChildren<AudioSource>(true))
+                    src.outputAudioMixerGroup = worldGroup;
+            }
             var scrapes = new SerializedObject(scrapeGo.AddComponent<AmbientOneShots>());
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(ScrapeClip);
             var clips = scrapes.FindProperty("clips");
@@ -419,6 +428,14 @@ namespace VRSchool.Editor
             source.minDistance = minDistance;
             source.maxDistance = maxDistance;
             source.dopplerLevel = 0f;
+        }
+
+        static AudioMixerGroup LoadWorldGroup()
+        {
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
+            if (mixer == null) return null;
+            var groups = mixer.FindMatchingGroups("World");
+            return groups != null && groups.Length > 0 ? groups[0] : null;
         }
 
         // ------------------------------------------------------------------ decor

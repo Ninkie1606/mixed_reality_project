@@ -116,6 +116,8 @@ namespace VRSchool.Editor
             else
                 return log + "!! Stap voor scène 5 niet gevonden voor HallwayEndSequence; de scene is NIET opgeslagen (heropen hem om de wijzigingen weg te gooien).";
 
+            VRSchoolAudioSetup.AddToMainScene(scene, log);
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             log.AppendLine($"Scene opgeslagen: {MainPath}");

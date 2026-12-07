@@ -24,7 +24,9 @@ namespace VRSchool.Notifications
         [SerializeField] private Transform phoneVisual;
         [SerializeField] private LazyFollowHUD lazyFollow;
         [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioSource clickAudio;
         [SerializeField] private AudioClip toggleSound;
+        [SerializeField] private float toggleClickDuration = 0.25f;
 
         [Header("Scherm")]
         [SerializeField] private TextMeshProUGUI clockText;
@@ -49,6 +51,7 @@ namespace VRSchool.Notifications
         [Tooltip("Eigen AudioSource voor het (lus)geluid van typen en wissen.")]
         [SerializeField] private AudioSource typingAudio;
         [SerializeField] private AudioClip typingSound;
+        [SerializeField] private AudioClip typingSoundAlt;
         [SerializeField] private AudioClip deleteSound;
         [SerializeField] private AudioClip sentSound;
         [SerializeField] private Color ownBubbleColor = new Color(0.12f, 0.40f, 0.72f, 0.97f);
@@ -57,7 +60,11 @@ namespace VRSchool.Notifications
 
         [Header("Nieuw bericht")]
         [Tooltip("Zoemgeluid van de gsm bij een nieuw bericht (komt uit de gsm zelf).")]
+        [SerializeField] private AudioSource buzzAudio;
         [SerializeField] private AudioClip buzzSound;
+        [Tooltip("Maximale duur (s) van het zoemgeluid per melding (ui_phone_vibrate.wav duurt 16 s).")]
+        [SerializeField, Min(0.05f)] private float buzzDuration = 0.35f;
+        [Range(0f, 1f)] [SerializeField] private float buzzVolume = 0.22f;
         [Tooltip("Rood bolletje dat zichtbaar is zolang de gsm verborgen is en er ongelezen berichten zijn.")]
         [SerializeField] private GameObject unreadBadge;
         [SerializeField] private TextMeshProUGUI unreadText;
@@ -101,6 +108,10 @@ namespace VRSchool.Notifications
         private readonly List<BubbleState> unreadBubbles = new List<BubbleState>();
         private Coroutine animRoutine;
         private Coroutine wiggleRoutine;
+        private Coroutine buzzRoutine;
+        private Coroutine clickRoutine;
+        private readonly Dictionary<AudioSource, float> baseVolumes = new Dictionary<AudioSource, float>();
+        private bool useAltTyping;
         private Vector3 visualBasePos;
         private Vector3 badgeBaseScale = Vector3.one;
         private Transform cam;
@@ -158,6 +169,9 @@ namespace VRSchool.Notifications
 
         /// <summary>Waar terwijl de jongen typt of de speler nog op Send moet drukken.</summary>
         public bool IsComposing => composing;
+
+        /// <summary>Schakelt naar het zwaardere/andere typgeluid (scène 4 en 5).</summary>
+        public void SetUseAltTyping(bool useAlt) => useAltTyping = useAlt;
 
         private void Update()
         {
@@ -293,7 +307,7 @@ namespace VRSchool.Notifications
                 // wat je niet gezien hebt blijft als ongelezen tellen
                 if (lazyFollow != null) lazyFollow.enabled = true;
             }
-            if (audioSource != null && toggleSound != null) audioSource.PlayOneShot(toggleSound);
+            PlayClipCapped(clickAudio, toggleSound, toggleClickDuration, ref clickRoutine);
             if (animRoutine != null) StopCoroutine(animRoutine);
             animRoutine = StartCoroutine(ScaleRoutine(visible ? 1f : 0f));
         }
@@ -333,7 +347,7 @@ namespace VRSchool.Notifications
             if (data == null) return;
 
             // Zoemen komt uit de gsm zelf; de banner speelt zijn eigen geluid en trilt de controllers.
-            if (audioSource != null && buzzSound != null) audioSource.PlayOneShot(buzzSound);
+            PlayClipCapped(buzzAudio, buzzSound, buzzDuration, ref buzzRoutine, buzzVolume);
             if (isVisible)
             {
                 dim = 0f;                        // scherm licht op bij een bericht en de auto-verberg-timer begint opnieuw
@@ -447,7 +461,7 @@ namespace VRSchool.Notifications
         /// De jongen typt letter voor letter. Daarna wist hij het (Deleted) of verstuurt hij het (Reply);
         /// bij waitForSend drukt de speler zelf op Send.
         /// </summary>
-        public IEnumerator ComposeRoutine(NotificationData data, ConversationTiming timing)
+        public IEnumerator ComposeRoutine(NotificationData data, ConversationTiming timing, Action onCommitted = null)
         {
             if (!isVisible) SetVisible(true);
             composing = true;
@@ -460,7 +474,8 @@ namespace VRSchool.Notifications
             while (elements.MoveNext()) letters.Add(elements.GetTextElement());
 
             var typed = string.Empty;
-            StartTypingSound(typingSound);
+            var activeTypingClip = useAltTyping && typingSoundAlt != null ? typingSoundAlt : typingSound;
+            StartTypingSound(activeTypingClip);
             foreach (var letter in letters)
             {
                 typed += letter;
@@ -482,12 +497,14 @@ namespace VRSchool.Notifications
                 }
                 StopTypingSound();
                 SetInput(null);
+                onCommitted?.Invoke();
             }
             else
             {
                 if (data.waitForSend && sendButton != null)
                 {
                     yield return sendButton.WaitForPressRoutine();
+                    PlayClipCapped(clickAudio, toggleSound, toggleClickDuration, ref clickRoutine);
                 }
                 else
                 {
@@ -497,6 +514,7 @@ namespace VRSchool.Notifications
                 SetInput(null);
                 AddBubble(data.sender, data.senderColor, data.message, true);
                 if (audioSource != null && sentSound != null) audioSource.PlayOneShot(sentSound);
+                onCommitted?.Invoke();
             }
 
             yield return new WaitForSeconds(timing.pauseAfterTyping);
@@ -518,12 +536,62 @@ namespace VRSchool.Notifications
             if (typingAudio == null || clip == null) return;
             typingAudio.clip = clip;
             typingAudio.loop = true;
+            typingAudio.time = clip.length > 0.6f ? UnityEngine.Random.Range(0f, clip.length - 0.5f) : 0f;
             typingAudio.Play();
         }
 
         private void StopTypingSound()
         {
             if (typingAudio != null) typingAudio.Stop();
+        }
+
+        private void PlayClipCapped(AudioSource dedicated, AudioClip clip, float maxDuration, ref Coroutine routine, float volumeScale = 1f)
+        {
+            if (clip == null) return;
+            var target = dedicated != null ? dedicated : audioSource;
+            if (target == null) return;
+
+            if (!baseVolumes.TryGetValue(target, out float baseVol))
+            {
+                baseVol = target.volume > 0.001f ? target.volume : 1f;
+                baseVolumes[target] = baseVol;
+            }
+
+            if (dedicated == null && clip.length <= 0.6f)
+            {
+                target.PlayOneShot(clip, volumeScale);
+                return;
+            }
+
+            if (routine != null) StopCoroutine(routine);
+            routine = StartCoroutine(PlayBurst(target, clip, maxDuration, baseVol, volumeScale));
+        }
+
+        private static IEnumerator PlayBurst(AudioSource src, AudioClip clip, float maxDuration, float baseVol, float volumeScale)
+        {
+            src.Stop();
+            src.clip = clip;
+            src.loop = false;
+            src.time = 0f;
+            float peakVol = baseVol * volumeScale;
+            src.volume = 0f;
+            src.Play();
+
+            float dur = Mathf.Min(maxDuration, clip.length);
+            const float fadeIn = 0.02f;
+            float fadeOut = Mathf.Min(0.12f, dur * 0.45f);
+            float elapsed = 0f;
+
+            while (elapsed < dur)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float inFactor = Mathf.Clamp01(elapsed / fadeIn);
+                float outFactor = fadeOut > 0f ? Mathf.Clamp01((dur - elapsed) / fadeOut) : 1f;
+                src.volume = peakVol * Mathf.Min(inFactor, outFactor);
+                yield return null;
+            }
+            src.Stop();
+            src.volume = baseVol;
         }
 
         private IEnumerator WiggleRoutine()

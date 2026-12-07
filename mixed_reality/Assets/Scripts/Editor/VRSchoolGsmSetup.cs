@@ -5,6 +5,7 @@ using Unity.XR.CoreUtils;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
@@ -27,9 +28,13 @@ namespace VRSchool.Editor
         const string UiFolder = "Assets/_Project/UI";
         const string ModelPath = "Assets/Art/Props/SM_Prop_Gsm.fbx";
         const string BuzzClipPath = "Assets/Audio/edit/sfx/ui_phone_vibrate.wav";
+        const string NotificationClipPath = "Assets/Audio/edit/sfx/ui_notification_clean.wav";
         const string TypingClipPath = "Assets/Audio/edit/sfx/ui_keyboard_typing.wav";
+        const string TypingAltClipPath = "Assets/Audio/edit/sfx/s04_ui_typing_alt.wav";
         const string DeleteClipPath = "Assets/Audio/edit/sfx/s04_ui_delete_key_loop.wav";
         const string SentClipPath = "Assets/Audio/edit/sfx/ui_message_sent.wav";
+        const string ClickClipPath = "Assets/Audio/edit/sfx/ui_iphone_clicks.wav";
+        const string MixerPath = "Assets/Audio/NewAudioMixer.mixer";
         /// <summary>Optioneel: TMP sprite-asset met de emoji (sprites "2764", "1f602", "1f605").</summary>
         const string EmojiPath = VRSchoolEmojiSetup.AssetPath;
         const float TypingVolume = 0.3f;   // zachte tikgeluiden
@@ -137,6 +142,17 @@ namespace VRSchool.Editor
             var systems = FindInScene(scene, "Systems");
             if (systems != null) root.transform.SetParent(systems.transform, false);
 
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
+            var innerGroups = mixer != null ? mixer.FindMatchingGroups("Inner") : null;
+            var innerGroup = innerGroups != null && innerGroups.Length > 0 ? innerGroups[0] : null;
+
+            var voiceOverAudio = root.AddComponent<AudioSource>();
+            voiceOverAudio.playOnAwake = false;
+            voiceOverAudio.loop = false;
+            voiceOverAudio.spatialBlend = 0f;
+            voiceOverAudio.volume = 0.9f;
+            voiceOverAudio.outputAudioMixerGroup = innerGroup;
+
             // ---------------- notificatiebanner (World Space Canvas, Event Camera = VR-camera)
             var bannerCanvasGo = new GameObject("GSM_Canvas", typeof(RectTransform), typeof(Canvas));
             bannerCanvasGo.transform.SetParent(root.transform, false);
@@ -156,6 +172,7 @@ namespace VRSchool.Editor
             var audio = popup.gameObject.AddComponent<AudioSource>();
             audio.playOnAwake = false;
             audio.spatialBlend = 0f;
+            audio.outputAudioMixerGroup = innerGroup;
             var accent = MakeImage("Accent", popup, rounded, new Color(1f, 1f, 1f, 0.9f), 6f);
             accent.anchorMin = new Vector2(0f, 0.5f); accent.anchorMax = new Vector2(0f, 0.5f); accent.pivot = new Vector2(0f, 0.5f);
             accent.sizeDelta = new Vector2(8f, 84f); accent.anchoredPosition = new Vector2(18f, 0f);
@@ -165,7 +182,7 @@ namespace VRSchool.Editor
             var view = popup.gameObject.AddComponent<NotificationHUDView>();
             var emoji = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>(EmojiPath);
             SetRefs(view, ("canvasGroup", popupGroup), ("panelTransform", popup), ("senderText", sender), ("messageText", message),
-                    ("audioSource", audio), ("emojiSprites", emoji));
+                    ("audioSource", audio), ("defaultSound", AssetDatabase.LoadAssetAtPath<AudioClip>(NotificationClipPath)), ("emojiSprites", emoji));
 
             var subtitle = BuildSubtitle(root.transform, cam, rounded);
 
@@ -181,6 +198,7 @@ namespace VRSchool.Editor
             phoneAudio.spatialBlend = 1f;
             phoneAudio.minDistance = 0.3f;
             phoneAudio.maxDistance = 5f;
+            phoneAudio.outputAudioMixerGroup = innerGroup;
 
             // Tweede bron: het lusgeluid van typen en wissen, zacht en ook vanuit de gsm
             var typingAudio = phoneFollow.AddComponent<AudioSource>();
@@ -189,6 +207,25 @@ namespace VRSchool.Editor
             typingAudio.minDistance = 0.3f;
             typingAudio.maxDistance = 5f;
             typingAudio.volume = TypingVolume;
+            typingAudio.outputAudioMixerGroup = innerGroup;
+
+            // Derde bron: korte zoem-burst bij een nieuw bericht (ui_phone_vibrate.wav is 16s)
+            var buzzAudio = phoneFollow.AddComponent<AudioSource>();
+            buzzAudio.playOnAwake = false;
+            buzzAudio.spatialBlend = 1f;
+            buzzAudio.minDistance = 0.3f;
+            buzzAudio.maxDistance = 5f;
+            buzzAudio.volume = 1f;
+            buzzAudio.outputAudioMixerGroup = innerGroup;
+
+            // Vierde bron: korte tik bij openen/sluiten/Send (ui_iphone_clicks.wav is 11.8s)
+            var clickAudio = phoneFollow.AddComponent<AudioSource>();
+            clickAudio.playOnAwake = false;
+            clickAudio.spatialBlend = 1f;
+            clickAudio.minDistance = 0.3f;
+            clickAudio.maxDistance = 5f;
+            clickAudio.volume = 0.45f;
+            clickAudio.outputAudioMixerGroup = innerGroup;
 
             // Ongelezen-badge: blijft zichtbaar als de gsm verborgen is (hangt dus naast PhoneVisual, niet eronder)
             var badgeCanvasGo = new GameObject("UnreadBadge", typeof(RectTransform), typeof(Canvas));
@@ -254,16 +291,20 @@ namespace VRSchool.Editor
             // ---------------- systemen
             var manager = root.AddComponent<NotificationManager>();
             var toggle = root.AddComponent<GsmToggleController>();
-            SetRefs(manager, ("hudView", view), ("gsm", toggle), ("subtitle", subtitle));
+            SetRefs(manager, ("hudView", view), ("gsm", toggle), ("subtitle", subtitle), ("voiceOverAudio", voiceOverAudio));
             SetRefs(toggle, ("phoneVisual", visual), ("lazyFollow", phoneLazy), ("clockText", ui.clock),
                     ("bubbleContainer", ui.bubbleContainer), ("bubbleTemplate", ui.bubbleTemplate), ("emptyState", ui.emptyState),
-                    ("audioSource", phoneAudio), ("buzzSound", AssetDatabase.LoadAssetAtPath<AudioClip>(BuzzClipPath)),
+                    ("audioSource", phoneAudio), ("clickAudio", clickAudio),
+                    ("toggleSound", AssetDatabase.LoadAssetAtPath<AudioClip>(ClickClipPath)),
+                    ("buzzAudio", buzzAudio),
+                    ("buzzSound", AssetDatabase.LoadAssetAtPath<AudioClip>(BuzzClipPath)),
                     ("unreadBadge", badgeCanvasGo), ("unreadText", badgeText),
                     ("dimOverlay", dimRect.GetComponent<Image>()), ("screenGlow", glow),
                     ("emojiSprites", emoji),
                     ("inputText", ui.inputText), ("inputPlaceholder", ui.inputPlaceholder), ("sendButton", ui.sendButton),
                     ("typingIndicator", ui.typingIndicator), ("typingName", ui.typingName), ("typingAudio", typingAudio),
                     ("typingSound", AssetDatabase.LoadAssetAtPath<AudioClip>(TypingClipPath)),
+                    ("typingSoundAlt", AssetDatabase.LoadAssetAtPath<AudioClip>(TypingAltClipPath)),
                     ("deleteSound", AssetDatabase.LoadAssetAtPath<AudioClip>(DeleteClipPath)),
                     ("sentSound", AssetDatabase.LoadAssetAtPath<AudioClip>(SentClipPath)));
             SetObjects(toggle, "typingDots", ui.typingDots);

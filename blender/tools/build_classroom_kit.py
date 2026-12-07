@@ -151,6 +151,13 @@ def teacher_desk(name, coll):
     for z0, z1 in ((0.04, 0.24), (0.26, 0.47), (0.49, 0.70)):
         mb.box((0.27, -0.336, z0), (0.66, -0.33, z1), "M_Wood_Light", skip=('+y',))
         mb.box((0.40, -0.352, (z0 + z1) / 2 + 0.05), (0.53, -0.336, (z0 + z1) / 2 + 0.065), "M_Metal_Chrome", skip=('+y',))
+        mb.cyl((0.62, -0.336, (z0 + z1) / 2 + 0.06), 0.008, -0.004, "M_Metal_Chrome", axis='Y', seg=8,
+               caps=(False, True))                                                       # slot
+    # kantlijst onder het blad en stelvoetjes
+    mb.box((-0.69, -0.34, 0.71), (0.69, 0.34, 0.72), "M_Wood_Light", skip=('+z',))
+    for x in (-0.675, 0.265, 0.665):
+        for y in (-0.31, 0.31):
+            mb.cyl((x, y, 0), 0.016, 0.012, "M_Metal_Chrome", seg=8)
     return mb.finish(name, coll)
 
 
@@ -159,8 +166,9 @@ def office_chair(name, coll):
     for i in range(5):
         start = mb.mark()
         mb.box((0, -0.02, 0.05), (0.30, 0.02, 0.08), "M_Plastic_Black")
+        wheel = mb.mark()
         mb.cyl((0.28, 0, 0), 0.025, 0.05, "M_Plastic_Black", axis='Y', seg=6)
-        mb.transform_since(len(mb.bm.verts) - 12, Matrix.Translation((0, -0.025, 0.025)))
+        mb.transform_since(wheel, Matrix.Translation((0, -0.025, 0.025)))
         rot_z(start, mb, i * 72 + 90)
     mb.cyl((0, 0, 0.06), 0.045, 0.06, "M_Plastic_Black", seg=10)
     mb.cyl((0, 0, 0.12), 0.025, 0.30, "M_Metal_Chrome", seg=10, caps=(False, False))
@@ -237,6 +245,9 @@ def cabinet(name, coll):
         mb.box((-W / 2 + t, yf, z), (W / 2 - t, D / 2 - t, z + t), "M_Wood_Light")
     mb.box((-W / 2 + 0.02, -D / 2 + 0.03, 0), (W / 2 - 0.02, D / 2 - 0.02, 0.05), "M_Plastic_Black", skip=('-z', '+z'))
     mb.box((-W / 2 - 0.01, -D / 2 - 0.005, H - 0.02), (W / 2 + 0.01, D / 2 + 0.005, H), "M_Wood_Light")
+    for sx in (-1, 1):                                                       # scharnieren
+        for z in (0.16, H - 0.16):
+            mb.cyl((sx * (W / 2 - 0.004), yf - 0.004, z - 0.03), 0.006, 0.06, "M_Metal_Chrome", seg=8)
     root = mb.finish(name, coll)
 
     dw, dh = W / 2 - 0.005 - 0.0025, H - 0.03 - 0.06

@@ -55,6 +55,12 @@ def long_table(name, coll):
     for sy in (-1, 1):
         y = sy * (D / 2 - 0.08)
         mb.box((-L / 2 + 0.145, y - 0.01, H - t - 0.08), (L / 2 - 0.145, y + 0.01, H - t), "M_Metal_Painted", skip=('+z', '-x', '+x'))
+    # kantstrip onder het blad en voetdoppen
+    mb.box((-L / 2 + 0.004, -D / 2 + 0.004, H - t - 0.008), (L / 2 - 0.004, D / 2 - 0.004, H - t), "M_Metal_Painted",
+           skip=('+z',))
+    for x in (-L / 2 + 0.12, L / 2 - 0.12):
+        for y in (-D / 2 + 0.08, D / 2 - 0.08):
+            mb.box((x - 0.029, y - 0.029, 0), (x + 0.029, y + 0.029, 0.02), "M_Metal_Painted", skip=('-z',))
     return mb.finish(name, coll)
 
 
@@ -66,6 +72,10 @@ def cafe_chair(name, coll):
     for x in (-0.18, 0.18):
         for y in (-0.18, 0.18):
             mb.cyl((x, y, 0), 0.011, 0.425, "M_Metal_Chrome", seg=6, caps=(False, False))
+            mb.cyl((x, y, 0), 0.014, 0.022, "M_Metal_Chrome", seg=8)                    # voetdop
+            mb.cyl((x * 0.7, y * 0.7, 0.45), 0.006, 0.0015, "M_Metal_Chrome", seg=8, caps=(False, True))  # nagel
+        mb.cyl((x, -0.18, 0.16), 0.008, 0.36, "M_Metal_Chrome", axis='Y', seg=6, caps=(False, False))   # sport
+        mb.box((x - 0.016, -0.19, 0.412), (x + 0.016, 0.19, 0.425), "M_Metal_Chrome", skip=('+z',))     # zitframe
     start = mb.mark()
     for x in (-0.18, 0.18):
         mb.cyl((x, 0.19, 0.45), 0.011, 0.25, "M_Metal_Chrome", seg=6, caps=(False, False))

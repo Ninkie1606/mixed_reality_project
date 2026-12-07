@@ -1,6 +1,6 @@
 {
   "SM_Cafe_LongTable": {
-    "tris": 76,
+    "tris": 354,
     "materials": [
       "M_Metal_Painted",
       "M_Plastic_White"
@@ -13,20 +13,20 @@
     "ucx": 0
   },
   "SM_Cafe_Chair": {
-    "tris": 96,
+    "tris": 540,
     "materials": [
       "M_Metal_Chrome",
       "M_Paint_Red"
     ],
     "size_m": [
       0.42,
-      0.489,
+      0.488,
       0.814
     ],
     "ucx": 0
   },
   "SM_Cafe_Counter": {
-    "tris": 212,
+    "tris": 462,
     "materials": [
       "M_Glass",
       "M_Metal_Chrome",
@@ -41,7 +41,7 @@
     "ucx": 0
   },
   "SM_Cafe_Microwave": {
-    "tris": 276,
+    "tris": 468,
     "materials": [
       "M_Glass",
       "M_Metal_White",
@@ -56,7 +56,7 @@
     "ucx": 0
   },
   "SM_Prop_Tray": {
-    "tris": 44,
+    "tris": 92,
     "materials": [
       "M_Wood_Dark"
     ],
@@ -68,7 +68,7 @@
     "ucx": 0
   },
   "SM_Prop_LunchBox": {
-    "tris": 44,
+    "tris": 108,
     "materials": [
       "M_Plastic_Green",
       "M_Plastic_White"

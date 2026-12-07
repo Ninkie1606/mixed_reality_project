@@ -53,6 +53,63 @@ namespace VRSchool.Editor
             ["M_Plastic_Chair"] = Prop("Plastic", new Color(0.42f, 0.52f, 0.70f), 0.7f, 0.6f),
             ["M_Plastic_White"] = Prop("Plastic", new Color(0.70f, 0.68f, 0.62f), 0.4f, 0.6f),
             ["M_Plastic_Black"] = Prop("Plastic", new Color(0.30f, 0.30f, 0.30f), 0.6f, 0.6f),
+
+            ["M_Brick"] = Arch("Brick", Plaster, 0f, 2f),
+            ["M_Concrete"] = Arch("Concrete", Plaster, 0f, 2f),
+            ["M_Paving"] = Arch("Paving", Plaster, 0f, 2f),
+            ["M_Grass"] = Arch("Foliage", Plaster, 0f, 1.5f),
+            ["M_Soil"] = Prop("Concrete", Plaster, 0f, 0.5f),
+            ["M_Plant_Leaf"] = Prop("Foliage", Plaster, 0f, 0.5f),
+            ["M_Plant_Conifer"] = Prop("Foliage", Plaster, 0f, 0.6f),
+            ["M_Ceramic_White"] = Prop("Ceramic", new Color(0.68f, 0.66f, 0.60f), 0.3f, 0.5f),
+            ["M_Laminate_Teal"] = Prop("Plastic", new Color(0.55f, 0.60f, 0.58f), 0.5f, 0.6f),
+            ["M_Plastic_Green"] = Prop("Plastic", new Color(0.45f, 0.58f, 0.45f), 0.5f, 0.6f),
+            ["M_Plastic_Pink"] = Prop("Plastic", new Color(0.82f, 0.62f, 0.64f), 0.4f, 0.6f),
+            ["M_Plastic_Yellow"] = Prop("Plastic", new Color(0.78f, 0.68f, 0.40f), 0.5f, 0.6f),
+            ["M_Paint_Red"] = Prop("PaintedMetal", BareSteel, 0.6f),
+            ["M_Metal_Gold"] = Prop("BareMetal", new Color(0.70f, 0.62f, 0.42f), 0.4f, 0.5f),
+            ["M_Fabric_Blue"] = Prop("Fabric", Plaster, 0f, 0.25f),
+            ["M_Fabric_Red"] = Prop("Fabric", Plaster, 0f, 0.25f),
+            ["M_Fabric_Dark"] = Prop("Fabric", Plaster, 0f, 0.25f),
+            ["M_Rubber_Black"] = Prop("Rubber", new Color(0.18f, 0.18f, 0.18f), 0.4f, 0.4f),
+            ["M_Paper"] = Prop("Paper", Plaster, 0f, 0.5f),
+            ["M_Cork"] = Prop("Cork", Plaster, 0f, 0.5f),
+            ["M_Chalkboard"] = Prop("Board", Plaster, 0f, 1.5f),
+            ["M_Whiteboard"] = Prop("Board", Plaster, 0f, 1.5f),
+            ["M_Food_Apple_Green"] = Prop("Food", Plaster, 0f, 0.3f),
+            ["M_Food_Apple_Red"] = Prop("Food", Plaster, 0f, 0.3f),
+            ["M_Food_Bread"] = Prop("Food", Plaster, 0f, 0.25f),
+            ["M_Food_Carrot"] = Prop("Food", Plaster, 0f, 0.25f),
+            ["M_Food_Fries"] = Prop("Food", Plaster, 0f, 0.2f),
+            ["M_Food_Orange"] = Prop("Food", Plaster, 0f, 0.2f),
+            ["M_Food_Pasta"] = Prop("Food", Plaster, 0f, 0.2f),
+            ["M_Food_Sauce"] = Prop("Food", Plaster, 0f, 0.3f),
+            ["M_Food_Soup"] = Prop("Food", Plaster, 0f, 0.4f),
+            ["M_Food_Veg"] = Prop("Food", Plaster, 0f, 0.2f),
+            ["Maze_Wall"] = Arch("WallPaint", Plaster, 0.7f, 2f),
+            ["Maze_Floor"] = Arch("Concrete", Plaster, 0f, 2f),
+            ["Maze_Ceiling"] = Arch("WallPaint", Plaster, 0.7f, 2f),
+        };
+
+        static string PathOf(string name) => name.StartsWith("Maze_")
+            ? $"Assets/DarkRoomMaze/Materials/{name}.mat"
+            : $"{VRSchoolBuildCore.MaterialDir}/{name}.mat";
+
+        /// <summary>Na compileren: materialen uit de tabel die de shader nog niet hebben vanzelf bijwerken.</summary>
+        [InitializeOnLoadMethod]
+        static void ApplyMissingOnLoad() => EditorApplication.delayCall += () =>
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+            foreach (var name in Table.Keys)
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(PathOf(name));
+                if (mat != null && mat.shader.name != ShaderName)
+                {
+                    ApplyAll();
+                    return;
+                }
+            }
         };
 
         /// <summary>Zet shader en textures op 'mat' als het materiaal in de tabel staat; anders gebeurt er niets.</summary>
@@ -99,7 +156,7 @@ namespace VRSchool.Editor
             var count = 0;
             foreach (var name in Table.Keys)
             {
-                var mat = AssetDatabase.LoadAssetAtPath<Material>($"{VRSchoolBuildCore.MaterialDir}/{name}.mat");
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(PathOf(name));
                 if (Apply(mat))
                     count++;
             }

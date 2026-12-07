@@ -63,6 +63,10 @@ def stall(name, coll):
     for x in (-w + PT / 2, w - PT / 2):                                                   # voetjes
         for y in (y0 + 0.05, -0.05):
             mb.cyl((x, y, 0), 0.015, GAP, "M_Metal_Chrome", seg=6, caps=(False, False))
+            mb.cyl((x, y, 0), PT / 2, 0.008, "M_Metal_Chrome", seg=8)                     # voetplaat
+    for x in (-w + PT, w - PT - 0.012):                                                   # muurbeugels
+        for z in (0.45, 1.65):
+            mb.box((x, -0.05, z), (x + 0.012, 0, z + 0.08), "M_Metal_Chrome", skip=('+y',))
     root = mb.finish(name, coll)
 
     mb = MB()
@@ -70,6 +74,9 @@ def stall(name, coll):
     mb.box((0, -PT, 0), (dw, 0, dh), "M_Laminate_Teal")
     mb.box((dw - 0.07, -PT - 0.04, 1.0), (dw - 0.05, -PT, 1.12), "M_Metal_Chrome", skip=('+y',))   # greep
     mb.box((dw - 0.075, -PT - 0.004, 1.17), (dw - 0.045, -PT, 1.2), "M_Plastic_Green", skip=('+y',))  # "vrij"-indicator
+    for z in (0.25, dh - 0.3):                                                            # scharnierplaten
+        mb.box((0.004, -PT - 0.004, z), (0.05, -PT, z + 0.09), "M_Metal_Chrome", skip=('+y',))
+    mb.box((0.02, -PT - 0.003, 0.02), (dw - 0.02, -PT, 0.14), "M_Metal_Chrome", skip=('+y',))    # schopplaat
     child(mb, name + "_Door", coll, root, location=(DOOR_X0 + 0.003, y0 + PT, GAP + 0.005))
     return root
 

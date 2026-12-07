@@ -78,6 +78,12 @@ def locker_door(name, coll, root, x_hinge):
     # verluchtingsgleuven boven en onder
     for zc in (h - 0.12, h - 0.16, h - 0.20, 0.12, 0.16, 0.20):
         mb.box((0.07, -DOOR_T - 0.002, zc - 0.006), (w - 0.07, -DOOR_T, zc + 0.006), "M_Rubber_Black", skip=('+y',))
+    # nummerplaatje, cilinderslot en scharnieren
+    mb.box((w / 2 - 0.035, -DOOR_T - 0.003, h - 0.285), (w / 2 + 0.035, -DOOR_T, h - 0.245), "M_Metal_Chrome",
+           skip=('+y',))
+    mb.cyl((w - 0.04, -DOOR_T, h / 2 - 0.1), 0.011, -0.006, "M_Metal_Chrome", axis='Y', seg=10, caps=(False, True))
+    for zc in (0.28, h - 0.34):
+        mb.cyl((0.004, -DOOR_T, zc), 0.004, 0.08, "M_Metal_Chrome", seg=6)
     # handgreep aan de vrije rand
     mb.box((w - 0.05, -DOOR_T - 0.025, h / 2 - 0.06), (w - 0.03, -DOOR_T, h / 2 + 0.06), "M_Metal_Chrome", skip=('+y',))
     return child(mb, name, coll, root, location=(x_hinge + 0.002, -LD, PLINTH + 0.002))
@@ -112,6 +118,12 @@ def bench(name, coll):
             mb.box((x - 0.02, y - 0.02, 0), (x + 0.02, y + 0.02, H - 0.06), "M_Metal_Painted", skip=('+z',))
         mb.box((x - 0.02, -D / 2 + 0.01, H - 0.06), (x + 0.02, D / 2 - 0.01, H - 0.03), "M_Metal_Painted")
     mb.box((-L / 2 + 0.14, -0.015, H - 0.06), (L / 2 - 0.14, 0.015, H - 0.03), "M_Metal_Painted", skip=('-x', '+x'))
+    for x in (-L / 2 + 0.12, L / 2 - 0.12):
+        for i in range(4):                      # schroeven in de latten
+            y = -D / 2 + i * (slat + gap) + slat / 2
+            mb.cyl((x, y, H), 0.006, 0.0015, "M_Metal_Painted", seg=8, caps=(False, True))
+        for y in (-D / 2 + 0.03, D / 2 - 0.03):  # voetplaatjes
+            mb.box((x - 0.028, y - 0.028, 0), (x + 0.028, y + 0.028, 0.008), "M_Metal_Painted", skip=('-z',))
     return mb.finish(name, coll)
 
 

@@ -87,6 +87,26 @@ def get_mat(name):
 class MB:
     """Kleine bmesh-helper: dozen, cilinders, muren met openingen, profielen."""
 
+    # Automatische afwerking, per asset gezet door build_kit:
+    # "all" = alle meubels/props (afschuining + rondere cilinders), "trim" = alleen metaal en hout
+    # (architectuur), "off" = met de hand afgewerkte assets en collision.
+    auto = "off"
+    AUTO_BEVEL = 0.006
+    NO_BEVEL = ("M_Glass", "M_Screen", "M_Emissive", "M_Mirror", "M_Poster", "M_ExitSign", "M_WorldMap",
+                "M_Whiteboard", "M_Chalkboard", "M_Cork", "M_Sign_Letters")
+    MORE_SEGMENTS = {6: 8, 8: 12, 10: 12, 12: 16, 16: 20}
+
+    def auto_bevel(self, mn, mx, mat):
+        if self.auto == "off" or mat.startswith(self.NO_BEVEL):
+            return 0.0
+        if self.auto == "trim" and not mat.startswith(("M_Metal", "M_Wood")):
+            return 0.0
+        thin = min(abs(mx[k] - mn[k]) for k in range(3))
+        return min(self.AUTO_BEVEL, 0.2 * thin) if thin >= 0.008 else 0.0
+
+    def segments(self, seg, radius):
+        return self.MORE_SEGMENTS.get(seg, seg) if self.auto == "all" and radius >= 0.008 else seg
+
     def __init__(self):
         self.bm = bmesh.new()
         self.mats = []
@@ -159,8 +179,10 @@ class MB:
                     if all(f in present for f in faces):
                         add([vert((cx, cy, cz), f) for f in faces], direction(*faces), True)
 
-    def box(self, mn, mx, mat, skip=(), bevel=0.0):
-        """As-uitgelijnde doos. skip: zijden weglaten ('-x','+x','-y','+y','-z','+z'). bevel: afschuining in m."""
+    def box(self, mn, mx, mat, skip=(), bevel=None):
+        """As-uitgelijnde doos. skip: zijden weglaten ('-x','+x','-y','+y','-z','+z'). bevel: afschuining in m (None = automatisch)."""
+        if bevel is None:
+            bevel = self.auto_bevel(mn, mx, mat)
         if bevel > 0:
             self._chamfer_box(mn, mx, mat, skip, min(bevel, 0.4 * min(abs(mx[k] - mn[k]) for k in range(3))))
             return
@@ -182,6 +204,7 @@ class MB:
         """Cilinder (of kegel met r_top) vanaf 'base' langs de positieve as."""
         r_top = radius if r_top is None else r_top
         bx, by, bz = base
+        seg = self.segments(seg, max(radius, r_top))
 
         def p(r, a, h):
             c, s = r * math.cos(a), r * math.sin(a)
@@ -254,6 +277,7 @@ class MB:
         """Omwentelingslichaam: profile = [(straal, hoogte), ...] langs 'axis' vanaf 'base'.
         Straal 0 = één punt op de as (gesloten uiteinde)."""
         bx, by, bz = base
+        seg = self.segments(seg, max(r for r, _ in profile))
 
         def p(r, a, h):
             c, s = r * math.cos(a), r * math.sin(a)
@@ -385,7 +409,7 @@ def box_uv(me):
 def ucx(name, idx, mn, mx, parent, coll):
     """Convexe collision-doos als child (geen materiaal)."""
     mb = MB()
-    mb.box(mn, mx, "M_Concrete")
+    mb.box(mn, mx, "M_Concrete", bevel=0)
     mb.mats = []
     obj = mb.finish(f"UCX_{name}_{idx:02d}", coll, parent=parent)
     obj.data.materials.clear()
@@ -619,6 +643,11 @@ def light_tl(name, coll):
     mb = MB()
     mb.box((-0.62, -0.16, -0.07), (0.62, 0.16, 0), "M_Metal_White", skip=('+z',))
     mb.box((-0.6, -0.14, -0.075), (0.6, 0.14, -0.07), "M_Emissive_Light", skip=('+z',))
+    for x in (-0.62, 0.6):          # eindkappen over de buis
+        mb.box((x, -0.15, -0.075), (x + 0.02, 0.15, -0.07), "M_Metal_White", skip=('+z',))
+    for x in (-0.35, 0.35):         # klemmen van de diffuser
+        for y in (-0.15, 0.14):
+            mb.box((x, y, -0.075), (x + 0.03, y + 0.01, -0.07), "M_Metal_White", skip=('+z',))
     return mb.finish(name, coll)
 
 
@@ -718,6 +747,10 @@ ASSETS = [
     ("SM_Build_SmokeDetector", smoke_detector),
     ("SM_Build_Speaker", speaker),
 ]
+
+# Al met de hand afgeschuind (proeflokaal): niet automatisch bewerken.
+HAND_FINISHED = {"SM_Class_Desk_A", "SM_Class_Chair_A", "SM_Build_Door_Classroom", "SM_Build_DoorHandle",
+                 "SM_Build_Wall_Door", "SM_Build_Wall_Door_Double"}
 
 # Architectuur krijgt wereldschaal-UV's (textures lopen door over modules), props smart project.
 WORLD_UV = {"SM_Build_Wall_2m", "SM_Build_Wall_4m", "SM_Build_Wall_Corner_In", "SM_Build_Wall_Corner_Out",
@@ -821,7 +854,9 @@ def build_kit(assets, collection_name, blend_path, export_dir_for, world_uv=(), 
     for name, build in assets:
         coll = bpy.data.collections.new(name)
         kit.children.link(coll)
+        MB.auto = "off" if name in HAND_FINISHED else "trim" if name in world_uv else "all"
         root = build(name, coll)
+        MB.auto = "off"
         meshes = [o for o in [root] + list(root.children_recursive)
                   if o.type == 'MESH' and not o.name.startswith("UCX_")]
         for o in meshes:

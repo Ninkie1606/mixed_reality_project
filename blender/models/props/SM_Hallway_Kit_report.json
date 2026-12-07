@@ -1,6 +1,6 @@
 {
   "SM_Hall_Locker_Single": {
-    "tris": 140,
+    "tris": 368,
     "materials": [
       "M_Metal_Chrome",
       "M_Metal_Painted",
@@ -14,7 +14,7 @@
     "ucx": 0
   },
   "SM_Hall_Locker_Row_5": {
-    "tris": 516,
+    "tris": 1320,
     "materials": [
       "M_Metal_Chrome",
       "M_Metal_Painted",
@@ -28,7 +28,7 @@
     "ucx": 0
   },
   "SM_Hall_Bench": {
-    "tris": 120,
+    "tris": 696,
     "materials": [
       "M_Metal_Painted",
       "M_Wood_Light"
@@ -36,12 +36,12 @@
     "size_m": [
       1.6,
       0.4,
-      0.45
+      0.451
     ],
     "ucx": 0
   },
   "SM_Hall_InfoScreen": {
-    "tris": 24,
+    "tris": 76,
     "materials": [
       "M_Plastic_Black",
       "M_Screen"
@@ -54,7 +54,7 @@
     "ucx": 0
   },
   "SM_Hall_TrophyCase": {
-    "tris": 106,
+    "tris": 222,
     "materials": [
       "M_Glass",
       "M_Metal_Chrome",
@@ -68,7 +68,7 @@
     "ucx": 0
   },
   "SM_Hall_PictureFrame": {
-    "tris": 34,
+    "tris": 92,
     "materials": [
       "M_Poster",
       "M_Wood_Dark"
@@ -81,7 +81,7 @@
     "ucx": 0
   },
   "SM_Hall_Planter": {
-    "tris": 28,
+    "tris": 56,
     "materials": [
       "M_Concrete",
       "M_Soil"
@@ -94,7 +94,7 @@
     "ucx": 0
   },
   "SM_Hall_Plant": {
-    "tris": 204,
+    "tris": 304,
     "materials": [
       "M_Plant_Leaf",
       "M_Wood_Dark"
@@ -107,7 +107,7 @@
     "ucx": 0
   },
   "SM_Hall_WaterFountain": {
-    "tris": 182,
+    "tris": 296,
     "materials": [
       "M_Metal_Chrome",
       "M_Metal_White",
@@ -121,7 +121,7 @@
     "ucx": 0
   },
   "SM_Hall_VendingMachine": {
-    "tris": 526,
+    "tris": 1194,
     "materials": [
       "M_Glass",
       "M_Paint_Red",
@@ -139,20 +139,20 @@
     "ucx": 0
   },
   "SM_Prop_Trophy_A": {
-    "tris": 288,
+    "tris": 516,
     "materials": [
       "M_Metal_Gold",
       "M_Wood_Dark"
     ],
     "size_m": [
-      0.15,
+      0.152,
       0.11,
       0.25
     ],
     "ucx": 0
   },
   "SM_Prop_Trophy_B": {
-    "tris": 92,
+    "tris": 176,
     "materials": [
       "M_Metal_Gold",
       "M_Plastic_Black"

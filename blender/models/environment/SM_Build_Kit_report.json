@@ -49,7 +49,7 @@
     "ucx": 0
   },
   "SM_Build_Wall_Window": {
-    "tris": 94,
+    "tris": 110,
     "materials": [
       "M_Concrete",
       "M_Metal_Painted",
@@ -126,7 +126,7 @@
     "ucx": 0
   },
   "SM_Build_Railing": {
-    "tris": 76,
+    "tris": 108,
     "materials": [
       "M_Metal_Chrome"
     ],
@@ -151,7 +151,7 @@
     "ucx": 0
   },
   "SM_Build_Door_Double": {
-    "tris": 156,
+    "tris": 196,
     "materials": [
       "M_Glass",
       "M_Metal_Chrome",
@@ -165,7 +165,7 @@
     "ucx": 0
   },
   "SM_Build_Door_Emergency": {
-    "tris": 60,
+    "tris": 148,
     "materials": [
       "M_Metal_Chrome",
       "M_Metal_Painted"
@@ -190,7 +190,7 @@
     "ucx": 0
   },
   "SM_Build_Window_Glass": {
-    "tris": 54,
+    "tris": 154,
     "materials": [
       "M_Glass",
       "M_Metal_Chrome",
@@ -204,7 +204,7 @@
     "ucx": 0
   },
   "SM_Build_Light_TL": {
-    "tris": 20,
+    "tris": 100,
     "materials": [
       "M_Emissive_Light",
       "M_Metal_White"
@@ -217,7 +217,7 @@
     "ucx": 0
   },
   "SM_Build_Radiator": {
-    "tris": 252,
+    "tris": 380,
     "materials": [
       "M_Metal_Chrome",
       "M_Metal_White",
@@ -231,7 +231,7 @@
     "ucx": 0
   },
   "SM_Build_Socket": {
-    "tris": 64,
+    "tris": 96,
     "materials": [
       "M_Plastic_White",
       "M_Rubber_Black"
@@ -244,7 +244,7 @@
     "ucx": 0
   },
   "SM_Build_LightSwitch": {
-    "tris": 20,
+    "tris": 40,
     "materials": [
       "M_Plastic_White"
     ],
@@ -256,7 +256,7 @@
     "ucx": 0
   },
   "SM_Build_FireExtinguisher": {
-    "tris": 188,
+    "tris": 324,
     "materials": [
       "M_Metal_Chrome",
       "M_Paint_Red",
@@ -265,13 +265,13 @@
     ],
     "size_m": [
       0.165,
-      0.172,
+      0.174,
       0.58
     ],
     "ucx": 0
   },
   "SM_Build_ExitSign": {
-    "tris": 12,
+    "tris": 32,
     "materials": [
       "M_ExitSign",
       "M_Plastic_White"
@@ -284,7 +284,7 @@
     "ucx": 0
   },
   "SM_Build_SmokeDetector": {
-    "tris": 90,
+    "tris": 114,
     "materials": [
       "M_ExitSign",
       "M_Plastic_White"
@@ -297,7 +297,7 @@
     "ucx": 0
   },
   "SM_Build_Speaker": {
-    "tris": 20,
+    "tris": 40,
     "materials": [
       "M_Plastic_White",
       "M_Rubber_Black"

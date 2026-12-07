@@ -162,6 +162,106 @@ def bare_metal(rng, n):
     return albedo, height, 1.5, scratch, np.ones((n, n)), gloss
 
 
+def brick(rng, n):
+    # tegel van 2 m: 32 lagen van 6,25 cm, 8 stenen van 25 cm per laag, halfsteensverband
+    rows, cols, joint = 32, 8, 5
+    y, x = np.mgrid[0:n, 0:n]
+    row = y * rows // n
+    xs = (x + (row % 2) * (n // cols // 2)) % n
+    mortar = ((y % (n // rows)) < joint) | ((xs % (n // cols)) < joint)
+    tone = rng.random((rows, cols))[row, xs * cols // n]
+    grain = fbm(rng, n, 40, 3)
+    albedo = np.where(mortar, 1.45 + (grain - 0.5) * 0.35, 0.95 + (tone - 0.5) * 0.45 + (grain - 0.5) * 0.30)
+    height = np.where(mortar, 0.0, 1.0) + grain * 0.5
+    ao = np.where(mortar, 0.75, 1.0)
+    gloss = np.where(mortar, 0.5, 0.85)
+    return albedo, height, 2.0, np.zeros((n, n)), ao, gloss
+
+
+def concrete(rng, n):
+    cloud = fbm(rng, n, 3)
+    grain = noise(rng, n, 190)
+    pores = smooth(noise(rng, n, 110), 0.76, 0.86)
+    albedo = 1.0 + (cloud - 0.5) * 0.22 + (grain - 0.5) * 0.14 - pores * 0.22
+    height = grain * 0.35 + cloud * 0.4 - pores * 0.8
+    return albedo, height, 2.6, np.zeros((n, n)), 1 - 0.25 * pores, np.full((n, n), 0.8)
+
+
+def paving(rng, n):
+    # klinkers van 25 x 25 cm (tegel van 2 m)
+    cells = 8
+    y, x = np.mgrid[0:n, 0:n]
+    size = n // cells
+    joint = ((y % size) < 5) | ((x % size) < 5)
+    tone = rng.random((cells, cells))[y * cells // n, x * cells // n]
+    grain = fbm(rng, n, 50, 3)
+    albedo = np.where(joint, 0.55, 1.0 + (tone - 0.5) * 0.22 + (grain - 0.5) * 0.28)
+    height = np.where(joint, 0.0, 1.0) + grain * 0.5
+    return albedo, height, 2.2, np.zeros((n, n)), np.where(joint, 0.7, 1.0), np.full((n, n), 0.8)
+
+
+def ceramic(rng, n):
+    ripple = fbm(rng, n, 5, 3)
+    scratch = scratches(rng, n, 40, 0.05)
+    albedo = 1.0 + (ripple - 0.5) * 0.03 + scratch * 0.05
+    return albedo, ripple * 0.5 - scratch * 0.15, 1.2, scratch * 0.3, np.ones((n, n)), 1 - 0.35 * scratch
+
+
+def fabric(rng, n):
+    u = np.arange(n) * 2 * np.pi * 96 / n
+    weave = np.sin(u)[None, :] * np.sin(u)[:, None]
+    fibre = noise(rng, n, 180)
+    pill = fbm(rng, n, 6)
+    albedo = 1.0 + weave * 0.10 + (fibre - 0.5) * 0.22 + (pill - 0.5) * 0.10
+    height = weave * 0.5 + fibre * 0.3
+    return albedo, height, 2.4, np.zeros((n, n)), 1 - 0.15 * np.clip(-weave, 0, 1), np.full((n, n), 0.6)
+
+
+def rubber(rng, n):
+    grain = noise(rng, n, 140)
+    scratch = scratches(rng, n, 70, 0.06)
+    albedo = 1.0 + (grain - 0.5) * 0.12 + scratch * 0.20
+    return albedo, grain * 0.5 - scratch * 0.3, 2.2, scratch * 0.6, np.ones((n, n)), np.full((n, n), 0.75)
+
+
+def paper(rng, n):
+    fibre = noise(rng, n, 200, 110)
+    cloud = fbm(rng, n, 5)
+    albedo = 1.0 + (fibre - 0.5) * 0.07 + (cloud - 0.5) * 0.04
+    return albedo, fibre * 0.35, 1.6, np.zeros((n, n)), np.ones((n, n)), np.full((n, n), 0.7)
+
+
+def cork(rng, n):
+    chips = noise(rng, n, 60)
+    fine = noise(rng, n, 170)
+    albedo = 1.0 + (smooth(chips, 0.35, 0.65) - 0.5) * 0.55 + (fine - 0.5) * 0.25
+    return albedo, chips * 0.7 + fine * 0.3, 3.0, np.zeros((n, n)), 1 - 0.2 * smooth(chips, 0.6, 0.4), \
+        np.full((n, n), 0.5)
+
+
+def board(rng, n):
+    # schrijfbord: egaal met fijne, horizontale veegsporen
+    wipe = noise(rng, n, 3, 40)
+    grain = noise(rng, n, 200)
+    albedo = 1.0 + (wipe - 0.5) * 0.12 + (grain - 0.5) * 0.04
+    return albedo, grain * 0.2, 1.0, np.zeros((n, n)), np.ones((n, n)), 0.85 + 0.15 * wipe
+
+
+def foliage(rng, n):
+    leaves = noise(rng, n, 45)
+    fine = noise(rng, n, 160)
+    albedo = 1.0 + (leaves - 0.5) * 0.65 + (fine - 0.5) * 0.35
+    height = leaves + fine * 0.4
+    return albedo, height, 3.0, np.zeros((n, n)), 0.7 + 0.3 * smooth(leaves, 0.25, 0.6), np.full((n, n), 0.7)
+
+
+def food(rng, n):
+    lumps = fbm(rng, n, 10, 3)
+    pores = smooth(noise(rng, n, 90), 0.7, 0.85)
+    albedo = 1.0 + (lumps - 0.5) * 0.35 - pores * 0.15
+    return albedo, lumps - pores * 0.4, 2.5, np.zeros((n, n)), 1 - 0.15 * pores, np.full((n, n), 0.9)
+
+
 # familie: (functie, resolutie, seed)
 FAMILIES = {
     "WallPaint": (wall_paint, 1024, 101),
@@ -170,6 +270,17 @@ FAMILIES = {
     "PaintedMetal": (painted_metal, 1024, 104),
     "Plastic": (plastic, 512, 105),
     "BareMetal": (bare_metal, 512, 106),
+    "Brick": (brick, 1024, 107),
+    "Concrete": (concrete, 1024, 108),
+    "Paving": (paving, 512, 109),
+    "Ceramic": (ceramic, 512, 110),
+    "Fabric": (fabric, 512, 111),
+    "Rubber": (rubber, 256, 112),
+    "Paper": (paper, 256, 113),
+    "Cork": (cork, 512, 114),
+    "Board": (board, 512, 115),
+    "Foliage": (foliage, 512, 116),
+    "Food": (food, 256, 117),
 }
 
 
@@ -219,6 +330,7 @@ def main(preview_dir=None):
         previews.append(rgb[::n // 256, ::n // 256])
     if preview_dir:
         tiled = [np.tile(p, (2, 2, 1)) for p in previews]
+        tiled += [np.zeros_like(tiled[0])] * (-len(tiled) % 3)
         rows = [np.concatenate(tiled[i:i + 3], 1) for i in range(0, len(tiled), 3)]
         write_png(os.path.join(preview_dir, "textures_overzicht.png"), np.concatenate(rows, 0))
 

@@ -104,6 +104,7 @@ namespace VRSchool.Editor
             }
             mat.shader = lit;
             mat.name = matName;
+            // (versleten look wordt onderaan toegepast als dit materiaal in VRSchoolSurfaces staat)
             mat.SetColor("_BaseColor", baseColor);
             mat.SetFloat("_Metallic", metallic);
             mat.SetFloat("_Smoothness", smoothness);
@@ -138,6 +139,7 @@ namespace VRSchool.Editor
                 mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
             }
 
+            VRSchoolSurfaces.Apply(mat);
             EditorUtility.SetDirty(mat);
         }
 

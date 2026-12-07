@@ -1,26 +1,30 @@
 {
   "SM_Out_Facade_4m": {
-    "tris": 232,
+    "tris": 538,
     "materials": [
       "M_Brick",
       "M_Concrete",
       "M_Glass_Dark",
-      "M_Metal_Painted"
+      "M_Metal_Chrome",
+      "M_Metal_Painted",
+      "M_Metal_White",
+      "M_Wall_Paint_Cold"
     ],
     "size_m": [
       4.04,
-      0.38,
+      0.41,
       6.52
     ],
     "ucx": 0
   },
   "SM_Out_Facade_4m_Blank": {
-    "tris": 172,
+    "tris": 258,
     "materials": [
       "M_Brick",
       "M_Concrete",
       "M_Glass_Dark",
-      "M_Metal_Painted"
+      "M_Metal_Painted",
+      "M_Wall_Paint_Cold"
     ],
     "size_m": [
       4.04,
@@ -43,7 +47,7 @@
     "ucx": 0
   },
   "SM_Out_Facade_Entrance_8m": {
-    "tris": 1064,
+    "tris": 2010,
     "materials": [
       "M_Brick",
       "M_Concrete",
@@ -53,6 +57,8 @@
       "M_Glass_Dark",
       "M_Metal_Chrome",
       "M_Metal_Painted",
+      "M_Metal_White",
+      "M_Wall_Paint_Cold",
       "M_Wall_Paint_White"
     ],
     "size_m": [
@@ -87,7 +93,7 @@
     "ucx": 0
   },
   "SM_Out_SchoolSign": {
-    "tris": 498,
+    "tris": 562,
     "materials": [
       "M_Concrete",
       "M_Metal_Painted",
@@ -101,7 +107,7 @@
     "ucx": 0
   },
   "SM_Out_Bench": {
-    "tris": 80,
+    "tris": 280,
     "materials": [
       "M_Concrete",
       "M_Wood_Light"
@@ -114,19 +120,19 @@
     "ucx": 0
   },
   "SM_Out_BikeRack": {
-    "tris": 220,
+    "tris": 300,
     "materials": [
       "M_Metal_Chrome"
     ],
     "size_m": [
       2.85,
       0.65,
-      0.772
+      0.775
     ],
     "ucx": 0
   },
   "SM_Out_Tree_A": {
-    "tris": 206,
+    "tris": 302,
     "materials": [
       "M_Plant_Leaf",
       "M_Wood_Dark"
@@ -139,7 +145,7 @@
     "ucx": 0
   },
   "SM_Out_Tree_B": {
-    "tris": 54,
+    "tris": 82,
     "materials": [
       "M_Plant_Conifer",
       "M_Wood_Dark"
@@ -152,7 +158,7 @@
     "ucx": 0
   },
   "SM_Out_Fence_Segment": {
-    "tris": 178,
+    "tris": 646,
     "materials": [
       "M_Metal_Painted"
     ],
@@ -164,7 +170,7 @@
     "ucx": 0
   },
   "SM_Out_Gate": {
-    "tris": 404,
+    "tris": 1468,
     "materials": [
       "M_Metal_Painted"
     ],
@@ -176,14 +182,14 @@
     "ucx": 0
   },
   "SM_Out_Lamppost": {
-    "tris": 108,
+    "tris": 146,
     "materials": [
       "M_Emissive_Light",
       "M_Metal_Painted"
     ],
     "size_m": [
       0.44,
-      0.418,
+      0.44,
       4.05
     ],
     "ucx": 0

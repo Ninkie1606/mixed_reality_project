@@ -22,6 +22,7 @@ Conventies:
 import json
 import math
 import os
+import sys
 
 import bmesh
 import bpy
@@ -86,9 +87,31 @@ def get_mat(name):
 class MB:
     """Kleine bmesh-helper: dozen, cilinders, muren met openingen, profielen."""
 
+    # Automatische afwerking, per asset gezet door build_kit:
+    # "all" = alle meubels/props (afschuining + rondere cilinders), "trim" = alleen metaal en hout
+    # (architectuur), "off" = met de hand afgewerkte assets en collision.
+    auto = "off"
+    AUTO_BEVEL = 0.006
+    NO_BEVEL = ("M_Glass", "M_Screen", "M_Emissive", "M_Mirror", "M_Poster", "M_ExitSign", "M_WorldMap",
+                "M_Whiteboard", "M_Chalkboard", "M_Cork", "M_Sign_Letters")
+    MORE_SEGMENTS = {6: 8, 8: 12, 10: 12, 12: 16, 16: 20}
+
+    def auto_bevel(self, mn, mx, mat):
+        if self.auto == "off" or mat.startswith(self.NO_BEVEL):
+            return 0.0
+        if self.auto == "trim" and not mat.startswith(("M_Metal", "M_Wood")):
+            return 0.0
+        thin = min(abs(mx[k] - mn[k]) for k in range(3))
+        return min(self.AUTO_BEVEL, 0.2 * thin) if thin >= 0.008 else 0.0
+
+    def segments(self, seg, radius):
+        return self.MORE_SEGMENTS.get(seg, seg) if self.auto == "all" and radius >= 0.008 else seg
+
     def __init__(self):
         self.bm = bmesh.new()
         self.mats = []
+        # 1 = afschuiningsvlak (vloeiende normals + randslijtage in de vertexkleur)
+        self.bevel_layer = self.bm.faces.layers.int.new("bevel")
 
     def mi(self, mat):
         if mat not in self.mats:
@@ -101,8 +124,68 @@ class MB:
         f.smooth = smooth
         return f
 
-    def box(self, mn, mx, mat, skip=()):
-        """As-uitgelijnde doos. skip: zijden weglaten ('-x','+x','-y','+y','-z','+z')."""
+    def _chamfer_box(self, mn, mx, mat, skip, b):
+        """Doos met één afschuiningssegment naar binnen: de buitenmaten blijven gelijk.
+        Randen naast een weggelaten zijde worden niet afgeschuind (daar sluit andere geometrie aan)."""
+        lo, hi = Vector(mn), Vector(mx)
+        sides = [(axis, d) for axis in range(3) for d in (0, 1)]
+        present = [(a, d) for a, d in sides if ('-', '+')[d] + 'xyz'[a] not in skip]
+        verts = {}
+
+        def vert(corner, face):
+            # hoekpunt van vlak 'face' op doos-hoek 'corner', ingesprongen weg van de buurzijden die meedoen
+            key = (corner, face)
+            if key not in verts:
+                co = [hi[k] if corner[k] else lo[k] for k in range(3)]
+                for k in range(3):
+                    if k != face[0] and (k, corner[k]) in present:
+                        co[k] += -b if corner[k] else b
+                verts[key] = self.bm.verts.new(co)
+            return verts[key]
+
+        def corner_of(values):
+            return tuple(values[k] for k in range(3))
+
+        def add(loop, outward, bevel):
+            f = self._face(loop, mat)
+            f.normal_update()
+            if f.normal.dot(Vector(outward)) < 0:
+                f.normal_flip()
+            f[self.bevel_layer] = 1 if bevel else 0
+
+        def direction(*faces):
+            n = [0, 0, 0]
+            for a, d in faces:
+                n[a] = 1 if d else -1
+            return n
+
+        for face in present:
+            a, d = face
+            u, w = [k for k in range(3) if k != a]
+            loop = [vert(corner_of({a: d, u: i, w: j}), face) for i, j in ((0, 0), (1, 0), (1, 1), (0, 1))]
+            add(loop, direction(face), False)
+        for i, f1 in enumerate(present):
+            for f2 in present[i + 1:]:
+                if f1[0] == f2[0]:
+                    continue
+                free = 3 - f1[0] - f2[0]
+                c0 = corner_of({f1[0]: f1[1], f2[0]: f2[1], free: 0})
+                c1 = corner_of({f1[0]: f1[1], f2[0]: f2[1], free: 1})
+                add([vert(c0, f1), vert(c1, f1), vert(c1, f2), vert(c0, f2)], direction(f1, f2), True)
+        for cx in (0, 1):
+            for cy in (0, 1):
+                for cz in (0, 1):
+                    faces = [(0, cx), (1, cy), (2, cz)]
+                    if all(f in present for f in faces):
+                        add([vert((cx, cy, cz), f) for f in faces], direction(*faces), True)
+
+    def box(self, mn, mx, mat, skip=(), bevel=None):
+        """As-uitgelijnde doos. skip: zijden weglaten ('-x','+x','-y','+y','-z','+z'). bevel: afschuining in m (None = automatisch)."""
+        if bevel is None:
+            bevel = self.auto_bevel(mn, mx, mat)
+        if bevel > 0:
+            self._chamfer_box(mn, mx, mat, skip, min(bevel, 0.4 * min(abs(mx[k] - mn[k]) for k in range(3))))
+            return
         x0, y0, z0 = mn
         x1, y1, z1 = mx
         v = [self.bm.verts.new(p) for p in (
@@ -121,6 +204,7 @@ class MB:
         """Cilinder (of kegel met r_top) vanaf 'base' langs de positieve as."""
         r_top = radius if r_top is None else r_top
         bx, by, bz = base
+        seg = self.segments(seg, max(radius, r_top))
 
         def p(r, a, h):
             c, s = r * math.cos(a), r * math.sin(a)
@@ -193,6 +277,7 @@ class MB:
         """Omwentelingslichaam: profile = [(straal, hoogte), ...] langs 'axis' vanaf 'base'.
         Straal 0 = één punt op de as (gesloten uiteinde)."""
         bx, by, bz = base
+        seg = self.segments(seg, max(r for r, _ in profile))
 
         def p(r, a, h):
             c, s = r * math.cos(a), r * math.sin(a)
@@ -240,12 +325,18 @@ class MB:
         ngons = [f for f in bm.faces if len(f.verts) > 4]
         if ngons:
             bmesh.ops.triangulate(bm, faces=ngons, quad_method='BEAUTY', ngon_method='BEAUTY')
-        # "auto smooth": randen scherper dan 35 graden of tussen vlakke vlakken -> sharp
+        # "auto smooth": randen scherper dan 35 graden of tussen vlakke vlakken -> sharp.
+        # Afschuiningen blijven vloeiend; de Weighted Normal-modifier houdt de grote vlakken vlak.
+        layer = self.bevel_layer
+        has_bevel = any(f[layer] for f in bm.faces)
         for e in bm.edges:
             if len(e.link_faces) != 2:
                 e.smooth = False
                 continue
             f1, f2 = e.link_faces
+            if f1[layer] or f2[layer]:
+                e.smooth = True
+                continue
             sharp = (not f1.smooth or not f2.smooth) or e.calc_face_angle(0) > math.radians(35)
             e.smooth = not sharp
         for f in bm.faces:
@@ -257,18 +348,68 @@ class MB:
             me.materials.append(get_mat(m))
         bm.to_mesh(me)
         bm.free()
+        paint_wear(me)
         obj = bpy.data.objects.new(name, me)
         coll.objects.link(obj)
+        if has_bevel:
+            mod = obj.modifiers.new("WeightedNormal", 'WEIGHTED_NORMAL')
+            mod.keep_sharp = True
         obj.location = location
         if parent:
             obj.parent = parent
         return obj
 
 
+def paint_wear(me):
+    """Vertexkleur voor VRSchool/Surface: R = randslijtage (afschuiningen), G = occlusie, A = 0.5 (markering)."""
+    attr = me.color_attributes.get("Col") or me.color_attributes.new("Col", 'FLOAT_COLOR', 'CORNER')
+    bevel = me.attributes.get("bevel")
+    for poly in me.polygons:
+        edge = 1.0 if bevel and bevel.data[poly.index].value else 0.0
+        under = 0.5 if poly.normal.z < -0.5 else 0.0
+        for li in poly.loop_indices:
+            z = me.vertices[me.loops[li].vertex_index].co.z
+            floor = 0.5 if abs(z) < 0.02 and poly.normal.z < 0.5 else 0.0
+            attr.data[li].color = (edge, max(under, floor), 0.0, 0.5)
+
+
+def box_uv(me):
+    """UV0 in meters (box-projectie). Per los onderdeel loopt U langs de langste as, zodat houtnerf klopt."""
+    uv = me.uv_layers["UVMap"].data
+    parent = list(range(len(me.vertices)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for a, b in (e.vertices for e in me.edges):
+        parent[find(a)] = find(b)
+    parts = {}
+    for v in me.vertices:
+        parts.setdefault(find(v.index), []).append(v.co)
+    longest, offset = {}, {}
+    for n, (root, cos) in enumerate(sorted(parts.items())):
+        size = [max(c[k] for c in cos) - min(c[k] for c in cos) for k in range(3)]
+        longest[root] = size.index(max(size))
+        offset[root] = ((n * 0.371) % 1.0, (n * 0.617) % 1.0)
+    for poly in me.polygons:
+        root = find(poly.vertices[0])
+        n = [abs(c) for c in poly.normal]
+        p, q = [k for k in range(3) if k != n.index(max(n))]
+        if q == longest[root]:
+            p, q = q, p
+        du, dv = offset[root]
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            uv[li].uv = (co[p] + du, co[q] + dv)
+
+
 def ucx(name, idx, mn, mx, parent, coll):
     """Convexe collision-doos als child (geen materiaal)."""
     mb = MB()
-    mb.box(mn, mx, "M_Concrete")
+    mb.box(mn, mx, "M_Concrete", bevel=0)
     mb.mats = []
     obj = mb.finish(f"UCX_{name}_{idx:02d}", coll, parent=parent)
     obj.data.materials.clear()
@@ -337,9 +478,14 @@ def door_wall(length, x0, x1, zh=2.1):
         # kozijn
         f, d = 0.05, WT / 2
         # kozijn vlak met de muur; vlakken tegen de dagkant weglaten -> geen z-fighting
-        mb.box((x0, -d, 0), (x0 + f, d, zh), "M_Metal_Painted", skip=('-z', '-x', '+z'))
-        mb.box((x1 - f, -d, 0), (x1, d, zh), "M_Metal_Painted", skip=('-z', '+x', '+z'))
-        mb.box((x0 + f, -d, zh - f), (x1 - f, d, zh), "M_Metal_Painted", skip=('+z', '-x', '+x'))
+        mb.box((x0, -d, 0), (x0 + f, d, zh), "M_Metal_Painted", skip=('-z', '-x', '+z'), bevel=0.006)
+        mb.box((x1 - f, -d, 0), (x1, d, zh), "M_Metal_Painted", skip=('-z', '+x', '+z'), bevel=0.006)
+        mb.box((x0 + f, -d, zh - f), (x1 - f, d, zh), "M_Metal_Painted", skip=('+z', '-x', '+x'), bevel=0.006)
+        # aanslaglat in de opening en twee scharnierplaatjes
+        for sx in (x0 + f, x1 - f - 0.012):
+            mb.box((sx, 0.022, 0), (sx + 0.012, 0.045, zh - f), "M_Metal_Painted", skip=('-z',), bevel=0.002)
+        for z in (0.25, 1.75):
+            mb.box((x0 + f - 0.004, -0.03, z), (x0 + f + 0.002, 0.01, z + 0.1), "M_Metal_Painted", bevel=0.0015)
         obj = mb.finish(name, coll)
         ucx(name, 1, (0, -WT / 2, 0), (x0 + f, WT / 2, WH), obj, coll)
         ucx(name, 2, (x1 - f, -WT / 2, 0), (length, WT / 2, WH), obj, coll)
@@ -369,7 +515,27 @@ def door_leaf(mb, w, h, mat, window=None, mirror=False):
 
 def door_classroom(name, coll):
     mb = MB()
-    door_leaf(mb, DOOR_W, DOOR_H, "M_Wood_Light", window=(0.55, 0.75, 1.2, 1.8))
+    wx0, wx1, wz0, wz1 = 0.55, 0.75, 1.2, 1.8
+    door_leaf(mb, DOOR_W, DOOR_H, "M_Wood_Light", window=(wx0, wx1, wz0, wz1))
+    t = DOOR_T / 2
+    for s in (-1, 1):
+        def lath(x0, z0, x1, z1, depth=0.004):
+            ys = sorted((s * t, s * (t + depth)))
+            skip = ('+y',) if s < 0 else ('-y',)
+            mb.box((x0, ys[0], z0), (x1, ys[1], z1), "M_Wood_Light", skip=skip, bevel=0.0025)
+
+        # glaslatten rond het raampje
+        lath(wx0 - 0.03, wz0 - 0.03, wx1 + 0.03, wz0)
+        lath(wx0 - 0.03, wz1, wx1 + 0.03, wz1 + 0.03)
+        lath(wx0 - 0.03, wz0, wx0, wz1)
+        lath(wx1, wz0, wx1 + 0.03, wz1)
+        # twee sierlijsten (kaders) onderaan en bovenaan
+        for z0, z1 in ((0.18, 0.88), (1.25, 1.85)):
+            right = wx0 - 0.10 if z0 > 1 else DOOR_W - 0.12
+            lath(0.12, z0, right, z0 + 0.025)
+            lath(0.12, z1 - 0.025, right, z1)
+            lath(0.12, z0 + 0.025, 0.145, z1 - 0.025)
+            lath(right - 0.025, z0 + 0.025, right, z1 - 0.025)
     return mb.finish(name, coll)
 
 
@@ -406,9 +572,12 @@ def door_double(name, coll):
 def door_handle(name, coll):
     # Pivot = midden van de rozet op het deuroppervlak; klink wijst naar -X (scharnierzijde).
     mb = MB()
-    mb.cyl((0, 0, 0), 0.026, -0.012, "M_Metal_Chrome", axis='Y', seg=12)
-    mb.cyl((0, -0.012, 0), 0.009, -0.045, "M_Metal_Chrome", axis='Y', seg=8)
-    mb.cyl((0.012, -0.057, 0), 0.011, -0.13, "M_Metal_Chrome", axis='X', seg=8)
+    mb.lathe([(0.026, 0), (0.026, -0.008), (0.022, -0.012), (0, -0.012)], "M_Metal_Chrome", axis='Y', seg=16)
+    mb.cyl((0, -0.012, 0), 0.009, -0.045, "M_Metal_Chrome", axis='Y', seg=12, caps=(False, True))
+    mb.lathe([(0, 0.012), (0.008, 0.011), (0.011, 0.006), (0.011, -0.11), (0.0095, -0.116), (0, -0.118)],
+             "M_Metal_Chrome", base=(0, -0.057, 0), axis='X', seg=12)
+    for z in (-0.017, 0.017):   # schroeven op de rozet
+        mb.cyl((0, -0.012, z), 0.003, -0.0015, "M_Metal_Chrome", axis='Y', seg=6, caps=(False, True))
     return mb.finish(name, coll)
 
 
@@ -474,6 +643,11 @@ def light_tl(name, coll):
     mb = MB()
     mb.box((-0.62, -0.16, -0.07), (0.62, 0.16, 0), "M_Metal_White", skip=('+z',))
     mb.box((-0.6, -0.14, -0.075), (0.6, 0.14, -0.07), "M_Emissive_Light", skip=('+z',))
+    for x in (-0.62, 0.6):          # eindkappen over de buis
+        mb.box((x, -0.15, -0.075), (x + 0.02, 0.15, -0.07), "M_Metal_White", skip=('+z',))
+    for x in (-0.35, 0.35):         # klemmen van de diffuser
+        for y in (-0.15, 0.14):
+            mb.box((x, y, -0.075), (x + 0.03, y + 0.01, -0.07), "M_Metal_White", skip=('+z',))
     return mb.finish(name, coll)
 
 
@@ -574,6 +748,10 @@ ASSETS = [
     ("SM_Build_Speaker", speaker),
 ]
 
+# Al met de hand afgeschuind (proeflokaal): niet automatisch bewerken.
+HAND_FINISHED = {"SM_Class_Desk_A", "SM_Class_Chair_A", "SM_Build_Door_Classroom", "SM_Build_DoorHandle",
+                 "SM_Build_Wall_Door", "SM_Build_Wall_Door_Double"}
+
 # Architectuur krijgt wereldschaal-UV's (textures lopen door over modules), props smart project.
 WORLD_UV = {"SM_Build_Wall_2m", "SM_Build_Wall_4m", "SM_Build_Wall_Corner_In", "SM_Build_Wall_Corner_Out",
             "SM_Build_Wall_Window", "SM_Build_Wall_Door", "SM_Build_Wall_Door_Double",
@@ -594,15 +772,19 @@ def unwrap(obj, world):
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     for idx, layer in enumerate(("UVMap", "Lightmap")):
+        if idx == 0 and not world:
+            continue    # props: box_uv() hieronder
         me.uv_layers.active = me.uv_layers[layer]
         bpy.ops.object.mode_set(mode='EDIT')
         bpy.ops.mesh.select_all(action='SELECT')
-        if idx == 0 and world:
+        if idx == 0:
             bpy.ops.uv.cube_project(cube_size=1.0, scale_to_bounds=False, correct_aspect=True)
         else:
             bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.03 if idx else 0.01,
                                      scale_to_bounds=False, correct_aspect=True)
         bpy.ops.object.mode_set(mode='OBJECT')
+    if not world:
+        box_uv(me)
     me.uv_layers.active = me.uv_layers["UVMap"]
     me.uv_layers["UVMap"].active_render = True
 
@@ -625,7 +807,7 @@ def export_fbx(root, path):
         global_scale=1.0, apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL',
         axis_forward='-Z', axis_up='Y', use_space_transform=True, bake_space_transform=True,
         use_mesh_modifiers=True, mesh_smooth_type='FACE', add_leaf_bones=False,
-        bake_anim=False, path_mode='AUTO', embed_textures=False)
+        bake_anim=False, path_mode='AUTO', embed_textures=False, colors_type='LINEAR')
     root.location = loc
 
 
@@ -653,9 +835,13 @@ def remove_kit_collections():
         bpy.data.meshes.remove(me)
 
 
-def build_kit(assets, collection_name, blend_path, export_dir_for, world_uv=(), export=True):
+def build_kit(assets, collection_name, blend_path, export_dir_for, world_uv=(), export=True, only=None):
     """Bouwt 'assets' [(naam, builder)], slaat 'blend_path' op en exporteert elke root naar export_dir_for(naam).
-    Objecten met custom property 'uv_fill' krijgen UV0 over de volle 0..1."""
+    Objecten met custom property 'uv_fill' krijgen UV0 over de volle 0..1.
+    only: exporteer enkel deze assets (de .blend en het rapport bevatten altijd de hele kit).
+    Op de commandline: blender -b --factory-startup --python <script> -- <assetnaam> [<assetnaam> ...]"""
+    if only is None and "--" in sys.argv:
+        only = set(sys.argv[sys.argv.index("--") + 1:]) or None
     if bpy.context.object and bpy.context.object.mode != 'OBJECT':
         bpy.ops.object.mode_set(mode='OBJECT')
     remove_kit_collections()
@@ -668,7 +854,9 @@ def build_kit(assets, collection_name, blend_path, export_dir_for, world_uv=(), 
     for name, build in assets:
         coll = bpy.data.collections.new(name)
         kit.children.link(coll)
+        MB.auto = "off" if name in HAND_FINISHED else "trim" if name in world_uv else "all"
         root = build(name, coll)
+        MB.auto = "off"
         meshes = [o for o in [root] + list(root.children_recursive)
                   if o.type == 'MESH' and not o.name.startswith("UCX_")]
         for o in meshes:
@@ -698,6 +886,8 @@ def build_kit(assets, collection_name, blend_path, export_dir_for, world_uv=(), 
 
     if export:
         for name, _ in assets:
+            if only and name not in only:
+                continue
             out_dir = export_dir_for(name)
             os.makedirs(out_dir, exist_ok=True)
             export_fbx(bpy.data.objects[name], os.path.join(out_dir, name + ".fbx"))
@@ -708,8 +898,8 @@ def build_kit(assets, collection_name, blend_path, export_dir_for, world_uv=(), 
     return report
 
 
-def main(export=True):
-    return build_kit(ASSETS, KIT_COLLECTION, BLEND_PATH, lambda name: EXPORT_DIR, WORLD_UV, export)
+def main(export=True, only=None):
+    return build_kit(ASSETS, KIT_COLLECTION, BLEND_PATH, lambda name: EXPORT_DIR, WORLD_UV, export, only)
 
 
 if __name__ == "__main__":

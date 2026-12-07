@@ -1,6 +1,6 @@
 {
   "SM_Class_Desk_A": {
-    "tris": 90,
+    "tris": 878,
     "materials": [
       "M_Metal_Painted",
       "M_Wood_Light"
@@ -13,20 +13,20 @@
     "ucx": 0
   },
   "SM_Class_Chair_A": {
-    "tris": 84,
+    "tris": 692,
     "materials": [
       "M_Metal_Painted",
       "M_Plastic_Chair"
     ],
     "size_m": [
       0.4,
-      0.458,
-      0.795
+      0.457,
+      0.794
     ],
     "ucx": 0
   },
   "SM_Class_TeacherDesk": {
-    "tris": 98,
+    "tris": 630,
     "materials": [
       "M_Metal_Chrome",
       "M_Wood_Light"
@@ -39,7 +39,7 @@
     "ucx": 0
   },
   "SM_Class_OfficeChair": {
-    "tris": 296,
+    "tris": 708,
     "materials": [
       "M_Fabric_Dark",
       "M_Metal_Chrome",
@@ -47,13 +47,13 @@
     ],
     "size_m": [
       0.596,
-      0.61,
-      1.056
+      0.609,
+      1.058
     ],
     "ucx": 0
   },
   "SM_Class_Chalkboard": {
-    "tris": 64,
+    "tris": 132,
     "materials": [
       "M_Chalkboard",
       "M_Wood_Light"
@@ -66,7 +66,7 @@
     "ucx": 0
   },
   "SM_Class_Whiteboard": {
-    "tris": 64,
+    "tris": 132,
     "materials": [
       "M_Metal_Chrome",
       "M_Whiteboard"
@@ -79,7 +79,7 @@
     "ucx": 0
   },
   "SM_Class_SmartBoard": {
-    "tris": 30,
+    "tris": 70,
     "materials": [
       "M_Plastic_Black",
       "M_Screen"
@@ -92,7 +92,7 @@
     "ucx": 0
   },
   "SM_Class_Projector": {
-    "tris": 72,
+    "tris": 144,
     "materials": [
       "M_Metal_White",
       "M_Plastic_Black",
@@ -106,7 +106,7 @@
     "ucx": 0
   },
   "SM_Class_ProjectorScreen": {
-    "tris": 66,
+    "tris": 82,
     "materials": [
       "M_Metal_White",
       "M_Plastic_Black",
@@ -115,12 +115,12 @@
     "size_m": [
       2.0,
       0.09,
-      1.518
+      1.522
     ],
     "ucx": 0
   },
   "SM_Class_Cabinet": {
-    "tris": 124,
+    "tris": 540,
     "materials": [
       "M_Metal_Chrome",
       "M_Plastic_Black",
@@ -134,7 +134,7 @@
     "ucx": 0
   },
   "SM_Class_Bookshelf": {
-    "tris": 66,
+    "tris": 158,
     "materials": [
       "M_Wood_Light"
     ],
@@ -146,7 +146,7 @@
     "ucx": 0
   },
   "SM_Class_CoatRack": {
-    "tris": 178,
+    "tris": 390,
     "materials": [
       "M_Metal_Chrome",
       "M_Wood_Light"
@@ -159,7 +159,7 @@
     "ucx": 0
   },
   "SM_Class_TrashBin": {
-    "tris": 128,
+    "tris": 160,
     "materials": [
       "M_Plastic_Black"
     ],
@@ -185,7 +185,7 @@
     "ucx": 0
   },
   "SM_Class_Laptop": {
-    "tris": 54,
+    "tris": 86,
     "materials": [
       "M_Metal_White",
       "M_Plastic_Black",
@@ -199,7 +199,7 @@
     "ucx": 0
   },
   "SM_Class_PC_Monitor": {
-    "tris": 44,
+    "tris": 128,
     "materials": [
       "M_Plastic_Black",
       "M_Screen"
@@ -212,7 +212,7 @@
     "ucx": 0
   },
   "SM_Class_Keyboard": {
-    "tris": 162,
+    "tris": 194,
     "materials": [
       "M_Plastic_Black",
       "M_Plastic_White"
@@ -225,7 +225,7 @@
     "ucx": 0
   },
   "SM_Class_Corkboard": {
-    "tris": 42,
+    "tris": 90,
     "materials": [
       "M_Cork",
       "M_Wood_Light"
@@ -251,7 +251,7 @@
     "ucx": 0
   },
   "SM_Class_Poster_Frame": {
-    "tris": 34,
+    "tris": 82,
     "materials": [
       "M_Metal_Chrome",
       "M_Poster"
@@ -264,7 +264,7 @@
     "ucx": 0
   },
   "SM_Class_WorldMap": {
-    "tris": 58,
+    "tris": 90,
     "materials": [
       "M_Wood_Dark",
       "M_WorldMap"
@@ -277,7 +277,7 @@
     "ucx": 0
   },
   "SM_Prop_Book_A": {
-    "tris": 38,
+    "tris": 42,
     "materials": [
       "M_Paint_Red",
       "M_Paper"
@@ -290,7 +290,7 @@
     "ucx": 0
   },
   "SM_Prop_Book_B": {
-    "tris": 38,
+    "tris": 42,
     "materials": [
       "M_Fabric_Blue",
       "M_Paper"
@@ -303,7 +303,7 @@
     "ucx": 0
   },
   "SM_Prop_Book_C": {
-    "tris": 38,
+    "tris": 42,
     "materials": [
       "M_Paper",
       "M_Plastic_Green"
@@ -357,7 +357,7 @@
     "ucx": 0
   },
   "SM_Prop_Eraser": {
-    "tris": 12,
+    "tris": 44,
     "materials": [
       "M_Plastic_Pink"
     ],
@@ -381,7 +381,7 @@
     "ucx": 0
   },
   "SM_Prop_Calculator": {
-    "tris": 222,
+    "tris": 254,
     "materials": [
       "M_Plastic_Black",
       "M_Plastic_White",
@@ -395,7 +395,7 @@
     "ucx": 0
   },
   "SM_Prop_PencilCase": {
-    "tris": 52,
+    "tris": 60,
     "materials": [
       "M_Fabric_Blue",
       "M_Metal_Chrome"
@@ -403,12 +403,12 @@
     "size_m": [
       0.2,
       0.07,
-      0.069
+      0.071
     ],
     "ucx": 0
   },
   "SM_Prop_Backpack_A": {
-    "tris": 100,
+    "tris": 232,
     "materials": [
       "M_Fabric_Blue",
       "M_Fabric_Dark",
@@ -422,7 +422,7 @@
     "ucx": 0
   },
   "SM_Prop_Backpack_B": {
-    "tris": 100,
+    "tris": 232,
     "materials": [
       "M_Fabric_Dark",
       "M_Fabric_Red",
@@ -436,7 +436,7 @@
     "ucx": 0
   },
   "SM_Prop_WaterBottle": {
-    "tris": 164,
+    "tris": 220,
     "materials": [
       "M_Plastic_Black",
       "M_Plastic_Green"
@@ -461,7 +461,7 @@
     "ucx": 0
   },
   "SM_Prop_Marker": {
-    "tris": 88,
+    "tris": 120,
     "materials": [
       "M_Plastic_Black",
       "M_Plastic_White"

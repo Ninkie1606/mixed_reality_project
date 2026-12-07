@@ -69,6 +69,7 @@ namespace VRSchool.Editor
             mat.SetTexture("_BaseMap", map);
             mat.SetFloat("_Metallic", 0f);
             mat.SetFloat("_Smoothness", smoothness);
+            VRSchoolSurfaces.Apply(mat);
             EditorUtility.SetDirty(mat);
             return mat;
         }

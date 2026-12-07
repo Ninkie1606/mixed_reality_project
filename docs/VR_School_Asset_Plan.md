@@ -373,7 +373,7 @@ FocusOnTarget stuurt DoF/mist (start 15 m, eind 20 m vanaf de startplek), screen
 ## 7. Materialen & textures
 
 Basisset materialen in Blender (gedeeld over assets) én als URP/Lit in Unity in `Assets/Art/Materials/`
-(nu nog effen kleuren, textures volgen):
+(de kleur komt van het materiaal, het oppervlak van de textures hieronder):
 
 - [ ] `M_Floor_Linoleum` ✔, `M_Floor_Tile`, `M_Floor_Carpet`
 - [ ] `M_Wall_Paint_White` ✔, `M_Wall_Paint_Accent`, `M_Concrete` ✔
@@ -388,9 +388,19 @@ Basisset materialen in Blender (gedeeld over assets) én als URP/Lit in Unity in
 - *(extra, Fase 3)* `M_Metal_Gold`, `M_Soil`, `M_Plant_Leaf`
 - *(extra, Fase 4)* `M_Ceramic_White`, `M_Laminate_Teal`, `M_Mirror`
 - *(extra, Fase 5)* `M_Brick`, `M_Glass_Dark`, `M_Paving`, `M_Plant_Conifer`, `M_Sign_Letters` (emissief)
-- Alle 41 materialen zijn nog effen kleuren (geen textures).
 
-Bronnen voor PBR-textures: Poly Haven / ambientCG (CC0). Download handmatig of via script naar `Assets/Art/Textures/`.
+**Oppervlakken (visuele upgrade).** De textures zijn volledig zelf gemaakt:
+
+- `blender/tools/build_textures.py` → `Assets/Art/Textures/Surfaces/` (albedo, normal, masker per familie).
+- Shader `VRSchool/Surface`; de tabel materiaal → familie staat in `Scripts/Editor/VRSchoolSurfaces.cs`
+  (menu **VR School > Materialen bijwerken**; ontbrekende materialen worden na het compileren vanzelf bijgewerkt).
+- Zonder nieuwe texture: glas, schermen, lampen, spiegels, posters, effecten en silhouetten; tegels en gangvloer
+  houden hun eigen texture; personage en gsm zijn niet aangepast.
+
+**Vormen.** `build_modular_kit.py` schuint dozen automatisch licht af en maakt cilinders ronder (`MB.auto`).
+Buitenmaten, materiaalnamen en `UCX_`-delen blijven gelijk.
+
+Nog open: eten en refterdecor als eigen modellen, en de belichting (bake, probes, contactschaduw).
 Architectuur heeft UV0 op **wereldschaal (1 UV = 1 m)** → tileable textures lopen door over modules.
 
 **Decals** (URP Decal Projector): graffiti op tafels, kauwgom, vlekken, posters.

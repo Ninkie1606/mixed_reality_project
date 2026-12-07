@@ -42,6 +42,7 @@ EXPORT_DIR = os.path.join(REPO, "mixed_reality", "Assets", "Art", "Outdoor")
 # Extra materialen voor buiten (moeten ook in VRSchoolBuildCore.Materials staan)
 kit["MATERIALS"].update({
     "M_Brick": ((0.36, 0.15, 0.09, 1), 0.0, 0.9, None, 0),
+    "M_Wall_Paint_Cold": ((0.6, 0.64, 0.66, 1), 0.0, 0.9, None, 0),
     "M_Glass_Dark": ((0.04, 0.06, 0.08, 1), 0.3, 0.08, None, 0),
     "M_Paving": ((0.42, 0.42, 0.40, 1), 0.0, 0.9, None, 0),
     "M_Grass": ((0.10, 0.22, 0.05, 1), 0.0, 1.0, None, 0),
@@ -50,6 +51,7 @@ kit["MATERIALS"].update({
 })
 
 FT, FH, FLOOR = 0.3, 6.4, 3.2      # geveldikte, gevelhoogte, verdiepingshoogte
+ROOM_H, GLASS_Y = 3.0, -0.02       # plafondhoogte binnen; vlak van het glas = grens baksteen / binnenafwerking
 
 
 # ----------------------------------------------------------------------------
@@ -78,6 +80,37 @@ def window_fill(mb, x0, x1, z0, z1):
         mb.box((xa, y - 0.06, z0 + f), (xb, y - 0.005, z1 - f), "M_Metal_Painted", skip=('-z', '+z'))
     # vensterbank
     mb.box((x0 - 0.03, -FT / 2 - 0.06, z0 - 0.05), (x1 + 0.03, y - 0.06, z0), "M_Concrete")
+
+
+def facade_wall(mb, xcuts, zcuts, holes):
+    """Gevelplaat met afgewerkte binnenkant: in Main is dit op het gelijkvloers de muur van het lokaal erachter.
+    Tot het plafond is de helft achter het glas (+Y) muurverf, de rest baksteen. zcuts moet ROOM_H bevatten."""
+    k = zcuts.index(ROOM_H)
+    low = {(i, j) for i, j in holes if j < k}
+    high = {(i, j - k) for i, j in holes if j >= k}
+    mb.grid_panel(xcuts, zcuts[:k + 1], -FT / 2, GLASS_Y, low, "M_Brick", skip_outer=('-z', '+z'))
+    mb.grid_panel(xcuts, zcuts[:k + 1], GLASS_Y, FT / 2, low, "M_Wall_Paint_Cold", skip_outer=('-z', '+z'))
+    mb.grid_panel(xcuts, zcuts[k:], -FT / 2, FT / 2, high, "M_Brick", skip_outer=('-z', '+z'))
+
+
+def window_inside(mb, x0, x1, z0, z1):
+    """Kamerzijde (+Y) van een gevelraam, in dezelfde stijl als SM_Build_Wall_Window: kader, witte vleugels, vensterbank."""
+    f, g, xm = 0.05, 0.03, (x0 + x1) / 2
+    y0, y1 = GLASS_Y, 0.05
+    mb.box((x0, y0, z0), (x0 + f, y1, z1), "M_Metal_Painted", skip=('-x', '-z', '+z', '-y'))
+    mb.box((x1 - f, y0, z0), (x1, y1, z1), "M_Metal_Painted", skip=('+x', '-z', '+z', '-y'))
+    mb.box((x0 + f, y0, z0), (x1 - f, y1, z0 + f), "M_Metal_Painted", skip=('-z', '-x', '+x', '-y'))
+    mb.box((x0 + f, y0, z1 - f), (x1 - f, y1, z1), "M_Metal_Painted", skip=('+z', '-x', '+x', '-y'))
+    # twee vleugels met elk een dun wit kader en een greep bij de middenstijl
+    for xa, xb, grip in ((x0 + f, xm, xm - g - 0.02), (xm, x1 - f, xm + g + 0.02)):
+        mb.box((xa, y0, z0 + f), (xa + g, 0.015, z1 - f), "M_Metal_White", skip=('-y', '-z', '+z'))
+        mb.box((xb - g, y0, z0 + f), (xb, 0.015, z1 - f), "M_Metal_White", skip=('-y', '-z', '+z'))
+        mb.box((xa + g, y0, z0 + f), (xb - g, 0.015, z0 + f + g), "M_Metal_White", skip=('-y', '-x', '+x'))
+        mb.box((xa + g, y0, z1 - f - g), (xb - g, 0.015, z1 - f), "M_Metal_White", skip=('-y', '-x', '+x'))
+        zg = (z0 + z1) / 2
+        mb.box((grip - 0.01, y0, zg - 0.05), (grip + 0.01, 0.035, zg + 0.05), "M_Metal_Chrome", skip=('-y',))
+    # vensterbank
+    mb.box((x0 - 0.05, y1, z0 - 0.03), (x1 + 0.05, FT / 2 + 0.05, z0 + 0.01), "M_Concrete")
 
 
 def text_into(mb, body, size, center, mat):
@@ -109,10 +142,10 @@ def text_into(mb, body, size, center, mat):
 def facade_4m(name, coll):
     mb = MB()
     x0, x1 = 0.8, 3.2
-    mb.grid_panel([0, x0, x1, 4.0], [0, 0.9, 2.4, FLOOR + 0.9, FLOOR + 2.4, FH], -FT / 2, FT / 2,
-                  {(1, 1), (1, 3)}, "M_Brick", skip_outer=('-z', '+z'))
+    facade_wall(mb, [0, x0, x1, 4.0], [0, 0.9, 2.4, ROOM_H, FLOOR + 0.9, FLOOR + 2.4, FH], {(1, 1), (1, 4)})
     for z0 in (0.9, FLOOR + 0.9):
         window_fill(mb, x0, x1, z0, z0 + 1.5)
+    window_inside(mb, x0, x1, 0.9, 2.4)
     facade_details(mb, 4.0)
     return mb.finish(name, coll)
 
@@ -121,8 +154,7 @@ def facade_4m_blank(name, coll):
     # Zoals facade_4m, maar zonder raam op het gelijkvloers: blinde baksteen voor graffiti/muurschilderingen.
     mb = MB()
     x0, x1 = 0.8, 3.2
-    mb.grid_panel([0, x0, x1, 4.0], [0, 0.9, 2.4, FLOOR + 0.9, FLOOR + 2.4, FH], -FT / 2, FT / 2,
-                  {(1, 3)}, "M_Brick", skip_outer=('-z', '+z'))
+    facade_wall(mb, [0, x0, x1, 4.0], [0, 0.9, 2.4, ROOM_H, FLOOR + 0.9, FLOOR + 2.4, FH], {(1, 4)})
     window_fill(mb, x0, x1, FLOOR + 0.9, FLOOR + 2.4)
     facade_details(mb, 4.0)
     return mb.finish(name, coll)
@@ -166,10 +198,11 @@ def facade_entrance(name, coll):
     holes = {(1, 1), (5, 1), (1, 5), (5, 5),                # ramen
              (3, 0), (3, 1), (3, 2),                        # portaal
              (3, 4), (3, 5), (3, 6)}                        # glasgevel boven de luifel
-    mb.grid_panel(xc, zc, -FT / 2, FT / 2, holes, "M_Brick", skip_outer=('-z', '+z'))
+    facade_wall(mb, xc, zc, holes)
     for x0, x1 in ((0.6, 2.0), (6.0, 7.4)):
         for z0 in (0.9, FLOOR + 0.9):
             window_fill(mb, x0, x1, z0, z0 + 1.5)
+        window_inside(mb, x0, x1, 0.9, 2.4)
     # glasgevel boven de luifel: donker glas + 4 stijlen
     z0, z1 = FLOOR + 0.2, FH - 0.4
     mb.box((PX0, -0.02, z0), (PX1, -0.015, z1), "M_Glass_Dark", skip=('-x', '+x', '-z', '+z'))

@@ -80,33 +80,63 @@ def child(mb, name, coll, parent, location=(0, 0, 0), **props):
 
 def desk_a(name, coll):
     # Eenpersoonsbank 70 x 50 cm, blad op 76 cm; leerling zit aan -Y, boekenrek opent naar -Y.
-    W, D, H, t, leg = 0.7, 0.5, 0.76, 0.025, 0.03
+    W, D, H, t = 0.7, 0.5, 0.76, 0.025
     mb = MB()
-    mb.box((-W / 2, -D / 2, H - t), (W / 2, D / 2, H), "M_Wood_Light")
+    # blad met afgeschuinde randen en een donkere kantstrip eronder
+    mb.box((-W / 2, -D / 2, H - t + 0.006), (W / 2, D / 2, H), "M_Wood_Light", bevel=0.005)
+    mb.box((-W / 2 + 0.004, -D / 2 + 0.004, H - t), (W / 2 - 0.004, D / 2 - 0.004, H - t + 0.006),
+           "M_Metal_Painted", skip=('+z',), bevel=0.002)
     for sx in (-1, 1):
         x = sx * (W / 2 - 0.04)
         for sy in (-1, 1):
             y = sy * (D / 2 - 0.04)
-            mb.box((x - leg / 2, y - leg / 2, 0), (x + leg / 2, y + leg / 2, H - t), "M_Metal_Painted", skip=('+z',))
-        mb.box((x - 0.01, -D / 2 + 0.055, 0.12), (x + 0.01, D / 2 - 0.055, 0.15), "M_Metal_Painted", skip=('-y', '+y'))
-    # boekenrek onder het blad
-    mb.box((-W / 2 + 0.055, -D / 2 + 0.10, H - 0.17), (W / 2 - 0.055, D / 2 - 0.055, H - 0.16), "M_Metal_Painted")
-    mb.box((-W / 2 + 0.055, D / 2 - 0.07, H - 0.16), (W / 2 - 0.055, D / 2 - 0.055, H - t), "M_Metal_Painted", skip=('+z',))
+            mb.cyl((x, y, 0.022), 0.015, H - t - 0.022, "M_Metal_Painted", seg=10, caps=(False, False))
+            mb.lathe([(0, 0), (0.016, 0), (0.0185, 0.004), (0.0185, 0.022), (0.015, 0.025)],
+                     "M_Metal_Painted", base=(x, y, 0), seg=10)                         # voetdop
+            mb.box((x - 0.024, y - 0.024, H - t - 0.004), (x + 0.024, y + 0.024, H - t),
+                   "M_Metal_Painted", skip=('+z',), bevel=0.0015)                       # montageplaatje
+        mb.cyl((x, -D / 2 + 0.04, 0.135), 0.011, D - 0.08, "M_Metal_Painted", axis='Y', seg=8,
+               caps=(False, False))
+        mb.box((x - 0.012, -D / 2 + 0.04, H - t - 0.045), (x + 0.012, D / 2 - 0.04, H - t - 0.02),
+               "M_Metal_Painted", bevel=0.003)                                          # draagbalk
+    mb.cyl((-W / 2 + 0.04, D / 2 - 0.04, 0.135), 0.011, W - 0.08, "M_Metal_Painted", axis='X', seg=8,
+           caps=(False, False))
+    # boekenrek onder het blad, met opstaande voorrand
+    mb.box((-W / 2 + 0.055, -D / 2 + 0.10, H - 0.17), (W / 2 - 0.055, D / 2 - 0.055, H - 0.16), "M_Metal_Painted",
+           bevel=0.002)
+    mb.box((-W / 2 + 0.055, -D / 2 + 0.10, H - 0.16), (W / 2 - 0.055, -D / 2 + 0.11, H - 0.148), "M_Metal_Painted",
+           skip=('-z',), bevel=0.002)
+    mb.box((-W / 2 + 0.055, D / 2 - 0.07, H - 0.16), (W / 2 - 0.055, D / 2 - 0.055, H - t), "M_Metal_Painted",
+           skip=('+z',), bevel=0.002)
+    # tashaak aan de rechterzijde
+    mb.box((W / 2 - 0.028, -0.01, H - 0.13), (W / 2 - 0.022, 0.01, H - 0.07), "M_Metal_Painted", bevel=0.0015)
+    mb.box((W / 2 - 0.028, -0.01, H - 0.13), (W / 2 - 0.006, 0.01, H - 0.123), "M_Metal_Painted", bevel=0.0015)
     return mb.finish(name, coll)
 
 
 def chair_a(name, coll):
     # Schoolstoel, zit op 45 cm; kijkrichting -Y, rugleuning aan +Y.
     mb = MB()
-    s, leg = 0.2, 0.022
-    mb.box((-s, -s, 0.43), (s, s, 0.45), "M_Plastic_Chair")
+    s = 0.2
+    mb.box((-s, -s, 0.43), (s, s, 0.45), "M_Plastic_Chair", bevel=0.007)
     for x in (-0.17, 0.17):
         for y in (-0.17, 0.17):
-            mb.box((x - leg / 2, y - leg / 2, 0), (x + leg / 2, y + leg / 2, 0.43), "M_Metal_Painted", skip=('+z',))
+            mb.cyl((x, y, 0.02), 0.0115, 0.40, "M_Metal_Painted", seg=8, caps=(False, False))
+            mb.lathe([(0, 0), (0.012, 0), (0.014, 0.004), (0.014, 0.02), (0.0115, 0.023)],
+                     "M_Metal_Painted", base=(x, y, 0), seg=8)
+        mb.cyl((x, -0.17, 0.17), 0.008, 0.34, "M_Metal_Painted", axis='Y', seg=6, caps=(False, False))
+        mb.box((x - 0.018, -0.185, 0.416), (x + 0.018, 0.185, 0.43), "M_Metal_Painted", skip=('+z',), bevel=0.003)
+    mb.cyl((-0.17, 0.17, 0.17), 0.008, 0.34, "M_Metal_Painted", axis='X', seg=6, caps=(False, False))
+    for x in (-0.12, 0.12):         # klinknagels in het zitvlak
+        for y in (-0.12, 0.12):
+            mb.cyl((x, y, 0.45), 0.006, 0.0015, "M_Metal_Painted", seg=8, caps=(False, True))
     start = mb.mark()
     for x in (-0.17, 0.17):
-        mb.box((x - 0.011, 0.17, 0.45), (x + 0.011, 0.19, 0.78), "M_Metal_Painted", skip=('-z',))
-    mb.box((-0.19, 0.19, 0.55), (0.19, 0.21, 0.80), "M_Plastic_Chair")
+        mb.cyl((x, 0.18, 0.43), 0.0115, 0.33, "M_Metal_Painted", seg=8, caps=(False, True))
+    mb.box((-0.19, 0.19, 0.55), (0.19, 0.21, 0.80), "M_Plastic_Chair", bevel=0.007)
+    for x in (-0.17, 0.17):
+        for z in (0.60, 0.72):
+            mb.cyl((x, 0.19, z), 0.006, -0.0015, "M_Metal_Painted", axis='Y', seg=8, caps=(False, True))
     tilt_x(start, mb, -8, (0, 0.18, 0.45))
     return mb.finish(name, coll)
 
@@ -121,6 +151,13 @@ def teacher_desk(name, coll):
     for z0, z1 in ((0.04, 0.24), (0.26, 0.47), (0.49, 0.70)):
         mb.box((0.27, -0.336, z0), (0.66, -0.33, z1), "M_Wood_Light", skip=('+y',))
         mb.box((0.40, -0.352, (z0 + z1) / 2 + 0.05), (0.53, -0.336, (z0 + z1) / 2 + 0.065), "M_Metal_Chrome", skip=('+y',))
+        mb.cyl((0.62, -0.336, (z0 + z1) / 2 + 0.06), 0.008, -0.004, "M_Metal_Chrome", axis='Y', seg=8,
+               caps=(False, True))                                                       # slot
+    # kantlijst onder het blad en stelvoetjes
+    mb.box((-0.69, -0.34, 0.71), (0.69, 0.34, 0.72), "M_Wood_Light", skip=('+z',))
+    for x in (-0.675, 0.265, 0.665):
+        for y in (-0.31, 0.31):
+            mb.cyl((x, y, 0), 0.016, 0.012, "M_Metal_Chrome", seg=8)
     return mb.finish(name, coll)
 
 
@@ -129,8 +166,9 @@ def office_chair(name, coll):
     for i in range(5):
         start = mb.mark()
         mb.box((0, -0.02, 0.05), (0.30, 0.02, 0.08), "M_Plastic_Black")
+        wheel = mb.mark()
         mb.cyl((0.28, 0, 0), 0.025, 0.05, "M_Plastic_Black", axis='Y', seg=6)
-        mb.transform_since(len(mb.bm.verts) - 12, Matrix.Translation((0, -0.025, 0.025)))
+        mb.transform_since(wheel, Matrix.Translation((0, -0.025, 0.025)))
         rot_z(start, mb, i * 72 + 90)
     mb.cyl((0, 0, 0.06), 0.045, 0.06, "M_Plastic_Black", seg=10)
     mb.cyl((0, 0, 0.12), 0.025, 0.30, "M_Metal_Chrome", seg=10, caps=(False, False))
@@ -207,6 +245,9 @@ def cabinet(name, coll):
         mb.box((-W / 2 + t, yf, z), (W / 2 - t, D / 2 - t, z + t), "M_Wood_Light")
     mb.box((-W / 2 + 0.02, -D / 2 + 0.03, 0), (W / 2 - 0.02, D / 2 - 0.02, 0.05), "M_Plastic_Black", skip=('-z', '+z'))
     mb.box((-W / 2 - 0.01, -D / 2 - 0.005, H - 0.02), (W / 2 + 0.01, D / 2 + 0.005, H), "M_Wood_Light")
+    for sx in (-1, 1):                                                       # scharnieren
+        for z in (0.16, H - 0.16):
+            mb.cyl((sx * (W / 2 - 0.004), yf - 0.004, z - 0.03), 0.006, 0.06, "M_Metal_Chrome", seg=8)
     root = mb.finish(name, coll)
 
     dw, dh = W / 2 - 0.005 - 0.0025, H - 0.03 - 0.06

@@ -97,6 +97,32 @@ namespace VRSchool.Editor
             Debug.Log(log.ToString());
         }
 
+        /// <summary>Batchmode-ingang: -executeMethod VRSchool.Editor.VRSchoolCharacterBuilder.AddToMainBatch</summary>
+        public static void AddToMainBatch()
+        {
+            try
+            {
+                var log = new StringBuilder("VR School - Speler-lichaam -> Main\n");
+                var scene = EditorSceneManager.OpenScene("Assets/Scenes/Main.unity", OpenSceneMode.Single);
+                if (AddToScene(scene, log) == null)
+                {
+                    Debug.LogError(log.ToString());
+                    EditorApplication.Exit(1);
+                    return;
+                }
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                log.AppendLine($"Scene opgeslagen: {scene.path}");
+                Debug.Log(log.ToString());
+                EditorApplication.Exit(0);
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogException(ex);
+                EditorApplication.Exit(1);
+            }
+        }
+
         /// <summary>
         /// Zet PF_Player_Body naast de XR Origin (zelfde ouder, bv. "Player" in Main.unity), zonder op te slaan.
         /// Laat een bestaand lichaam ongemoeid. Gebruikt door de testscene (Test_Player); Main.unity volgt na het testen.

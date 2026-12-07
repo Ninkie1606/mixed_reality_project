@@ -119,8 +119,8 @@ def sink(name, coll):
     w, d, top, z0, r = 0.275, 0.45, 0.85, 0.7, 0.03
     mb.box((-w, -d, z0), (w, -0.0, top), "M_Ceramic_White", skip=('+z', '+y'))
     for (a, b) in (((-w, -d), (w, -d + r)), ((-w, -0.12), (w, 0)), ((-w, -d + r), (-w + r, -0.12)), ((w - r, -d + r), (w, -0.12))):
-        mb.box((a[0], a[1], top), (b[0], b[1], top), "M_Ceramic_White", skip=('-z', '-x', '+x', '-y', '+y'))
-    mb.box((-w + r, -d + r, top - 0.12), (w - r, -0.12, top), "M_Ceramic_White", skip=('+z',))   # kom
+        mb.box((a[0], a[1], top), (b[0], b[1], top), "M_Ceramic_White", skip=('-z', '-x', '+x', '-y', '+y'), facing="out")
+    mb.box((-w + r, -d + r, top - 0.12), (w - r, -0.12, top), "M_Ceramic_White", skip=('+z',), facing="in")   # kom
     mb.cyl((0, -0.25, 0.48), 0.02, z0 - 0.48, "M_Metal_Chrome", seg=8, caps=(False, False))   # sifon
     mb.cyl((0, -0.25, 0.48), 0.02, 0.25, "M_Metal_Chrome", axis='Y', seg=8, caps=(True, False))
     root = mb.finish(name, coll)

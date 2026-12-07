@@ -28,7 +28,7 @@
     "ucx": 0
   },
   "SM_WC_Sink": {
-    "tris": 204,
+    "tris": 184,
     "materials": [
       "M_Ceramic_White",
       "M_Metal_Chrome"

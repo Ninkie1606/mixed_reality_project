@@ -198,9 +198,9 @@ def planter(name, coll):
     mb.box((-s, -s, 0), (s, s, H), "M_Concrete", skip=('+z',))
     # bovenrand als 4 stroken, binnenwand naar beneden tot de aarde
     for (a, b) in (((-s, -s), (s, -i)), ((-s, i), (s, s)), ((-s, -i), (-i, i)), ((i, -i), (s, i))):
-        mb.box((a[0], a[1], H), (b[0], b[1], H), "M_Concrete", skip=('-z', '-x', '+x', '-y', '+y'))
-    mb.box((-i, -i, PLANTER_SOIL), (i, i, H), "M_Concrete", skip=('+z', '-z'))
-    mb.box((-i, -i, PLANTER_SOIL), (i, i, PLANTER_SOIL), "M_Soil", skip=('-x', '+x', '-y', '+y', '-z'))
+        mb.box((a[0], a[1], H), (b[0], b[1], H), "M_Concrete", skip=('-z', '-x', '+x', '-y', '+y'), facing="out")
+    mb.box((-i, -i, PLANTER_SOIL), (i, i, H), "M_Concrete", skip=('+z', '-z'), facing="in")
+    mb.box((-i, -i, PLANTER_SOIL), (i, i, PLANTER_SOIL), "M_Soil", skip=('-x', '+x', '-y', '+y', '-z'), facing="out")
     return mb.finish(name, coll)
 
 
@@ -224,9 +224,9 @@ def water_fountain(name, coll):
     r = 0.02
     for (a, b) in (((-0.2, -0.36), (0.2, -0.36 + r)), ((-0.2, -r), (0.2, 0)),
                    ((-0.2, -0.36 + r), (-0.2 + r, -r)), ((0.2 - r, -0.36 + r), (0.2, -r))):
-        mb.box((a[0], a[1], top - 0.001), (b[0], b[1], top), "M_Metal_Chrome", skip=('-z',))
+        mb.box((a[0], a[1], top - 0.001), (b[0], b[1], top), "M_Metal_Chrome", skip=('-z',), facing="out")
     i0, i1 = (-0.2 + r, -0.36 + r), (0.2 - r, -r)
-    mb.box((i0[0], i0[1], top - 0.05), (i1[0], i1[1], top), "M_Metal_Chrome", skip=('+z',))
+    mb.box((i0[0], i0[1], top - 0.05), (i1[0], i1[1], top), "M_Metal_Chrome", skip=('+z',), facing="in")
     mb.cyl((0, -0.06, top - 0.05), 0.012, 0.02, "M_Metal_Chrome", seg=8)                 # afvoer
     mb.cyl((0.08, -0.06, top), 0.012, 0.06, "M_Metal_Chrome", seg=8)                     # kraantje
     mb.cyl((0.08, -0.06, top + 0.06), 0.012, -0.05, "M_Metal_Chrome", axis='Y', seg=8)

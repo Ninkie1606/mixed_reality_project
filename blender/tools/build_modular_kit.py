@@ -112,6 +112,8 @@ class MB:
         self.mats = []
         # 1 = afschuiningsvlak (vloeiende normals + randslijtage in de vertexkleur)
         self.bevel_layer = self.bm.faces.layers.int.new("bevel")
+        # +-1/2/3 = dit vlak moet naar +-X/Y/Z kijken (open bakken, waar recalc_face_normals verkeerd gokt)
+        self.facing_layer = self.bm.faces.layers.int.new("facing")
 
     def mi(self, mat):
         if mat not in self.mats:
@@ -179,8 +181,11 @@ class MB:
                     if all(f in present for f in faces):
                         add([vert((cx, cy, cz), f) for f in faces], direction(*faces), True)
 
-    def box(self, mn, mx, mat, skip=(), bevel=None):
-        """As-uitgelijnde doos. skip: zijden weglaten ('-x','+x','-y','+y','-z','+z'). bevel: afschuining in m (None = automatisch)."""
+    def box(self, mn, mx, mat, skip=(), bevel=None, facing=None):
+        """As-uitgelijnde doos. skip: zijden weglaten ('-x','+x','-y','+y','-z','+z'). bevel: afschuining in m (None = automatisch).
+        facing: "out" of "in" legt de kijkrichting van de vlakken vast (voor losse randen en binnenwanden)."""
+        if facing:
+            bevel = 0
         if bevel is None:
             bevel = self.auto_bevel(mn, mx, mat)
         if bevel > 0:
@@ -198,7 +203,10 @@ class MB:
         }
         for k, f in faces.items():
             if k not in skip:
-                self._face(f, mat)
+                face = self._face(f, mat)
+                if facing:
+                    sign = (1 if k[0] == '+' else -1) * (1 if facing == "out" else -1)
+                    face[self.facing_layer] = sign * ('xyz'.index(k[1]) + 1)
 
     def cyl(self, base, radius, depth, mat, axis='Z', seg=8, caps=(True, True), r_top=None):
         """Cilinder (of kegel met r_top) vanaf 'base' langs de positieve as."""
@@ -322,6 +330,12 @@ class MB:
         bm = self.bm
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        for f in bm.faces:
+            code = f[self.facing_layer]
+            if code:
+                f.normal_update()
+                if f.normal[abs(code) - 1] * code < 0:
+                    f.normal_flip()
         ngons = [f for f in bm.faces if len(f.verts) > 4]
         if ngons:
             bmesh.ops.triangulate(bm, faces=ngons, quad_method='BEAUTY', ngon_method='BEAUTY')

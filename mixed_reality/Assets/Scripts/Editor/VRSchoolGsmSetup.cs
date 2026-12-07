@@ -260,12 +260,12 @@ namespace VRSchool.Editor
             // Schermlicht: de gsm licht je gezicht/handen subtiel bij
             var lightGo = new GameObject("ScreenGlow");
             lightGo.transform.SetParent(anchor, false);
-            lightGo.transform.localPosition = new Vector3(0f, 0.04f, 0f);
+            lightGo.transform.localPosition = new Vector3(0f, 0.12f, 0f);   // niet vlak op het scherm: anders brandt alles dichtbij uit
             var glow = lightGo.AddComponent<Light>();
             glow.type = LightType.Point;
             glow.color = new Color(0.65f, 0.78f, 1f);
-            glow.intensity = 0.6f;
-            glow.range = 1.2f;
+            glow.intensity = 0.025f;
+            glow.range = 0.7f;
             glow.shadows = LightShadows.None;
 
             // Canvas op het schermoppervlak

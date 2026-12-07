@@ -81,7 +81,7 @@
     "ucx": 0
   },
   "SM_Hall_Planter": {
-    "tris": 56,
+    "tris": 48,
     "materials": [
       "M_Concrete",
       "M_Soil"
@@ -107,7 +107,7 @@
     "ucx": 0
   },
   "SM_Hall_WaterFountain": {
-    "tris": 296,
+    "tris": 276,
     "materials": [
       "M_Metal_Chrome",
       "M_Metal_White",

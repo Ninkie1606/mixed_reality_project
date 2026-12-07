@@ -193,13 +193,14 @@ def glass_leaf(mb, w, h, mirror=False):
 def facade_entrance(name, coll):
     mb = MB()
     L = 8.0
-    xc = [0, 0.6, 2.0, PX0, PX1, 6.0, 7.4, L]
+    xc = [0, 0.1, 1.3, PX0, PX1, 6.7, 7.9, L]
     zc = [0, 0.9, 2.4, PH, FLOOR + 0.2, FLOOR + 0.9, FLOOR + 2.4, FH - 0.4, FH]
     holes = {(1, 1), (5, 1), (1, 5), (5, 5),                # ramen
              (3, 0), (3, 1), (3, 2),                        # portaal
              (3, 4), (3, 5), (3, 6)}                        # glasgevel boven de luifel
     facade_wall(mb, xc, zc, holes)
-    for x0, x1 in ((0.6, 2.0), (6.0, 7.4)):
+    # zijramen ver van het portaal: dichterbij loopt de binnenmuur van het lokaal (x = ±2,1 in Main) tegen het raam
+    for x0, x1 in ((0.1, 1.3), (6.7, 7.9)):
         for z0 in (0.9, FLOOR + 0.9):
             window_fill(mb, x0, x1, z0, z0 + 1.5)
         window_inside(mb, x0, x1, 0.9, 2.4)

@@ -570,7 +570,7 @@ namespace VRSchool.Editor
             Spawn("SM_Class_WallClock", props, new Vector3(xe, 2.3f, 23.4f), Facing(Vector3.left));
             Spawn("SM_Class_Poster_Frame", props, new Vector3(xe, 1.55f, 24.6f), Facing(Vector3.left));
             Spawn("SM_Class_Corkboard", props, new Vector3(-14.2f, 1.5f, zn), Facing(Vector3.back));
-            Spawn("SM_Class_CoatRack", props, new Vector3(-15.15f, 1.65f, zn - 0.6f), Facing(Vector3.right));
+            Spawn("SM_Class_CoatRack", props, new Vector3(-12.8f, 1.65f, zn), Facing(Vector3.back));
             Spawn("SM_Class_TrashBin", props, new Vector3(-14.5f, 0f, 18.3f), Quaternion.identity);
             Planter(furniture, new Vector3(-15.4f, 0f, 25.3f));
         }
@@ -598,7 +598,7 @@ namespace VRSchool.Editor
             Spawn("SM_Class_Bookshelf", furniture, new Vector3(xw + 0.17f, 0f, 23.4f), Facing(Vector3.right));
             Spawn("SM_Class_WallClock", props, new Vector3(xw, 2.3f, 22.3f), Facing(Vector3.right));
             Spawn("SM_Class_Corkboard", props, new Vector3(14.1f, 1.5f, zn), Facing(Vector3.back));
-            Spawn("SM_Class_CoatRack", props, new Vector3(15.25f, 1.65f, zn - 0.6f), Facing(Vector3.left));
+            Spawn("SM_Class_CoatRack", props, new Vector3(12.8f, 1.65f, zn), Facing(Vector3.back));
             Spawn("SM_Class_TrashBin", props, new Vector3(xw + 0.35f, 0f, 24.6f), Quaternion.identity);
             Planter(furniture, new Vector3(15.4f, 0f, 16.6f));
         }

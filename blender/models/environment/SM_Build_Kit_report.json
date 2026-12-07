@@ -63,7 +63,7 @@
     "ucx": 4
   },
   "SM_Build_Wall_Door": {
-    "tris": 58,
+    "tris": 218,
     "materials": [
       "M_Metal_Painted",
       "M_Wall_Paint_White"
@@ -76,7 +76,7 @@
     "ucx": 3
   },
   "SM_Build_Wall_Door_Double": {
-    "tris": 58,
+    "tris": 218,
     "materials": [
       "M_Metal_Painted",
       "M_Wall_Paint_White"
@@ -138,14 +138,14 @@
     "ucx": 0
   },
   "SM_Build_Door_Classroom": {
-    "tris": 68,
+    "tris": 788,
     "materials": [
       "M_Glass",
       "M_Wood_Light"
     ],
     "size_m": [
       0.89,
-      0.04,
+      0.048,
       2.035
     ],
     "ucx": 0
@@ -178,7 +178,7 @@
     "ucx": 0
   },
   "SM_Build_DoorHandle": {
-    "tris": 100,
+    "tris": 242,
     "materials": [
       "M_Metal_Chrome"
     ],
@@ -271,7 +271,7 @@
     "ucx": 0
   },
   "SM_Build_ExitSign": {
-    "tris": 20,
+    "tris": 12,
     "materials": [
       "M_ExitSign",
       "M_Plastic_White"

@@ -1,6 +1,6 @@
 {
   "SM_Class_Desk_A": {
-    "tris": 90,
+    "tris": 878,
     "materials": [
       "M_Metal_Painted",
       "M_Wood_Light"
@@ -13,15 +13,15 @@
     "ucx": 0
   },
   "SM_Class_Chair_A": {
-    "tris": 84,
+    "tris": 692,
     "materials": [
       "M_Metal_Painted",
       "M_Plastic_Chair"
     ],
     "size_m": [
       0.4,
-      0.458,
-      0.795
+      0.457,
+      0.794
     ],
     "ucx": 0
   },

@@ -186,6 +186,7 @@ namespace VRSchool.Editor
 
                 if (def.Linear.a < 1f)
                     MakeTransparent(mat);
+                VRSchoolSurfaces.Apply(mat);
                 EditorUtility.SetDirty(mat);
             }
             log.AppendLine($"Materialen: {Materials.Length} in {MaterialDir}");
@@ -222,6 +223,10 @@ namespace VRSchool.Editor
                     var mat = AssetDatabase.LoadAssetAtPath<Material>($"{MaterialDir}/{def.Name}.mat");
                     importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), def.Name), mat);
                 }
+                // Koude muurverf staat niet in Materials (VRSchoolTiles maakt ze); de binnenkant van de gevels gebruikt ze.
+                var cold = AssetDatabase.LoadAssetAtPath<Material>(VRSchoolTiles.PaintColdPath);
+                if (cold != null)
+                    importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), cold.name), cold);
                 importer.SaveAndReimport();
                 count++;
             }

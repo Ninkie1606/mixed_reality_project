@@ -1,26 +1,30 @@
 {
   "SM_Out_Facade_4m": {
-    "tris": 232,
+    "tris": 378,
     "materials": [
       "M_Brick",
       "M_Concrete",
       "M_Glass_Dark",
-      "M_Metal_Painted"
+      "M_Metal_Chrome",
+      "M_Metal_Painted",
+      "M_Metal_White",
+      "M_Wall_Paint_Cold"
     ],
     "size_m": [
       4.04,
-      0.38,
+      0.41,
       6.52
     ],
     "ucx": 0
   },
   "SM_Out_Facade_4m_Blank": {
-    "tris": 172,
+    "tris": 218,
     "materials": [
       "M_Brick",
       "M_Concrete",
       "M_Glass_Dark",
-      "M_Metal_Painted"
+      "M_Metal_Painted",
+      "M_Wall_Paint_Cold"
     ],
     "size_m": [
       4.04,
@@ -43,7 +47,7 @@
     "ucx": 0
   },
   "SM_Out_Facade_Entrance_8m": {
-    "tris": 1064,
+    "tris": 1322,
     "materials": [
       "M_Brick",
       "M_Concrete",
@@ -53,6 +57,8 @@
       "M_Glass_Dark",
       "M_Metal_Chrome",
       "M_Metal_Painted",
+      "M_Metal_White",
+      "M_Wall_Paint_Cold",
       "M_Wall_Paint_White"
     ],
     "size_m": [

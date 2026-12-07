@@ -79,6 +79,7 @@ namespace VRSchool.Audio
 
         private readonly List<FadeTarget> fadeTargets = new List<FadeTarget>();
         private Coroutine scene2ArcRoutine;
+        private Coroutine tinnitusRoutine;
         private Coroutine sitFallbackRoutine;
         private bool scene4Active;
         private bool sitImpactPlayed;
@@ -98,7 +99,12 @@ namespace VRSchool.Audio
             RegisterLoop(tiredBreathingSource);
             RegisterLoop(heavyBreathingSource);
             RegisterLoop(heartbeatSource);
-            RegisterLoop(tinnitusSource);
+            if (tinnitusSource != null)
+            {
+                tinnitusSource.loop = false;
+                tinnitusSource.playOnAwake = false;
+                tinnitusSource.volume = 0f;
+            }
             RegisterLoop(bookPagesSource);
             RegisterLoop(classroomTeacherSource);
             RegisterLoop(classroomChalkSource);
@@ -244,7 +250,6 @@ namespace VRSchool.Audio
                     SetTargetVolume(classroomTeacherSource, 0f, 0.25f);
                     SetTargetVolume(classroomChalkSource, 0f, 0.3f);
                     SetTargetVolume(bookPagesSource, 0f, 0.3f);
-                    SetTargetVolume(tinnitusSource, 0f, 0.2f);
                     SetTargetVolume(classroomClockSource, 0.12f, 0.2f);
                     SetTargetVolume(hallwayAmbienceSource, 0.24f, 0.2f);
                     break;
@@ -417,15 +422,78 @@ namespace VRSchool.Audio
             SetTargetVolume(classroomChalkSource, 0.12f, 0.04f);
             SetTargetVolume(bookPagesSource, 0.05f, 0.03f);
             SetTargetVolume(classroomClockSource, 0.78f, 0.07f);
-            SetTargetVolume(tinnitusSource, 0.09f, 0.02f);
+            if (tinnitusRoutine != null) StopCoroutine(tinnitusRoutine);
+            tinnitusRoutine = StartCoroutine(PlayTinnitusOnce());
             scene2ArcRoutine = null;
+        }
+
+        private IEnumerator PlayTinnitusOnce()
+        {
+            if (tinnitusSource == null || tinnitusSource.clip == null) yield break;
+
+            tinnitusSource.Stop();
+            tinnitusSource.loop = false;
+            tinnitusSource.volume = 0f;
+            float startTime = tinnitusSource.clip.length > 5f ? 2.5f : 0f;
+            tinnitusSource.time = startTime;
+            tinnitusSource.Play();
+
+            float available = Mathf.Max(2f, tinnitusSource.clip.length - startTime - 0.15f);
+            float fadeIn = Mathf.Min(5.0f, available * 0.52f);
+            float fadeOut = Mathf.Min(2.0f, available * 0.24f);
+            float hold = Mathf.Max(0.5f, available - fadeIn - fadeOut);
+            const float peakVol = 0.11f;
+
+            for (float t = 0f; t < fadeIn; t += Time.deltaTime)
+            {
+                tinnitusSource.volume = Mathf.Lerp(0f, peakVol, t / fadeIn);
+                yield return null;
+            }
+            tinnitusSource.volume = peakVol;
+
+            if (hold > 0f)
+                yield return new WaitForSeconds(hold);
+
+            for (float t = 0f; t < fadeOut; t += Time.deltaTime)
+            {
+                tinnitusSource.volume = Mathf.Lerp(peakVol, 0f, t / fadeOut);
+                yield return null;
+            }
+            tinnitusSource.volume = 0f;
+            tinnitusSource.Stop();
+            tinnitusRoutine = null;
         }
 
         private void StopScene2Arc()
         {
-            if (scene2ArcRoutine == null) return;
-            StopCoroutine(scene2ArcRoutine);
-            scene2ArcRoutine = null;
+            if (scene2ArcRoutine != null)
+            {
+                StopCoroutine(scene2ArcRoutine);
+                scene2ArcRoutine = null;
+            }
+            if (tinnitusRoutine != null)
+            {
+                StopCoroutine(tinnitusRoutine);
+                tinnitusRoutine = null;
+            }
+            if (tinnitusSource != null && tinnitusSource.isPlaying)
+                StartCoroutine(FadeOutAndStop(tinnitusSource, 1.0f));
+        }
+
+        private static IEnumerator FadeOutAndStop(AudioSource src, float duration)
+        {
+            float startVol = src.volume;
+            for (float t = 0f; t < duration; t += Time.deltaTime)
+            {
+                if (src == null) yield break;
+                src.volume = Mathf.Lerp(startVol, 0f, t / duration);
+                yield return null;
+            }
+            if (src != null)
+            {
+                src.volume = 0f;
+                src.Stop();
+            }
         }
 
         private IEnumerator ToiletSitFallbackRoutine()

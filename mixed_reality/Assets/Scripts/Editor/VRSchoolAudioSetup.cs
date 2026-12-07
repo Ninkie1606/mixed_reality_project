@@ -534,6 +534,7 @@ namespace VRSchool.Editor
             var heavyBreathSrc = CreateLoop2D(layers2D, "Breathing_Heavy", LoadClip(ClipBreathingHeavy), innerGroup);
             var heartbeatSrc = CreateLoop2D(layers2D, "Heartbeat", LoadClip(ClipHeartbeat), innerGroup);
             var tinnitusSrc = CreateLoop2D(layers2D, "Tinnitus", LoadClip(ClipTinnitus), innerGroup);
+            tinnitusSrc.loop = false;
             var bookPagesSrc = CreateLoop2D(layers2D, "Book_Pages", LoadClip(ClipBookPages), worldGroup);
 
             var oneShotGo = new GameObject("OneShot_2D");

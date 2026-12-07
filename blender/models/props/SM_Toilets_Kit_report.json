@@ -79,5 +79,31 @@
       0.2
     ],
     "ucx": 0
+  },
+  "SM_WC_PaperHolder": {
+    "tris": 154,
+    "materials": [
+      "M_Metal_Chrome",
+      "M_Paper"
+    ],
+    "size_m": [
+      0.14,
+      0.14,
+      0.12
+    ],
+    "ucx": 0
+  },
+  "SM_WC_WetFloorSign": {
+    "tris": 102,
+    "materials": [
+      "M_Plastic_Black",
+      "M_Plastic_Yellow"
+    ],
+    "size_m": [
+      0.3,
+      0.25,
+      0.62
+    ],
+    "ucx": 0
   }
 }

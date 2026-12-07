@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: SMS_Fase3_Groepswerk_Stress
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
-  sender: Klasgroep
+  kind: 0
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
+  sender: Class group
   senderColor: {r: 1, g: 0.45, b: 0.35, a: 1}
-  message: Heb je jouw deel van de presentatie al af? We wachten nog steeds...
+  message: Have you finished your part of the presentation? We're still waiting...
   displayDuration: 5
   notificationSound: {fileID: 0}
   triggerHaptics: 1

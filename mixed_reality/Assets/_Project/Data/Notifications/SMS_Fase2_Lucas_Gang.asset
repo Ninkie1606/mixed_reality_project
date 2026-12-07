@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1534f69428d34854cb7ccae18cf71046, type: 3}
   m_Name: SMS_Fase2_Lucas_Gang
   m_EditorClassIdentifier: Assembly-CSharp::VRSchool.Notifications.NotificationData
+  kind: 0
+  contact: 
+  waitForSend: 0
+  pauseBefore: 0
   sender: Lucas
   senderColor: {r: 0.4, g: 0.9, b: 0.5, a: 1}
-  message: Waar zit je? De bel is al gegaan, les begint!
+  message: Where are you? The bell already rang, class is starting!
   displayDuration: 4
   notificationSound: {fileID: 0}
   triggerHaptics: 1

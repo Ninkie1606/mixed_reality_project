@@ -11,12 +11,16 @@ namespace VRSchool.Editor
 {
     /// <summary>
     /// Fase 4 (toiletten): prefabs voor cabine, toilet, lavabo, spiegel, handendroger en zeepdispenser,
-    /// en de scene Toilets_01 (6 x 4 m). FBX'en komen uit blender/tools/build_toilets_kit.py.
+    /// en de scene Toilets_01 + room-prefab PF_Room_Bathroom (5,6 x 12 m, 1-op-1 gelijk aan Main.unity).
+    /// FBX'en komen uit blender/tools/build_toilets_kit.py.
     /// Vereist Fase 1 (gebouwkit) en Fase 2 (vuilbak). Opnieuw uitvoeren is veilig.
     /// </summary>
     public static class VRSchoolToiletsBuilder
     {
         const string ScenePath = "Assets/Scenes/Toilets_01.unity";
+        const string PaintWhitePath = "Assets/Art/Materials/M_Wall_Paint_White.mat";
+        const string CeramicPath = "Assets/Art/Materials/M_Ceramic_White.mat";
+        const string ChromePath = "Assets/Art/Materials/M_Metal_Chrome.mat";
 
         public static readonly AssetDef[] Assets =
         {
@@ -26,6 +30,8 @@ namespace VRSchool.Editor
             new("SM_WC_Mirror", "Toilets", Kind.Static),
             new("SM_WC_HandDryer", "Toilets", Kind.Fixture),
             new("SM_WC_SoapDispenser", "Toilets", Kind.Fixture),
+            new("SM_WC_PaperHolder", "Toilets", Kind.Static),
+            new("SM_WC_WetFloorSign", "Toilets", Kind.Grab),
         };
 
         [MenuItem("VR School/Build Phase 4 - Toilets")]
@@ -34,12 +40,15 @@ namespace VRSchool.Editor
         public static string BuildAll()
         {
             var log = new StringBuilder();
+            VRSchoolMirrors.EnsureRendering(log);
             EnsureFolder("Assets/Scenes");
             AssetDatabase.Refresh();
             BuildMaterials(log);
+            VRSchoolTiles.EnsureAssets(log);
             RemapModelMaterials(Assets, log);
 
             var previousActive = SceneManager.GetActiveScene();
+            VRSchoolRoomSync.SuppressAutoSync = true;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
             try
@@ -55,15 +64,23 @@ namespace VRSchool.Editor
                 if (previousActive.IsValid())
                     SceneManager.SetActiveScene(previousActive);
                 EditorSceneManager.CloseScene(scene, true);
+                VRSchoolRoomSync.SuppressAutoSync = false;
             }
             AssetDatabase.SaveAssets();
+            if (VRSchoolRoomSync.AutoSyncEnabled &&
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(VRSchoolRoomSync.MainScenePath) != null)
+            {
+                VRSchoolRoomSync.RebuildMainMirrorWorld(log);
+            }
             return log.ToString();
         }
 
-        // ------------------------------------------------------------------ scene
+        // ------------------------------------------------------------------ scene (exact 5,6 x 12 m Bathroom uit Main)
 
-        // Toiletruimte 6 (x) x 4 (z) m. Noord = 4 cabines, zuid = lavabo's met spiegels, oost = deur.
-        const float W = 6f, D = 4f, Face = 0.1f;
+        const float W = 5.6f, D = 12.0f, Face = 0.1f, Ceiling = 3f, TileGap = 0.002f;
+        const float MirrorZ0 = 0.9f, MirrorZ1 = 4.5f, MirrorY0 = 1.25f, MirrorY1 = 2.05f;
+        const float FacadeInnerZ = D - 0.15f;
+        const float WinX0 = 1.06f, WinX1 = 4.54f, WinY0 = 0.9f, WinY1 = 2.4f;
 
         static void BuildScene(Scene scene, StringBuilder log)
         {
@@ -74,61 +91,175 @@ namespace VRSchool.Editor
                 t.SetParent(room, false);
                 return t;
             }
+
             var walls = Group("Walls");
-            var floor = Group("Floor");
-            var ceiling = Group("Ceiling");
-            var stalls = Group("Stalls");
-            var sinks = Group("Sinks");
+            var furniture = Group("Furniture");
             var props = Group("Props");
+            VRSchoolMainSceneBuilder.FloorCeiling(room, 0f, 0f, W, D);
+            var ceiling = room.Find("Ceiling");
+            var tiles = Group("Tiles");
 
-            // --- Ruwbouw uit de Fase 1-kit
-            VRSchoolKitBuilder.FloorAndCeiling(floor, ceiling, 3, 2);
-            Run(walls, new Vector3(0, 0, D), Vector3.right, Vector3.back, "SM_Build_Wall_4m", "SM_Build_Wall_2m");
-            Run(walls, new Vector3(0, 0, 0), Vector3.right, Vector3.forward, "SM_Build_Wall_4m", "SM_Build_Wall_2m");
-            Run(walls, new Vector3(0, 0, 0), Vector3.forward, Vector3.right, "SM_Build_Wall_4m");
-            var east = Run(walls, new Vector3(W, 0, 0), Vector3.forward, Vector3.left, "SM_Build_Wall_Door", "SM_Build_Wall_2m");
-            VRSchoolKitBuilder.Corners(walls, W, D);
+            var paint = VRSchoolTiles.PaintColdPath;
+            float x0 = Face, x1 = W - Face, zS = Face, zN = FacadeInnerZ - 0.1f;
+            const float doorX = 2.8f;
 
-            var door = east.First(w => w.name == "SM_Build_Wall_Door");
-            SpawnLocal("SM_Build_Door_Classroom", walls, door, 0.555f, 0f, 0f);
-            SpawnLocal("SM_Build_LightSwitch", props, door, 1.75f, -0.1f, 1.1f);
+            // --- Zuidmuur met deur naar de hoofdgang
+            VRSchoolMainSceneBuilder.WallWithDoor(walls, props, new Vector3(0f, 0f, 0f), new Vector3(W, 0f, 0f), Vector3.forward, doorX);
 
-            foreach (var p in new[] { new Vector3(1.5f, 3f, 1.1f), new Vector3(1.5f, 3f, 3.2f), new Vector3(4.5f, 3f, 2f) })
-                Spawn("SM_Build_Light_TL", ceiling, p, Quaternion.identity);
-            Spawn("SM_Build_SmokeDetector", ceiling, new Vector3(3f, 3f, 1.1f), Quaternion.identity);
+            // --- TL's in een raster van 2 x 3 + rookmelder
+            var nx = Mathf.Max(1, Mathf.RoundToInt(W / 3f));
+            var nz = Mathf.Max(1, Mathf.RoundToInt(D / 3.5f));
+            for (var i = 0; i < nx; i++)
+            for (var j = 0; j < nz; j++)
+                Spawn("SM_Build_Light_TL", ceiling,
+                    new Vector3(Mathf.Lerp(0f, W, (i + 0.5f) / nx), Ceiling, Mathf.Lerp(0f, D, (j + 0.5f) / nz)), Quaternion.identity);
+            Spawn("SM_Build_SmokeDetector", ceiling, new Vector3(W / 2f + 0.6f, Ceiling, D / 2f), Quaternion.identity);
 
-            // --- 4 cabines (0,9 m breed) tegen de noordwand, toilet in elke cabine
-            var toSouth = Facing(Vector3.back);
+            // --- Zij-muren met spiegelgat (+ hoekstukje achter de zuidmuur) en een loze collider in het gat
+            foreach (var (name, xa, xb, cornerA, cornerB) in new[]
+            {
+                ("Wall_W", -Face, Face, -Face, 0f),
+                ("Wall_E", W - Face, W + Face, W, W + Face),
+            })
+            {
+                VRSchoolMainSceneBuilder.Box(walls, name + "_Under", new Vector3(xa, 0f, zS), new Vector3(xb, MirrorY0, zN + 0.1f), paint, true);
+                VRSchoolMainSceneBuilder.Box(walls, name + "_Over", new Vector3(xa, MirrorY1, zS), new Vector3(xb, Ceiling, zN + 0.1f), paint, true);
+                VRSchoolMainSceneBuilder.Box(walls, name + "_Front", new Vector3(xa, MirrorY0, zS), new Vector3(xb, MirrorY1, MirrorZ0), paint, true);
+                VRSchoolMainSceneBuilder.Box(walls, name + "_Back", new Vector3(xa, MirrorY0, MirrorZ1), new Vector3(xb, MirrorY1, zN + 0.1f), paint, true);
+                VRSchoolMainSceneBuilder.Box(walls, name + "_Corner", new Vector3(cornerA, 0f, -Face), new Vector3(cornerB, Ceiling, zS), PaintWhitePath, false);
+                var hole = new GameObject(name + "_MirrorHole");
+                hole.transform.SetParent(walls, false);
+                hole.transform.position = new Vector3((xa + xb) / 2f, (MirrorY0 + MirrorY1) / 2f, (MirrorZ0 + MirrorZ1) / 2f);
+                hole.AddComponent<BoxCollider>().size = new Vector3(xb - xa, MirrorY1 - MirrorY0, MirrorZ1 - MirrorZ0);
+            }
+
+            // Noord: muur van 10 cm voor de gevel met een opening voor het gevelraam
+            VRSchoolMainSceneBuilder.Box(walls, "Wall_N_West", new Vector3(x0, 0f, zN), new Vector3(WinX0, Ceiling, FacadeInnerZ), paint, true);
+            VRSchoolMainSceneBuilder.Box(walls, "Wall_N_East", new Vector3(WinX1, 0f, zN), new Vector3(x1, Ceiling, FacadeInnerZ), paint, true);
+            VRSchoolMainSceneBuilder.Box(walls, "Wall_N_Under", new Vector3(WinX0, 0f, zN), new Vector3(WinX1, WinY0, FacadeInnerZ), paint, true);
+            VRSchoolMainSceneBuilder.Box(walls, "Wall_N_Over", new Vector3(WinX0, WinY1, zN), new Vector3(WinX1, Ceiling, FacadeInnerZ), paint, true);
+            VRSchoolMainSceneBuilder.Box(walls, "Window_Sill", new Vector3(WinX0 - 0.03f, WinY0 - 0.03f, zN - 0.05f), new Vector3(WinX1 + 0.03f, WinY0, FacadeInnerZ), CeramicPath, false);
+            VRSchoolTiles.ReplaceMaterial(walls, "M_Wall_Paint_White", AssetDatabase.LoadAssetAtPath<Material>(paint));
+
+            // --- Tegels tot 2 m
+            var wallTile = AssetDatabase.LoadAssetAtPath<Material>(VRSchoolTiles.WallTilePath);
+            const float top = VRSchoolTiles.TileTop;
+            VRSchoolTiles.TiledWall(tiles, "Tiles_S", new Vector3(x1, 0f, zS + TileGap), Vector3.left, x1 - x0, top, wallTile,
+                (x1 - (doorX + 1f), x1 - (doorX - 1f), 0f, top));
+            VRSchoolTiles.TiledWall(tiles, "Tiles_N", new Vector3(x0, 0f, zN - TileGap), Vector3.right, x1 - x0, top, wallTile,
+                (WinX0 - x0, WinX1 - x0, WinY0, WinY1));
+            VRSchoolTiles.TiledWall(tiles, "Tiles_W", new Vector3(x0 + TileGap, 0f, zS), Vector3.forward, zN - zS, top, wallTile,
+                (MirrorZ0 - zS, MirrorZ1 - zS, MirrorY0, MirrorY1));
+            VRSchoolTiles.TiledWall(tiles, "Tiles_E", new Vector3(x1 - TileGap, 0f, zN), Vector3.back, zN - zS, top, wallTile,
+                (zN - MirrorZ1, zN - MirrorZ0, MirrorY0, MirrorY1));
+
+            void Cap(string name, float xa, float xb, float za, float zb) =>
+                VRSchoolMainSceneBuilder.Box(tiles, name, new Vector3(xa, top, za), new Vector3(xb, top + 0.02f, zb), CeramicPath, false);
+            const float capDepth = 0.012f, frame = 0.02f;
+            Cap("Cap_S_a", x0, doorX - 1f, zS, zS + capDepth);
+            Cap("Cap_S_b", doorX + 1f, x1, zS, zS + capDepth);
+            Cap("Cap_N_a", x0, WinX0, zN - capDepth, zN);
+            Cap("Cap_N_b", WinX1, x1, zN - capDepth, zN);
+            foreach (var (name, xa, xb) in new[] { ("W", x0, x0 + capDepth), ("E", x1 - capDepth, x1) })
+            {
+                Cap($"Cap_{name}_a", xa, xb, zS, MirrorZ0 - frame);
+                Cap($"Cap_{name}_b", xa, xb, MirrorZ1 + frame, zN);
+            }
+
+            // --- Vloer
+            var floorTop = VRSchoolTiles.HideKitFloor(room.Find("Floor"));
+            VRSchoolTiles.TiledFloor(tiles, "TiledFloor", 0f, 0f, W, D, floorTop + 0.001f,
+                AssetDatabase.LoadAssetAtPath<Material>(VRSchoolTiles.FloorTilePath));
+
+            // --- Spiegels tegenover elkaar met chromen kader
+            foreach (var (face, dir) in new[] { (x0, 1f), (x1, -1f) })
+            {
+                float xa = Mathf.Min(face, face + dir * capDepth), xb = Mathf.Max(face, face + dir * capDepth);
+                VRSchoolMainSceneBuilder.Box(props, "MirrorFrame_Bottom", new Vector3(xa, MirrorY0 - frame, MirrorZ0 - frame), new Vector3(xb, MirrorY0, MirrorZ1 + frame), ChromePath, false);
+                VRSchoolMainSceneBuilder.Box(props, "MirrorFrame_Top", new Vector3(xa, MirrorY1, MirrorZ0 - frame), new Vector3(xb, MirrorY1 + frame, MirrorZ1 + frame), ChromePath, false);
+                VRSchoolMainSceneBuilder.Box(props, "MirrorFrame_Front", new Vector3(xa, MirrorY0, MirrorZ0 - frame), new Vector3(xb, MirrorY1, MirrorZ0), ChromePath, false);
+                VRSchoolMainSceneBuilder.Box(props, "MirrorFrame_Back", new Vector3(xa, MirrorY0, MirrorZ1), new Vector3(xb, MirrorY1, MirrorZ1 + frame), ChromePath, false);
+                VRSchoolMirrors.AddMirror(props, new Vector3(face + dir * 0.005f, (MirrorY0 + MirrorY1) / 2f, (MirrorZ0 + MirrorZ1) / 2f),
+                    new Vector3(dir, 0f, 0f), new Vector2(MirrorZ1 - MirrorZ0, MirrorY1 - MirrorY0));
+            }
+
+            // --- Inrichting: cabines langs beide zijmuren, lavabo's tegenover de deur
+            var rng = new System.Random(4);
+            for (var i = 0; i < 6; i++)
+                BuildStall(furniture, new Vector3(x0, 0f, 5.9f + i * 0.9f), Vector3.right, rng, i == 1, log);
             for (var i = 0; i < 4; i++)
+                BuildStall(furniture, new Vector3(x1, 0f, 7.8f + i * 0.9f), Vector3.left, rng, false, log);
+            foreach (var z in new[] { 1.3f, 2.2f, 3.1f, 4.0f })
             {
-                var x = Face + 0.45f + i * 0.9f;
-                Spawn("SM_WC_Stall", stalls, new Vector3(x, 0f, D - Face), toSouth);
-                Spawn("SM_WC_Toilet", stalls, new Vector3(x, 0f, D - Face), toSouth);
+                Spawn("SM_WC_Sink", furniture, new Vector3(x1, 0f, z), Facing(Vector3.left));
+                Spawn("SM_WC_SoapDispenser", props, new Vector3(x1, 1.1f, z + 0.45f), Facing(Vector3.left));
             }
+            Spawn("SM_WC_HandDryer", props, new Vector3(x1, 1.2f, 5.1f), Facing(Vector3.left));
+            Spawn("SM_Class_TrashBin", props, new Vector3(x1 - 0.3f, 0f, 5.7f), Quaternion.identity);
+            Spawn("SM_WC_WetFloorSign", props, new Vector3(4.5f, 0f, 0.8f), Facing(new Vector3(-1.5f, 0f, -1f).normalized));
 
-            // --- 3 lavabo's met spiegel en zeep (zuid), handendroger en vuilbak ernaast
-            var toNorth = Facing(Vector3.forward);
-            foreach (var x in new[] { 1.2f, 2.1f, 3.0f })
-            {
-                Spawn("SM_WC_Sink", sinks, new Vector3(x, 0f, Face), toNorth);
-                Spawn("SM_WC_Mirror", sinks, new Vector3(x, 1.45f, Face), toNorth);
-                Spawn("SM_WC_SoapDispenser", sinks, new Vector3(x + 0.45f, 1.1f, Face), toNorth);
-            }
-            Spawn("SM_WC_HandDryer", sinks, new Vector3(4.3f, 1.2f, Face), toNorth);
-            Spawn("SM_Class_TrashBin", props, new Vector3(4.9f, 0f, 0.4f), Quaternion.identity);
+            // --- Koud licht + reflection probe
+            VRSchoolTiles.CoolLights(ceiling);
 
-            // Spiegels hebben een reflectieprobe nodig (anders weerspiegelen ze de skybox); baked, mee met de lightmap-bake.
             var probe = new GameObject("ReflectionProbe").AddComponent<ReflectionProbe>();
             probe.transform.SetParent(room, false);
-            probe.transform.localPosition = new Vector3(W / 2, 1.5f, D / 2);
+            probe.transform.localPosition = new Vector3(W / 2f, 1.5f, D / 2f);
             probe.mode = ReflectionProbeMode.Baked;
-            probe.size = new Vector3(W, 3f, D);
+            probe.size = new Vector3(W, Ceiling, D);
             probe.boxProjection = true;
+            probe.cullingMask &= ~VRSchoolMirrors.MirrorLayersMask();
+
+            VRSchoolRoomSync.SaveRoomPrefabAndConnect(room.gameObject, VRSchoolRoomSync.BathroomPrefabPath, log);
+
+            // Spiegelwereld buiten de room-prefab op wereldidentiteit (4 niveaus diep)
+            VRSchoolMirrors.BuildReflections(room, new GameObject("MirrorWorld").transform, 4, log);
 
             BuildShowcase(new Vector3(0f, 0f, -3f), Assets.Select(a => a.Prefab));
-            PlaceXROrigin(scene, new Vector3(5f, 0f, 2.8f), Quaternion.Euler(0f, -90f, 0f), log);
-            log.AppendLine($"Toilets_01: {stalls.childCount / 2} cabines, {sinks.childCount} lavabo-items, " +
-                           $"{room.GetComponentsInChildren<Transform>().Length} transforms");
+            PlaceXROrigin(scene, new Vector3(2.8f, 0f, 1.8f), Quaternion.identity, log);
+            log.AppendLine($"Toilets_01: 10 cabines, 4 lavabo's, {room.GetComponentsInChildren<Transform>().Length} transforms");
+        }
+
+        // Krabbels op de cabinedeuren (gewone schoolkrabbels, niet eng).
+        static readonly string[] Scribbles = { "J + E", "if u read this ur cool", "IIII IIII II", "4B was here", "2026", ":)", "pls flush" };
+        static readonly Color MarkerColor = new Color(0.08f, 0.08f, 0.10f, 0.85f);
+
+        static void BuildStall(Transform parent, Vector3 pivot, Vector3 dir, System.Random rng, bool withQuestion, StringBuilder log)
+        {
+            var stall = Spawn("SM_WC_Stall", parent, pivot, Facing(dir));
+            Spawn("SM_WC_Toilet", parent, pivot, Facing(dir));
+            VRSchoolTiles.AddPaperHolder(parent, pivot, dir);
+
+            var leaf = stall.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.EndsWith("_Door"));
+            if (leaf == null)
+            {
+                log.AppendLine("!! Cabine zonder deurblad: geen krabbels");
+                return;
+            }
+            if (Vector3.Dot(leaf.TransformDirection(B2U(0f, 1f, 0f)), -dir) < 0.9f)
+                log.AppendLine($"!! Deurblad van {stall.name} staat anders dan verwacht: krabbels kunnen aan de verkeerde kant zitten");
+
+            var inside = Enumerable.Range(0, withQuestion ? 1 : 1 + rng.Next(2)).Select(_ => Scribbles[rng.Next(Scribbles.Length)]).ToList();
+            if (withQuestion)
+                inside.Add("how are you really doing?");
+            for (var i = 0; i < inside.Count; i++)
+                AddScribble(leaf, inside[i], true, 1.5f - i * 0.35f - (float)rng.NextDouble() * 0.1f, rng);
+            if (rng.Next(2) == 0)
+                AddScribble(leaf, Scribbles[rng.Next(Scribbles.Length)], false, 1.45f + (float)rng.NextDouble() * 0.2f, rng);
+        }
+
+        static void AddScribble(Transform leaf, string text, bool inside, float height, System.Random rng)
+        {
+            var go = new GameObject("Scribble");
+            go.transform.SetParent(leaf, false);
+            go.transform.localPosition = B2U(0.28f + (float)rng.NextDouble() * 0.06f, inside ? 0.002f : -0.027f, height);
+            go.transform.localRotation = Quaternion.LookRotation(B2U(0f, inside ? -1f : 1f, 0f), Vector3.up)
+                                         * Quaternion.Euler(0f, 0f, ((float)rng.NextDouble() - 0.5f) * 16f);
+            var tmp = go.AddComponent<TMPro.TextMeshPro>();
+            tmp.rectTransform.sizeDelta = new Vector2(0.5f, 0.12f);
+            tmp.text = text;
+            tmp.color = MarkerColor;
+            tmp.fontSize = text.Length > 12 ? 0.4f : 0.4f + (float)rng.NextDouble() * 0.3f;
+            tmp.alignment = TMPro.TextAlignmentOptions.Center;
         }
     }
 }

@@ -1,0 +1,133 @@
+{
+  "SM_Lib_Bookcase_Tall": {
+    "tris": 940,
+    "materials": [
+      "M_Lib_Book_Grey",
+      "M_Lib_Book_Maroon",
+      "M_Lib_Book_Navy",
+      "M_Lib_Book_Olive",
+      "M_Lib_Book_Sand",
+      "M_Lib_Book_Slate",
+      "M_Lib_Book_Teal",
+      "M_Lib_Label",
+      "M_Lib_Shelf"
+    ],
+    "size_m": [
+      1.0,
+      0.35,
+      2.2
+    ],
+    "ucx": 0
+  },
+  "SM_Lib_Bookcase_Double": {
+    "tris": 2588,
+    "materials": [
+      "M_Lib_Book_Grey",
+      "M_Lib_Book_Maroon",
+      "M_Lib_Book_Navy",
+      "M_Lib_Book_Olive",
+      "M_Lib_Book_Sand",
+      "M_Lib_Book_Slate",
+      "M_Lib_Book_Teal",
+      "M_Lib_Label",
+      "M_Lib_Shelf"
+    ],
+    "size_m": [
+      2.0,
+      0.6,
+      1.8
+    ],
+    "ucx": 0
+  },
+  "SM_Lib_ReadingDesk": {
+    "tris": 62,
+    "materials": [
+      "M_Lib_Shelf",
+      "M_Lib_Wood"
+    ],
+    "size_m": [
+      1.6,
+      0.8,
+      1.05
+    ],
+    "ucx": 0
+  },
+  "SM_Lib_DeskLamp": {
+    "tris": 180,
+    "materials": [
+      "M_Lib_LampBase",
+      "M_Lib_LampShade_Emissive"
+    ],
+    "size_m": [
+      0.28,
+      0.155,
+      0.384
+    ],
+    "ucx": 0
+  },
+  "SM_Lib_FrontDesk": {
+    "tris": 78,
+    "materials": [
+      "M_Lib_Shelf",
+      "M_Lib_Wood",
+      "M_Metal_Painted"
+    ],
+    "size_m": [
+      2.2,
+      0.706,
+      1.05
+    ],
+    "ucx": 0
+  },
+  "SM_Lib_BookCart": {
+    "tris": 420,
+    "materials": [
+      "M_Lib_Book_Grey",
+      "M_Lib_Book_Maroon",
+      "M_Lib_Book_Olive",
+      "M_Lib_Book_Sand",
+      "M_Lib_Book_Slate",
+      "M_Lib_Label",
+      "M_Lib_Shelf",
+      "M_Metal_Chrome",
+      "M_Rubber_Black"
+    ],
+    "size_m": [
+      0.9,
+      0.45,
+      0.882
+    ],
+    "ucx": 0
+  },
+  "SM_Lib_BookStack": {
+    "tris": 190,
+    "materials": [
+      "M_Lib_Book_Grey",
+      "M_Lib_Book_Olive",
+      "M_Lib_Book_Sand",
+      "M_Lib_Book_Slate",
+      "M_Lib_Book_Teal",
+      "M_Paper"
+    ],
+    "size_m": [
+      0.24,
+      0.175,
+      0.207
+    ],
+    "ucx": 0
+  },
+  "SM_Lib_ReturnSlot_Sign": {
+    "tris": 44,
+    "materials": [
+      "M_Metal_Chrome",
+      "M_Metal_Painted",
+      "M_Plastic_White"
+    ],
+    "size_m": [
+      0.4,
+      0.011,
+      0.15
+    ],
+    "ucx": 0
+  }
+}

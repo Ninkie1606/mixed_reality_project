@@ -16,10 +16,13 @@ namespace VRSchool.Notifications
         [SerializeField] private TextMeshProUGUI text;
         [SerializeField] private Image background;
         [SerializeField] private LazyFollowHUD lazyFollow;
-        [SerializeField] private float fadeSeconds = 0.7f;
+        [SerializeField] private float fadeSeconds = 0.9f;
 
         private Material textMaterial;
         private Material backgroundMaterial;
+
+        /// <summary>Waar zolang een gedachte-ondertitel zichtbaar is (alpha > 0).</summary>
+        public bool IsVisible => isActiveAndEnabled && canvasGroup != null && canvasGroup.alpha > 0.005f;
 
         private void Awake()
         {

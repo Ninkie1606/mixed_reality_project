@@ -56,6 +56,10 @@ namespace VRSchool.Visual
         [Tooltip("Afstand van het blackout-vlak tot de camera (m); wordt minstens near clip + 0,05.")]
         [SerializeField] float planeDistance = 0.5f;
 
+        [Header("Startflow")]
+        [Tooltip("Wacht tot Begin() wordt aangeroepen (bijv. door het Main Menu) voordat de zwarte overlay en wekker starten.")]
+        [SerializeField] bool waitForStartSignal;
+
         Camera cam;
         CanvasGroup blackGroup;
         CanvasGroup textGroup;
@@ -63,8 +67,13 @@ namespace VRSchool.Visual
         AudioSource alarm;
         Material blackMaterial;
         Material textMaterial;
+        bool externalStartTriggered;
 
         public bool IsPlaying { get; private set; }
+        public bool IsWaitingForStart => waitForStartSignal && !externalStartTriggered;
+
+        /// <summary>Start de ontwaak-intro wanneer deze op het Main Menu wacht.</summary>
+        public void Begin() => externalStartTriggered = true;
 
         /// <summary>Waar zolang het beeld volledig zwart is.</summary>
         public bool Covering => blackGroup != null && blackGroup.alpha >= 0.99f;
@@ -92,6 +101,9 @@ namespace VRSchool.Visual
 
         IEnumerator Play()
         {
+            while (ShouldWaitForStart())
+                yield return null;
+
             IsPlaying = true;
 
             // De XR-camera kan een frame later actief worden.
@@ -133,6 +145,14 @@ namespace VRSchool.Visual
                 alarm.Stop();
             IsPlaying = false;
             Destroy(gameObject);
+        }
+
+        bool ShouldWaitForStart()
+        {
+            if (waitForStartSignal && !externalStartTriggered)
+                return true;
+            var menu = FindAnyObjectByType<VRSchool.UI.MainMenuController>(FindObjectsInactive.Exclude);
+            return menu != null && !menu.IsDismissed;
         }
 
         // ------------------------------------------------------------------ opbouw

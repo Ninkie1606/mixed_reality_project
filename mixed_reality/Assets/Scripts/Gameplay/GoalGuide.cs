@@ -12,7 +12,7 @@ namespace VRSchool.Gameplay
     /// Visuele routing naar het doel van de schooldag. Zolang er een wegwijs openstaat (SchoolDay.GoalActive):
     /// - een spoor van kleine, zacht oplichtende stippen op de vloer, van de speler naar de deur van het doel;
     ///   er loopt een trage lichtgolf door het spoor in de looprichting, zodat de richting zonder pijlen te lezen is;
-    /// - een baken bij die deur: een koel lichtpunt boven de deur en een lichtvlek op de vloer ervoor.
+    /// - een baken bij die deur: een koel licht voor de deur dat zacht pulseert en de deur en de vloer ervoor belicht.
     /// Kleur = de kleur van de gedachten (koel blauw), laag en zacht: het past in de donkere, koude sfeer.
     /// De route volgt de plattegrond van Main (plein → voordeur → instapgang → hoofdgang → deur van het lokaal).
     /// Installeert zichzelf in elke scene met een SchoolDay, dus Main.unity hoeft niet aangepast te worden.
@@ -28,17 +28,17 @@ namespace VRSchool.Gameplay
 
         [Header("Uitzicht")]
         [SerializeField] Color color = new(0.6f, 0.75f, 0.95f);   // dezelfde kleur als de gedachten
-        [Tooltip("Helderheid van de stippen (0..1 van de kleur): laag houden, het is een hint en geen landingsbaan.")]
-        [SerializeField, Range(0f, 1f)] float dotBrightness = 0.55f;
-        [SerializeField] float dotSize = 0.08f;
+        [Tooltip("Helderheid van de stippen (x de kleur). Ze moeten net lichter zijn dan de vloer onder de tl's.")]
+        [SerializeField, Range(0f, 3f)] float dotBrightness = 1.3f;
+        [SerializeField] float dotSize = 0.07f;
         [SerializeField] float dotSpacing = 0.7f;
         [Tooltip("Zo ver (m) voor de speler uit is het spoor zichtbaar.")]
         [SerializeField] float trailLength = 9f;
         [Tooltip("Snelheid (m/s) van de lichtgolf door het spoor.")]
         [SerializeField] float waveSpeed = 1.8f;
         [SerializeField] float waveLength = 3.5f;
-        [SerializeField] float beaconIntensity = 1.2f;
-        [SerializeField] float beaconRange = 3.2f;
+        [SerializeField] float beaconIntensity = 2.2f;
+        [SerializeField] float beaconRange = 3f;
         [Tooltip("Zoveel seconden na de wegwijs komt het spoor op: eerst de tekst, dan de hint.")]
         [SerializeField] float showDelay = 2f;
 
@@ -65,13 +65,13 @@ namespace VRSchool.Gameplay
         readonly List<Transform> dots = new();
         MaterialPropertyBlock block;
         Transform beacon;
-        Transform floorGlow;
         Light beaconLight;
         float alpha;
         float activeSince = -1f;
         int lastGoal = int.MinValue;
         Vector3 target;
         Vector3 targetOutward;   // van de deur naar de kant van waar de speler komt
+        bool targetIsDoor;       // een deur aan de gang (anders een punt in de gang, bv. de eindeloze gang)
         float nextPath;
 
         // ------------------------------------------------------------------ installatie
@@ -117,7 +117,6 @@ namespace VRSchool.Gameplay
             beaconLight.color = color;
             beaconLight.range = beaconRange;
             beaconLight.intensity = 0f;
-            floorGlow = Disc("FloorGlow", transform);
 
             SetVisible(false);
         }
@@ -242,7 +241,6 @@ namespace VRSchool.Gameplay
             foreach (var d in dots)
                 d.gameObject.SetActive(visible);
             beacon.gameObject.SetActive(visible);
-            floorGlow.gameObject.SetActive(visible);
         }
 
         // ------------------------------------------------------------------ doel en route
@@ -261,6 +259,7 @@ namespace VRSchool.Gameplay
         {
             if (openings.Count == 0)
                 CollectOpenings();
+            targetIsDoor = false;
 
             if (goal < 0)
             {
@@ -300,6 +299,7 @@ namespace VRSchool.Gameplay
             if (found)
             {
                 targetOutward = target.z < HallZ ? Vector3.forward : Vector3.back;
+                targetIsDoor = true;
                 return true;
             }
 
@@ -376,8 +376,7 @@ namespace VRSchool.Gameplay
                 path.Add(At(0f, HallZ));
             }
 
-            var doorInHall = OnHallWall(target) && !InHall(target);
-            if (doorInHall)
+            if (targetIsDoor)   // een deur aan de gang: eerst tot voor de deur in het midden van de gang
             {
                 path.Add(At(target.x, HallZ));
                 path.Add(At(target.x, target.z));
@@ -419,7 +418,7 @@ namespace VRSchool.Gameplay
                 var dot = dots[used++];
                 dot.position = pos + Vector3.up * 0.012f;
                 dot.localScale = new Vector3(size, 0.004f, size);
-                Tint(dot, dotBrightness * (0.45f + 0.55f * wave) * a);
+                Tint(dot, dotBrightness * (0.55f + 0.45f * wave) * a);
             }
             for (var i = used; i < dots.Count; i++)
                 dots[i].localScale = Vector3.zero;
@@ -440,14 +439,9 @@ namespace VRSchool.Gameplay
         void DrawBeacon()
         {
             var pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 1.6f);
-            beacon.position = target + Vector3.up * 2.35f + targetOutward * 0.45f;
+            beacon.position = target + Vector3.up * 1.6f + targetOutward * 0.7f;
             beaconLight.range = beaconRange;
-            beaconLight.intensity = beaconIntensity * alpha * (0.7f + 0.3f * pulse);
-
-            floorGlow.position = target + targetOutward * 0.55f + Vector3.up * 0.01f;
-            var size = 0.9f * alpha;
-            floorGlow.localScale = new Vector3(size, 0.003f, size);
-            Tint(floorGlow, dotBrightness * 0.35f * (0.6f + 0.4f * pulse) * alpha);
+            beaconLight.intensity = beaconIntensity * alpha * (0.65f + 0.35f * pulse);
         }
 
         void Tint(Transform t, float brightness)

@@ -22,9 +22,11 @@ namespace VRSchool.Interaction
         const float ShowDistance = 2.0f;      // horizontale afstand camera - deur
         const float LingerSeconds = 1.2f;     // eerst even blijven staan: wie gewoon doorloopt, krijgt geen tekst
         const float FadeSeconds = 0.9f;       // zelfde zachte fade als de gedachte-ondertitel (ThoughtSubtitleView)
-        const float AboveEyes = 0.08f;        // net boven ooghoogte: de gedachte-ondertitel staat eronder, ze botsen niet
+        const float AboveEyes = 0.14f;        // boven de kijkrichting (als hoek: tan ~8°); de gedachte-ondertitel staat eronder
         const float TowardPlayer = 0.75f;     // ruim voor de deur, zodat grepen en deurbladen de tekst niet doorsnijden
-        const float MinFromEyes = 0.55f;      // nooit te dicht op het gezicht
+        const float MaxFromEyes = 1.2f;       // verder weg wordt de tekst onleesbaar klein
+        const float MinFromEyes = 0.7f;       // nooit dichterbij: anders staat de tekst vlak voor je ogen
+        const float FontPerMeter = 0.36f;     // lettergrootte schaalt mee met de afstand: altijd even groot in beeld
         static readonly Color32 Panel = new(12, 12, 16, 235);   // donkere achtergrond: leesbaar tegen glas en tl-licht
 
         static bool doorOpenedOnce;           // over scenes heen: een geleerde les blijft geleerd
@@ -35,6 +37,7 @@ namespace VRSchool.Interaction
         SwingDoor current;
         float lingered;
         float alpha;
+        Material onTop;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -56,7 +59,12 @@ namespace VRSchool.Interaction
             var go = new GameObject("Text");
             go.transform.SetParent(transform, false);
             text = go.AddComponent<TextMeshPro>();
-            text.fontSize = 0.55f;
+            text.fontSize = FontPerMeter * MaxFromEyes;
+            // bovenop alles: ook als je tegen de deur staat en de tekst dus vóór de deur moet zweven, snijdt geen
+            // deurblad, glas of klink hem door
+            onTop = text.fontMaterial;   // instantie: het gedeelde font-materiaal blijft onaangeroerd
+            onTop.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always);
+            onTop.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Overlay;
             text.alignment = TextAlignmentOptions.Center;
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.rectTransform.sizeDelta = new Vector2(1.8f, 0.35f);
@@ -158,10 +166,20 @@ namespace VRSchool.Interaction
             toPlayer.y = 0f;
             var distance = toPlayer.magnitude;
             var dir = distance > 1e-2f ? toPlayer / distance : -door.transform.forward;
-            var forward = Mathf.Clamp(Mathf.Min(TowardPlayer, distance - MinFromEyes), 0.2f, TowardPlayer);
-            var height = Mathf.Clamp(eye.y + AboveEyes, floorY + 1.1f, floorY + 1.9f);
-            text.transform.position = new Vector3(center.x, height, center.z) + dir * forward;
+            // Afstand tot de ogen: liefst net voor de deur, maar altijd tussen MinFromEyes en MaxFromEyes.
+            // Sta je tegen de deur, dan zweeft de tekst dus 'in' de deur (bovenop getekend) in plaats van in je gezicht.
+            var fromEyes = Mathf.Clamp(distance - TowardPlayer, MinFromEyes, MaxFromEyes);
+            var spot = eye - dir * fromEyes;
+            var height = Mathf.Clamp(eye.y + AboveEyes * fromEyes, floorY + 1.1f, floorY + 2.0f);
+            text.transform.position = new Vector3(spot.x, height, spot.z);
             text.transform.rotation = Quaternion.LookRotation(-dir, Vector3.up);   // TMP is leesbaar vanaf zijn -z
+            text.fontSize = FontPerMeter * fromEyes;
+        }
+
+        void OnDestroy()
+        {
+            if (onTop != null)
+                Destroy(onTop);
         }
 
         void Fade(float target)

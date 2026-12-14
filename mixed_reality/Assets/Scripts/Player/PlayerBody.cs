@@ -127,13 +127,22 @@ namespace VRSchool.Player
         {
             if (hideControllerModels)
                 SetControllerModels(false);
+            Application.onBeforeRender += OnBeforeRender;
         }
 
         void OnDisable()
         {
             if (hideControllerModels)
                 SetControllerModels(true);
+            Application.onBeforeRender -= OnBeforeRender;
         }
+
+        // In een headset zet de XR-tracking hoofd en controllers vlak voor het renderen nog eens op hun nieuwste
+        // stand, ná LateUpdate. Zonder deze tweede pas loopt het lichaam (en vooral de handen) dan één frame achter
+        // op de camera en de controllers, en dat zie je als trillen zodra je beweegt. dt = 0: alleen herplaatsen,
+        // geen extra stap in de loopanimatie of het meeschalen.
+        [BeforeRenderOrder(100)]
+        void OnBeforeRender() => Tick(0f);
 
         void SetupBones()
         {

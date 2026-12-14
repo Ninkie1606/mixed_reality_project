@@ -3,6 +3,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Movement;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
+using VRSchool.Visual;
 
 namespace VRSchool.Player
 {
@@ -11,6 +12,8 @@ namespace VRSchool.Player
     /// te starten. Een plotse sprong in snelheid is wat het meest misselijk maakt; dit zacht inzetten
     /// (ease-in over <see cref="rampSeconds"/>) samen met een rustige topsnelheid voelt natuurlijker aan.
     /// De topsnelheden zelf staan op de providers in de XR Origin (zie VRSchoolComfortSetup).
+    /// Zolang de wake-up intro loopt (zwart beeld) staan lopen en draaien stil: wie niets ziet, mag ook niet
+    /// wegwandelen, anders begin je het verhaal ergens anders dan bedoeld.
     /// Installeert zichzelf bij elke XR Origin met een ContinuousMoveProvider.
     /// </summary>
     public class ComfortLocomotion : MonoBehaviour
@@ -24,6 +27,8 @@ namespace VRSchool.Player
         ContinuousTurnProvider turn;
         float moveTop, turnTop;
         float moveTime, turnTime;
+        bool introRunning = true;
+        float nextIntroCheck;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -64,10 +69,17 @@ namespace VRSchool.Player
 
         void Update()
         {
+            // De intro verdwijnt één keer en komt niet terug: daarna hoeft er niet meer gezocht te worden.
+            if (introRunning && Time.unscaledTime >= nextIntroCheck)
+            {
+                nextIntroCheck = Time.unscaledTime + 0.2f;
+                introRunning = FindAnyObjectByType<WakeUpIntro>() != null;
+            }
+            var factor = introRunning ? 0f : 1f;
             if (move != null)
-                move.moveSpeed = moveTop * Ramp(move, ref moveTime);
+                move.moveSpeed = moveTop * factor * Ramp(move, ref moveTime);
             if (turn != null)
-                turn.turnSpeed = turnTop * Ramp(turn, ref turnTime);
+                turn.turnSpeed = turnTop * factor * Ramp(turn, ref turnTime);
         }
 
         float Ramp(LocomotionProvider provider, ref float time)

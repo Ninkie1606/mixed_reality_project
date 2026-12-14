@@ -12,27 +12,27 @@ namespace VRSchool.Notifications
     {
         [Header("Lezen")]
         [Tooltip("Leestijd = basis + per teken, nooit korter dan het minimum.")]
-        [Min(0f)] public float readBaseSeconds = 2.5f;
-        [Min(0f)] public float readSecondsPerChar = 0.065f;
-        [Min(0f)] public float minReadSeconds = 4f;
+        [Min(0f)] public float readBaseSeconds = 3.5f;
+        [Min(0f)] public float readSecondsPerChar = 0.085f;
+        [Min(0f)] public float minReadSeconds = 5.5f;
         [Tooltip("Rust tussen twee teksten van hetzelfde gesprek.")]
-        [Min(0f)] public float gapBetweenMessages = 3f;
+        [Min(0f)] public float gapBetweenMessages = 4f;
 
         [Header("Typen van de jongen")]
         [Tooltip("Nadat de gsm open is, voor het typen begint.")]
-        [Min(0f)] public float pauseBeforeTyping = 2f;
-        [Min(0f)] public float typeSecondsPerChar = 0.11f;
+        [Min(0f)] public float pauseBeforeTyping = 2.5f;
+        [Min(0f)] public float typeSecondsPerChar = 0.13f;
         [Tooltip("Twijfel nadat de tekst er staat, voor het wissen begint.")]
-        [Min(0f)] public float doubtBeforeDelete = 3f;
-        [Min(0f)] public float deleteSecondsPerChar = 0.06f;
-        [Min(0f)] public float pauseBeforeSend = 1.5f;
+        [Min(0f)] public float doubtBeforeDelete = 4f;
+        [Min(0f)] public float deleteSecondsPerChar = 0.07f;
+        [Min(0f)] public float pauseBeforeSend = 2f;
         [Tooltip("Na het versturen of wissen.")]
-        [Min(0f)] public float pauseAfterTyping = 2.5f;
+        [Min(0f)] public float pauseAfterTyping = 3.2f;
 
         [Header("De ander typt (drie puntjes)")]
-        [Min(0f)] public float minDotsSeconds = 2.5f;
-        [Min(0f)] public float maxDotsSeconds = 5f;
-        [Min(0f)] public float dotsSecondsPerChar = 0.05f;
+        [Min(0f)] public float minDotsSeconds = 3f;
+        [Min(0f)] public float maxDotsSeconds = 6f;
+        [Min(0f)] public float dotsSecondsPerChar = 0.065f;
 
         public float ReadSeconds(string text) =>
             Mathf.Max(minReadSeconds, readBaseSeconds + readSecondsPerChar * Length(text));

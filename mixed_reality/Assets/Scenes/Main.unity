@@ -89080,7 +89080,7 @@ MonoBehaviour:
     <i>"Another day of pretending I''m fine."</i>'
   fontSize: 28
   textColor: {r: 0.92, g: 0.92, b: 0.92, a: 1}
-  alarmClip: {fileID: 0}
+  alarmClip: {fileID: 8300000, guid: 01925388333c4b8ab594952a195e4109, type: 3}
   alarmVolume: 0.8
   alarmDuckedLevel: 0.35
   outputGroup: {fileID: -6961950408339525065, guid: 0551754bb3367455599718fe75e77fe9, type: 2}

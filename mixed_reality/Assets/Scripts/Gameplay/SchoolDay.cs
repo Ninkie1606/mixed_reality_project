@@ -125,6 +125,13 @@ namespace VRSchool.Gameplay
             yield return null;
             while (FindAnyObjectByType<WakeUpIntro>() != null)
                 yield return null;
+            // De wegwijzer naar de voordeur verschijnt meteen na het intro: wie nog rondkijkt of de berichten
+            // leest, ziet al waar hij heen moet, zonder eerst een minuut te moeten zoeken.
+            if (!begun && prologueGoal != null && prologueGoal.Length > 0)
+            {
+                GoalStep = -1;
+                GoalActive = true;
+            }
             yield return Pause(timing.afterIntro);
 
             onPrologueStarted?.Invoke();

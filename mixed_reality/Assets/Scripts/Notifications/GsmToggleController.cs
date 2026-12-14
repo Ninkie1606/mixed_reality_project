@@ -195,6 +195,13 @@ namespace VRSchool.Notifications
             UpdateClock();
         }
 
+        // Positie van de gsm in de ruimte van de rig (ouder van de camera), zoals hij vorig frame stond.
+        // Zo neemt lopen met de joystick de gsm meteen mee en wordt alleen de handbeweging gedempt;
+        // in wereldruimte dempen liet de gsm tijdens het lopen achterblijven en trillen.
+        private Transform handSpace;
+        private Vector3 handLocalPos;
+        private bool handHasLocal;
+
         private void LateUpdate()
         {
             if (lazyFollow == null) return;
@@ -202,6 +209,7 @@ namespace VRSchool.Notifications
             if (hand == null)
             {
                 lazyFollow.enabled = true;
+                handHasLocal = false;
                 return;
             }
 
@@ -209,8 +217,16 @@ namespace VRSchool.Notifications
             lazyFollow.enabled = false;
             Transform t = lazyFollow.transform;
             Transform c = GetCam();
+            Transform space = c != null ? c.parent : null;
+            if (space != handSpace) { handSpace = space; handHasLocal = false; }
+            Vector3 current = handHasLocal && space != null ? space.TransformPoint(handLocalPos) : t.position;
             Vector3 target = HandTarget(hand, c);
-            t.position = Vector3.Lerp(t.position, target, 1f - Mathf.Exp(-handFollowSpeed * Time.unscaledDeltaTime));
+            t.position = Vector3.Lerp(current, target, 1f - Mathf.Exp(-handFollowSpeed * Time.unscaledDeltaTime));
+            if (space != null)
+            {
+                handLocalPos = space.InverseTransformPoint(t.position);
+                handHasLocal = true;
+            }
             if (c != null)
             {
                 Vector3 dir = t.position - c.position;

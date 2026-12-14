@@ -47,6 +47,16 @@ namespace VRSchool.Audio
         [SerializeField] private AudioSource tinnitusSource;
         [SerializeField] private AudioSource bookPagesSource;
 
+        [Header("Ademhaling (losse clips & pauzes)")]
+        [SerializeField] private AudioClip[] tiredBreathingClips;
+        [SerializeField] private AudioClip[] heavyBreathingClips;
+        [Tooltip("Standaard wachttijd (min, max in s) tussen vermoeide ademhalingen/zuchten.")]
+        [SerializeField] private Vector2 tiredPauseRange = new Vector2(6f, 12f);
+        [Tooltip("Standaard wachttijd (min, max in s) tussen zwaardere ademhalingen.")]
+        [SerializeField] private Vector2 heavyPauseRange = new Vector2(2.8f, 5.8f);
+        [Tooltip("Subtiele toonhoogte-variatie per ademhaling.")]
+        [SerializeField] private Vector2 breathingPitchRange = new Vector2(0.96f, 1.04f);
+
         [Header("2D One-shots & Extra Voice-Overs")]
         [SerializeField] private AudioSource oneShot2DSource;
         [SerializeField] private AudioClip sitClothesImpactClip;
@@ -77,7 +87,22 @@ namespace VRSchool.Audio
             public bool keepPlayingWhenZero;
         }
 
+        private class BreathingChannel
+        {
+            public AudioSource source;
+            public AudioClip[] clips;
+            public float targetVolume;
+            public float currentVolume;
+            public float fadeRate = 0.2f;
+            public float minPause = 5f;
+            public float maxPause = 10f;
+            public float pauseRemaining;
+            public int lastClipIndex = -1;
+        }
+
         private readonly List<FadeTarget> fadeTargets = new List<FadeTarget>();
+        private BreathingChannel tiredBreathing;
+        private BreathingChannel heavyBreathing;
         private Coroutine scene2ArcRoutine;
         private Coroutine tinnitusRoutine;
         private Coroutine sitFallbackRoutine;
@@ -96,8 +121,8 @@ namespace VRSchool.Audio
             RegisterLoop(outdoorAmbienceSource);
             RegisterLoop(hallwayAmbienceSource);
             RegisterLoop(subDroneSource, keepPlayingWhenZero: true);
-            RegisterLoop(tiredBreathingSource);
-            RegisterLoop(heavyBreathingSource);
+            tiredBreathing = InitBreathingChannel(tiredBreathingSource, tiredBreathingClips, tiredPauseRange);
+            heavyBreathing = InitBreathingChannel(heavyBreathingSource, heavyBreathingClips, heavyPauseRange);
             RegisterLoop(heartbeatSource);
             if (tinnitusSource != null)
             {
@@ -210,6 +235,9 @@ namespace VRSchool.Audio
                 if (!entry.keepPlayingWhenZero && entry.targetVolume <= 0.0001f && src.volume <= 0.0005f && src.isPlaying)
                     src.Pause();
             }
+
+            UpdateBreathingChannel(tiredBreathing, dt);
+            UpdateBreathingChannel(heavyBreathing, dt);
         }
 
         // ------------------------------------------------------------------ Verhaalmomenten
@@ -219,7 +247,7 @@ namespace VRSchool.Audio
             // Beat 0.1: de jongen staat voor de poort, de schoolbel klinkt in de verte.
             if (!phase2Handled)
                 SetTargetVolume(outdoorAmbienceSource, 0.32f, 0.3f);
-            SetTargetVolume(tiredBreathingSource, 0.18f, 0.15f);
+            SetBreathing(tiredBreathing, 0.17f, 0.15f, 7f, 13f);
             PlaySchoolBell();
         }
 
@@ -268,7 +296,7 @@ namespace VRSchool.Audio
                     }
                     TransitionSnapshot(dissociationSnapshot, 4.0f);
                     SetTargetVolume(hallwayAmbienceSource, 0.14f, 0.15f);
-                    SetTargetVolume(heavyBreathingSource, 0.30f, 0.15f);
+                    SetBreathing(heavyBreathing, 0.28f, 0.15f, 4.2f, 7.8f);
                     SetTargetVolume(heartbeatSource, 0.22f, 0.15f);
                     if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(1.05f);
                     break;
@@ -282,7 +310,7 @@ namespace VRSchool.Audio
                 case 0: // Scène 1: De lege schoolgang
                     TransitionSnapshot(realitySnapshot, 1.5f);
                     SetTargetVolume(hallwayAmbienceSource, 0.34f, 0.3f);
-                    SetTargetVolume(tiredBreathingSource, 0.26f, 0.2f);
+                    SetBreathing(tiredBreathing, 0.24f, 0.2f, 6f, 11f);
                     if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(1.0f);
                     break;
 
@@ -293,7 +321,7 @@ namespace VRSchool.Audio
                     SetTargetVolume(classroomChalkSource, 0.42f, 0.25f);
                     SetTargetVolume(bookPagesSource, 0.22f, 0.2f);
                     SetTargetVolume(classroomClockSource, 0.22f, 0.2f);
-                    SetTargetVolume(tiredBreathingSource, 0.22f, 0.15f);
+                    SetBreathing(tiredBreathing, 0.20f, 0.15f, 7f, 12f);
                     StopScene2Arc();
                     scene2ArcRoutine = StartCoroutine(Scene2DissociationArc());
                     break;
@@ -302,7 +330,7 @@ namespace VRSchool.Audio
                     TransitionSnapshot(dissociationSnapshot, 3.0f);
                     SetTargetVolume(classroomClockSource, 0f, 0.2f);
                     SetTargetVolume(hallwayAmbienceSource, 0.08f, 0.15f);
-                    SetTargetVolume(tiredBreathingSource, 0.12f, 0.15f);
+                    SetBreathing(tiredBreathing, 0.12f, 0.15f, 8f, 14f);
                     SetTargetVolume(heartbeatSource, 0.30f, 0.12f);
                     if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(0.45f);
                     StartCoroutine(PlayFriendsCueDelayed(friendsHeyClip, 1.2f, 0.85f));
@@ -313,8 +341,8 @@ namespace VRSchool.Audio
                     sitImpactPlayed = false;
                     TransitionSnapshot(toiletIsolationSnapshot, 3.5f);
                     SetTargetVolume(hallwayAmbienceSource, 0f, 0.3f);
-                    SetTargetVolume(tiredBreathingSource, 0f, 0.25f);
-                    SetTargetVolume(heavyBreathingSource, 0.42f, 0.2f);
+                    SetBreathing(tiredBreathing, 0f, 0.25f, tiredPauseRange.x, tiredPauseRange.y);
+                    SetBreathing(heavyBreathing, 0.36f, 0.2f, heavyPauseRange.x, heavyPauseRange.y);
                     SetTargetVolume(heartbeatSource, 0.20f, 0.15f);
                     if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(0.40f);
                     if (gsm != null) gsm.SetUseAltTyping(true);
@@ -348,7 +376,7 @@ namespace VRSchool.Audio
 
         private void OnDayCompleted()
         {
-            SetTargetVolume(tiredBreathingSource, 0.10f, 0.08f);
+            SetBreathing(tiredBreathing, 0.10f, 0.08f, 10f, 16f);
         }
 
         private void OnHallwayLockdownActivated()
@@ -396,9 +424,9 @@ namespace VRSchool.Audio
             {
                 // Speler drukt op Send bij het eerlijke bericht (5.7): overgang naar Relief.
                 TransitionSnapshot(reliefSnapshot, 5.0f);
-                SetTargetVolume(heavyBreathingSource, 0f, 0.15f);
+                SetBreathing(heavyBreathing, 0f, 0.15f, heavyPauseRange.x, heavyPauseRange.y);
                 SetTargetVolume(heartbeatSource, 0f, 0.15f);
-                SetTargetVolume(tiredBreathingSource, 0.14f, 0.10f);
+                SetBreathing(tiredBreathing, 0.14f, 0.10f, 8f, 14f);
                 SetTargetVolume(hallwayAmbienceSource, 0.14f, 0.10f);
             }
         }
@@ -612,6 +640,101 @@ namespace VRSchool.Audio
                     return;
                 }
             }
+        }
+
+        private static BreathingChannel InitBreathingChannel(AudioSource src, AudioClip[] clips, Vector2 defaultPauseRange)
+        {
+            if (src == null)
+                return null;
+            src.loop = false;
+            src.playOnAwake = false;
+            src.volume = 0f;
+            src.Stop();
+            return new BreathingChannel
+            {
+                source = src,
+                clips = clips,
+                minPause = Mathf.Max(0.2f, defaultPauseRange.x),
+                maxPause = Mathf.Max(defaultPauseRange.x, defaultPauseRange.y),
+            };
+        }
+
+        private static void SetBreathing(BreathingChannel channel, float targetVolume, float fadeRate, float minPause, float maxPause)
+        {
+            if (channel == null || channel.source == null)
+                return;
+            bool wasOff = channel.targetVolume <= 0.001f;
+            channel.targetVolume = Mathf.Clamp01(targetVolume);
+            channel.fadeRate = Mathf.Max(0.01f, fadeRate);
+            channel.minPause = Mathf.Max(0.2f, minPause);
+            channel.maxPause = Mathf.Max(channel.minPause, maxPause);
+
+            if (wasOff && channel.targetVolume > 0.001f && !channel.source.isPlaying)
+                channel.pauseRemaining = Random.Range(0.8f, Mathf.Min(2.4f, channel.maxPause));
+        }
+
+        private void UpdateBreathingChannel(BreathingChannel ch, float dt)
+        {
+            if (ch == null || ch.source == null)
+                return;
+
+            ch.currentVolume = Mathf.MoveTowards(ch.currentVolume, ch.targetVolume, ch.fadeRate * dt);
+
+            if (ch.source.isPlaying)
+            {
+                ch.source.volume = ch.currentVolume;
+                if (ch.targetVolume <= 0.0001f && ch.currentVolume <= 0.0005f)
+                    ch.source.Stop();
+                return;
+            }
+
+            if (ch.targetVolume <= 0.001f)
+                return;
+
+            ch.pauseRemaining -= dt;
+            if (ch.pauseRemaining > 0f)
+                return;
+
+            var clip = PickBreathingClip(ch);
+            if (clip != null)
+            {
+                ch.source.clip = clip;
+                ch.source.loop = false;
+                ch.source.pitch = Random.Range(breathingPitchRange.x, breathingPitchRange.y);
+                ch.source.volume = ch.currentVolume;
+                ch.source.Play();
+            }
+            ch.pauseRemaining = Random.Range(ch.minPause, ch.maxPause);
+        }
+
+        private static AudioClip PickBreathingClip(BreathingChannel ch)
+        {
+            if (ch.clips != null && ch.clips.Length > 0)
+            {
+                int validCount = 0;
+                for (int i = 0; i < ch.clips.Length; i++)
+                    if (ch.clips[i] != null) validCount++;
+
+                if (validCount > 0)
+                {
+                    int pick = Random.Range(0, validCount);
+                    if (validCount > 1 && pick == ch.lastClipIndex)
+                        pick = (pick + 1) % validCount;
+
+                    int seen = 0;
+                    for (int i = 0; i < ch.clips.Length; i++)
+                    {
+                        if (ch.clips[i] == null) continue;
+                        if (seen == pick)
+                        {
+                            ch.lastClipIndex = seen;
+                            return ch.clips[i];
+                        }
+                        seen++;
+                    }
+                }
+            }
+            return ch.source.clip;
         }
     }
 }

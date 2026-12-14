@@ -36,6 +36,8 @@ namespace VRSchool.Editor
 
         const string ClipFabricRustle = AudioRoot + "/sfx/s01_2d_fabric_rustle.wav";
         const string ClipBreathingTired = AudioRoot + "/sfx/s01_s02_2d_breathing_tired.wav";
+        const string ClipBreathingTiredB = AudioRoot + "/sfx/s01_s02_2d_breathing_tired_b.wav";
+        const string ClipBreathingTiredC = AudioRoot + "/sfx/s01_s02_2d_breathing_tired_c.wav";
         const string ClipLampBuzz = AudioRoot + "/sfx/s01_s04_3d_lamp_buzz.wav";
         const string ClipFootsteps = AudioRoot + "/sfx/s01_s05_2d_footsteps_hallway.wav";
         const string ClipBookPages = AudioRoot + "/sfx/s02_2d_book_pages.wav";
@@ -45,6 +47,8 @@ namespace VRSchool.Editor
         const string ClipHeartbeat = AudioRoot + "/sfx/s03_2d_heartbeat.wav";
         const string ClipSubDrone = AudioRoot + "/sfx/s03_s04_sub_drone_40_60hz.wav";
         const string ClipBreathingHeavy = AudioRoot + "/sfx/s04_2d_breathing_heavy.wav";
+        const string ClipBreathingHeavyB = AudioRoot + "/sfx/s04_2d_breathing_heavy_b.wav";
+        const string ClipBreathingHeavyC = AudioRoot + "/sfx/s04_2d_breathing_heavy_c.wav";
         const string ClipSitImpact = AudioRoot + "/sfx/s04_2d_sit_clothes_impact.wav";
         const string ClipDoorLock = AudioRoot + "/sfx/s04_3d_toilet_door_lock.wav";
         const string ClipDoorSlam = AudioRoot + "/sfx/s04_3d_toilet_door_slam.wav";
@@ -531,7 +535,9 @@ namespace VRSchool.Editor
             var hallwaySrc = CreateLoop2D(layers2D, "Hallway_Ambience", LoadClip(ClipHallwayAmb), worldGroup);
             var subDroneSrc = CreateLoop2D(layers2D, "Sub_Drone", LoadClip(ClipSubDrone), droneGroup);
             var tiredBreathSrc = CreateLoop2D(layers2D, "Breathing_Tired", LoadClip(ClipBreathingTired), innerGroup);
+            tiredBreathSrc.loop = false;
             var heavyBreathSrc = CreateLoop2D(layers2D, "Breathing_Heavy", LoadClip(ClipBreathingHeavy), innerGroup);
+            heavyBreathSrc.loop = false;
             var heartbeatSrc = CreateLoop2D(layers2D, "Heartbeat", LoadClip(ClipHeartbeat), innerGroup);
             var tinnitusSrc = CreateLoop2D(layers2D, "Tinnitus", LoadClip(ClipTinnitus), innerGroup);
             tinnitusSrc.loop = false;
@@ -604,6 +610,10 @@ namespace VRSchool.Editor
             so.FindProperty("subDroneSource").objectReferenceValue = subDroneSrc;
             so.FindProperty("tiredBreathingSource").objectReferenceValue = tiredBreathSrc;
             so.FindProperty("heavyBreathingSource").objectReferenceValue = heavyBreathSrc;
+            SetClipArray(so, "tiredBreathingClips",
+                LoadClip(ClipBreathingTired), LoadClip(ClipBreathingTiredB), LoadClip(ClipBreathingTiredC));
+            SetClipArray(so, "heavyBreathingClips",
+                LoadClip(ClipBreathingHeavy), LoadClip(ClipBreathingHeavyB), LoadClip(ClipBreathingHeavyC));
             so.FindProperty("heartbeatSource").objectReferenceValue = heartbeatSrc;
             so.FindProperty("tinnitusSource").objectReferenceValue = tinnitusSrc;
             so.FindProperty("bookPagesSource").objectReferenceValue = bookPagesSrc;
@@ -722,6 +732,16 @@ namespace VRSchool.Editor
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
             if (clip == null) Debug.LogWarning($"[VRSchoolAudioSetup] AudioClip ontbreekt: {path}");
             return clip;
+        }
+
+        static void SetClipArray(SerializedObject so, string propName, params AudioClip[] clips)
+        {
+            var prop = so.FindProperty(propName);
+            if (prop == null) return;
+            var valid = clips.Where(c => c != null).ToArray();
+            prop.arraySize = valid.Length;
+            for (int i = 0; i < valid.Length; i++)
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = valid[i];
         }
 
         static GameObject FindInScene(Scene scene, string name) =>

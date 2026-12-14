@@ -202,7 +202,7 @@ namespace VRSchool.Editor
             Spawn("SM_Class_Cabinet", back, new Vector3(3.1f, 0f, Face + 0.25f), toFront);
             Spawn("SM_Prop_Book_A", props, new Vector3(2.9f, 1.0f, 0.4f), Quaternion.Euler(0, 5, 0));
             Spawn("SM_Class_WorldMap", back, new Vector3(5.4f, 1.65f, Face), toFront);
-            Spawn("SM_Class_Poster_Frame", back, new Vector3(7.3f, 1.55f, Face), toFront);
+            VRSchoolPosters.Apply(Spawn("SM_Class_Poster_Frame", back, new Vector3(7.3f, 1.55f, Face), toFront), 2);   // affiche 2: concentratie
             Spawn("SM_Class_Poster_Frame", back, new Vector3(8.2f, 1.55f, Face), toFront);
             Spawn("SM_Class_TrashBin", props, new Vector3(9.5f, 0f, 0.45f), Quaternion.identity);
 

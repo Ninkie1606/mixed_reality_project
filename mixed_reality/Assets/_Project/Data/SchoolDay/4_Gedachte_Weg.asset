@@ -18,8 +18,8 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Thought
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: "I need to get away for a bit. To the restrooms."
-  displayDuration: 3.6
+  message: "I need to get away for a bit. The restrooms, next to the cafeteria."
+  displayDuration: 5.85
   notificationSound: {fileID: 0}
   triggerHaptics: 1
   hapticAmplitude: 0.4

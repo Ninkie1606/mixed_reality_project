@@ -43,7 +43,8 @@ namespace VRSchool.Editor
         // Schermgebied van het model (m, onder schaal 1) en bijbehorende canvas in pixels.
         const float ScreenWidthM = 0.0625f;
         const float CanvasW = 360f, CanvasH = 810f;
-        const float PhoneScale = 1.6f; // iets groter dan levensgroot, zodat tekst leesbaar is in VR
+        const float PhoneScale = 1.7f; // iets groter dan levensgroot, zodat tekst leesbaar is in VR
+        const int UiLayer = 5;
 
         // Bewust twee menu's: het gewone menu laat een bestaande GSM_HUD ongemoeid (handmatige aanpassingen blijven),
         // het tweede bouwt alles opnieuw op en overschrijft dus wat je zelf in de scene veranderd hebt.
@@ -154,35 +155,38 @@ namespace VRSchool.Editor
             voiceOverAudio.outputAudioMixerGroup = innerGroup;
 
             // ---------------- notificatiebanner (World Space Canvas, Event Camera = VR-camera)
-            var bannerCanvasGo = new GameObject("GSM_Canvas", typeof(RectTransform), typeof(Canvas));
+            var bannerCanvasGo = new GameObject("GSM_Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             bannerCanvasGo.transform.SetParent(root.transform, false);
             var bannerCanvas = bannerCanvasGo.GetComponent<Canvas>();
             bannerCanvas.renderMode = RenderMode.WorldSpace;
             bannerCanvas.worldCamera = cam;
+            bannerCanvasGo.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f;
             var bannerRect = (RectTransform)bannerCanvasGo.transform;
-            bannerRect.sizeDelta = new Vector2(600f, 400f);
+            bannerRect.sizeDelta = new Vector2(660f, 400f);
             bannerRect.localScale = Vector3.one * 0.001f;
             var bannerLazy = bannerCanvasGo.AddComponent<LazyFollowHUD>();
 
-            var popup = MakeImage("NotificationPopup", bannerRect, rounded, new Color(0.07f, 0.08f, 0.11f, 0.94f), 2.5f);
+            var popup = MakeImage("NotificationPopup", bannerRect, rounded, new Color(0.06f, 0.08f, 0.12f, 0.96f), 2.5f);
             popup.anchorMin = popup.anchorMax = popup.pivot = new Vector2(0.5f, 1f);
-            popup.sizeDelta = new Vector2(560f, 130f);
+            popup.sizeDelta = new Vector2(620f, 154f);
             popup.anchoredPosition = new Vector2(0f, -10f);
             var popupGroup = popup.gameObject.AddComponent<CanvasGroup>();
             var audio = popup.gameObject.AddComponent<AudioSource>();
             audio.playOnAwake = false;
             audio.spatialBlend = 0f;
             audio.outputAudioMixerGroup = innerGroup;
-            var accent = MakeImage("Accent", popup, rounded, new Color(1f, 1f, 1f, 0.9f), 6f);
+            var accent = MakeImage("Accent", popup, rounded, new Color(1f, 1f, 1f, 0.92f), 6f);
             accent.anchorMin = new Vector2(0f, 0.5f); accent.anchorMax = new Vector2(0f, 0.5f); accent.pivot = new Vector2(0f, 0.5f);
-            accent.sizeDelta = new Vector2(8f, 84f); accent.anchoredPosition = new Vector2(18f, 0f);
-            var sender = MakeText("Sender", popup, new Vector2(18f, 34f), new Vector2(500f, 40f), 30, FontStyles.Bold, TextAlignmentOptions.Left);
-            var message = MakeText("Message", popup, new Vector2(18f, -18f), new Vector2(500f, 70f), 23, FontStyles.Normal, TextAlignmentOptions.TopLeft);
-            message.color = new Color(0.9f, 0.92f, 0.96f);
+            accent.sizeDelta = new Vector2(8f, 104f); accent.anchoredPosition = new Vector2(18f, 0f);
+            var sender = MakeText("Sender", popup, new Vector2(20f, 44f), new Vector2(548f, 42f), 32, FontStyles.Bold, TextAlignmentOptions.Left);
+            var message = MakeText("Message", popup, new Vector2(20f, -20f), new Vector2(548f, 84f), 27, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+            message.color = new Color(0.95f, 0.96f, 0.99f);
+            message.lineSpacing = 5f;
             var view = popup.gameObject.AddComponent<NotificationHUDView>();
             var emoji = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>(EmojiPath);
             SetRefs(view, ("canvasGroup", popupGroup), ("panelTransform", popup), ("senderText", sender), ("messageText", message),
                     ("audioSource", audio), ("defaultSound", AssetDatabase.LoadAssetAtPath<AudioClip>(NotificationClipPath)), ("emojiSprites", emoji));
+            SetLayerRecursively(bannerCanvasGo, UiLayer);
 
             var subtitle = BuildSubtitle(root.transform, cam, rounded);
 
@@ -228,11 +232,12 @@ namespace VRSchool.Editor
             clickAudio.outputAudioMixerGroup = innerGroup;
 
             // Ongelezen-badge: blijft zichtbaar als de gsm verborgen is (hangt dus naast PhoneVisual, niet eronder)
-            var badgeCanvasGo = new GameObject("UnreadBadge", typeof(RectTransform), typeof(Canvas));
+            var badgeCanvasGo = new GameObject("UnreadBadge", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             badgeCanvasGo.transform.SetParent(phoneFollow.transform, false);
             var badgeCanvas = badgeCanvasGo.GetComponent<Canvas>();
             badgeCanvas.renderMode = RenderMode.WorldSpace;
             badgeCanvas.worldCamera = cam;
+            badgeCanvasGo.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f;
             var badgeRect = (RectTransform)badgeCanvasGo.transform;
             badgeRect.sizeDelta = new Vector2(100f, 100f);
             badgeRect.localScale = Vector3.one * 0.0004f; // 4 cm
@@ -242,6 +247,7 @@ namespace VRSchool.Editor
             var badgeText = MakeText("Count", badgeRect, Vector2.zero, new Vector2(100f, 100f), 56, FontStyles.Bold, TextAlignmentOptions.Center);
             Stretch(badgeText.rectTransform);
             badgeText.text = "1";
+            SetLayerRecursively(badgeCanvasGo, UiLayer);
             badgeCanvasGo.SetActive(false);
 
             var visual = new GameObject("PhoneVisual").transform;
@@ -269,11 +275,12 @@ namespace VRSchool.Editor
             glow.shadows = LightShadows.None;
 
             // Canvas op het schermoppervlak
-            var screenCanvasGo = new GameObject("ScreenCanvas", typeof(RectTransform), typeof(Canvas));
+            var screenCanvasGo = new GameObject("ScreenCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             screenCanvasGo.transform.SetParent(anchor, false);
             var screenCanvas = screenCanvasGo.GetComponent<Canvas>();
             screenCanvas.renderMode = RenderMode.WorldSpace;
             screenCanvas.worldCamera = cam;
+            screenCanvasGo.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 3f;
             var scr = (RectTransform)screenCanvasGo.transform;
             scr.sizeDelta = new Vector2(CanvasW, CanvasH);
             scr.localScale = Vector3.one * (ScreenWidthM / CanvasW);
@@ -316,14 +323,15 @@ namespace VRSchool.Editor
         // Gedachten: eigen world-space canvas, iets onder het midden van het zicht, los van de gsm.
         static ThoughtSubtitleView BuildSubtitle(Transform root, Camera cam, Sprite rounded)
         {
-            var go = new GameObject("ThoughtSubtitle", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+            var go = new GameObject("ThoughtSubtitle", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
             go.transform.SetParent(root, false);
             var canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = cam;
             canvas.sortingOrder = 100;
+            go.GetComponent<CanvasScaler>().dynamicPixelsPerUnit = 2f;
             var rect = (RectTransform)go.transform;
-            rect.sizeDelta = new Vector2(760f, 170f);
+            rect.sizeDelta = new Vector2(840f, 190f);
             rect.localScale = Vector3.one * 0.001f;
             var lazy = go.AddComponent<LazyFollowHUD>();
             SetFloats(lazy, ("distance", 1.1f), ("heightOffset", -0.3f), ("lateralOffset", 0f), ("followSpeed", 4f), ("rotationSpeed", 4f));
@@ -332,18 +340,23 @@ namespace VRSchool.Editor
             group.interactable = false;
             group.blocksRaycasts = false;
 
-            var background = MakeImage("Background", rect, rounded, new Color(0.02f, 0.02f, 0.04f, 0.72f), 2.5f);
+            var background = MakeImage("Background", rect, rounded, new Color(0.03f, 0.04f, 0.07f, 0.86f), 2.5f);
             Stretch(background);
-            var text = MakeText("Text", rect, Vector2.zero, Vector2.zero, 38, FontStyles.Italic, TextAlignmentOptions.Center);
+            var text = MakeText("Text", rect, Vector2.zero, Vector2.zero, 42, FontStyles.Normal, TextAlignmentOptions.Center);
             Stretch(text.rectTransform);
-            text.rectTransform.offsetMin = new Vector2(30f, 16f);
-            text.rectTransform.offsetMax = new Vector2(-30f, -16f);
+            text.rectTransform.offsetMin = new Vector2(32f, 18f);
+            text.rectTransform.offsetMax = new Vector2(-32f, -18f);
             text.textWrappingMode = TextWrappingModes.Normal;
-            text.color = new Color(0.88f, 0.92f, 1f);
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 32f;
+            text.fontSizeMax = 42f;
+            text.lineSpacing = 6f;
+            text.color = new Color(0.95f, 0.97f, 1f);
             text.text = string.Empty;
 
             var view = go.AddComponent<ThoughtSubtitleView>();
             SetRefs(view, ("canvasGroup", group), ("text", text), ("background", background.GetComponent<Image>()), ("lazyFollow", lazy));
+            SetLayerRecursively(go, UiLayer);
             return view;
         }
 
@@ -374,7 +387,7 @@ namespace VRSchool.Editor
             Stretch(wp);
 
             // Statusbalk
-            ui.clock = MakeText("Clock", screen, Vector2.zero, new Vector2(120f, 30f), 20, FontStyles.Bold, TextAlignmentOptions.Left);
+            ui.clock = MakeText("Clock", screen, Vector2.zero, new Vector2(120f, 30f), 22, FontStyles.Bold, TextAlignmentOptions.Left);
             AnchorTop(ui.clock.rectTransform, new Vector2(34f, -30f), new Vector2(0f, 1f));
             ui.clock.text = "09:41";
 
@@ -382,7 +395,7 @@ namespace VRSchool.Editor
             AnchorTop(island, new Vector2(0f, -30f), new Vector2(0.5f, 1f));
             island.sizeDelta = new Vector2(96f, 28f);
 
-            var net = MakeText("Net", screen, Vector2.zero, new Vector2(60f, 30f), 16, FontStyles.Bold, TextAlignmentOptions.Right);
+            var net = MakeText("Net", screen, Vector2.zero, new Vector2(60f, 30f), 17, FontStyles.Bold, TextAlignmentOptions.Right);
             AnchorTop(net.rectTransform, new Vector2(-92f, -30f), new Vector2(1f, 1f));
             net.text = "5G";
             var batteryOutline = MakeImage("Battery", screen, rounded, new Color(1f, 1f, 1f, 0.85f), 4f);
@@ -394,7 +407,7 @@ namespace VRSchool.Editor
             batteryInner.offsetMax = new Vector2(-9f, -2f);
 
             // Titel
-            var title = MakeText("Title", screen, Vector2.zero, new Vector2(300f, 44f), 34, FontStyles.Bold, TextAlignmentOptions.Left);
+            var title = MakeText("Title", screen, Vector2.zero, new Vector2(300f, 46f), 36, FontStyles.Bold, TextAlignmentOptions.Left);
             AnchorTop(title.rectTransform, new Vector2(26f, -92f), new Vector2(0f, 1f));
             title.text = "Messages";
             var rule = MakeImage("Rule", screen, rounded, new Color(1f, 1f, 1f, 0.12f), 4f);
@@ -437,9 +450,10 @@ namespace VRSchool.Editor
             bvlg.spacing = 3f;
             bvlg.childControlWidth = true; bvlg.childControlHeight = true;
             bvlg.childForceExpandWidth = true; bvlg.childForceExpandHeight = false;
-            var bs = MakeText("Sender", bubble, Vector2.zero, new Vector2(100f, 22f), 16, FontStyles.Bold, TextAlignmentOptions.Left);
-            var bm = MakeText("Message", bubble, Vector2.zero, new Vector2(100f, 40f), 19, FontStyles.Normal, TextAlignmentOptions.TopLeft);
-            bm.color = new Color(0.92f, 0.94f, 0.98f);
+            var bs = MakeText("Sender", bubble, Vector2.zero, new Vector2(100f, 24f), 18, FontStyles.Bold, TextAlignmentOptions.Left);
+            var bm = MakeText("Message", bubble, Vector2.zero, new Vector2(100f, 44f), 22, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+            bm.color = new Color(0.95f, 0.97f, 1f);
+            bm.lineSpacing = 4f;
             bm.textWrappingMode = TextWrappingModes.Normal;
             bs.text = "Sender"; bm.text = "Message";
             ui.bubbleTemplate = row.gameObject;
@@ -485,7 +499,7 @@ namespace VRSchool.Editor
             hlg.childForceExpandWidth = false;
             var body = MakeImage("Body", row, rounded, new Color(0.14f, 0.17f, 0.24f, 0.94f), 3f);
             body.sizeDelta = new Vector2(150f, TypingHeight);
-            ui.typingName = MakeText("Sender", body, Vector2.zero, new Vector2(124f, 22f), 16, FontStyles.Bold, TextAlignmentOptions.Left);
+            ui.typingName = MakeText("Sender", body, Vector2.zero, new Vector2(124f, 24f), 18, FontStyles.Bold, TextAlignmentOptions.Left);
             var nameRect = ui.typingName.rectTransform;
             nameRect.anchorMin = nameRect.anchorMax = nameRect.pivot = new Vector2(0f, 1f);
             nameRect.anchoredPosition = new Vector2(14f, -9f);
@@ -509,29 +523,29 @@ namespace VRSchool.Editor
             var field = MakeImage("InputField", screen, rounded, new Color(0.05f, 0.07f, 0.11f, 0.96f), 3f);
             AnchorBottom(field, new Vector2(14f, InputBottom), new Vector2(0f, 0f), new Vector2(244f, InputHeight));
 
-            var typed = MakeText("InputText", field, Vector2.zero, Vector2.zero, 17, FontStyles.Normal, TextAlignmentOptions.BottomLeft);
+            var typed = MakeText("InputText", field, Vector2.zero, Vector2.zero, 20, FontStyles.Normal, TextAlignmentOptions.BottomLeft);
             Stretch(typed.rectTransform);
             typed.rectTransform.offsetMin = new Vector2(12f, 10f);
             typed.rectTransform.offsetMax = new Vector2(-10f, -8f);
             typed.textWrappingMode = TextWrappingModes.Normal;
             typed.enableAutoSizing = true;
-            typed.fontSizeMin = 13f;
-            typed.fontSizeMax = 18f;
+            typed.fontSizeMin = 15f;
+            typed.fontSizeMax = 21f;
             typed.text = string.Empty;
             ui.inputText = typed;
 
-            var placeholder = MakeText("Placeholder", field, Vector2.zero, Vector2.zero, 18, FontStyles.Italic, TextAlignmentOptions.BottomLeft);
+            var placeholder = MakeText("Placeholder", field, Vector2.zero, Vector2.zero, 20, FontStyles.Italic, TextAlignmentOptions.BottomLeft);
             Stretch(placeholder.rectTransform);
             placeholder.rectTransform.offsetMin = new Vector2(12f, 10f);
             placeholder.rectTransform.offsetMax = new Vector2(-10f, -8f);
-            placeholder.color = new Color(1f, 1f, 1f, 0.35f);
+            placeholder.color = new Color(1f, 1f, 1f, 0.42f);
             placeholder.text = "Message...";
             ui.inputPlaceholder = placeholder.gameObject;
 
             var button = MakeImage("SendButton", screen, rounded, new Color(0.25f, 0.29f, 0.36f, 1f), 2.5f);
             AnchorBottom(button, new Vector2(-12f - 41f, InputBottom + 29f), new Vector2(1f, 0f), new Vector2(82f, 58f));
             button.pivot = new Vector2(0.5f, 0.5f);   // pulseert vanuit het midden
-            var label = MakeText("Label", button, Vector2.zero, Vector2.zero, 22, FontStyles.Bold, TextAlignmentOptions.Center);
+            var label = MakeText("Label", button, Vector2.zero, Vector2.zero, 23, FontStyles.Bold, TextAlignmentOptions.Center);
             Stretch(label.rectTransform);
             label.text = "Send";
 
@@ -553,7 +567,7 @@ namespace VRSchool.Editor
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = 62f;
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
             var back = MakeImage("Background", row, rounded, new Color(0.16f, 0.55f, 0.98f, 0.96f), 3f);
-            var hintText = MakeText("Text", back, Vector2.zero, Vector2.zero, 19, FontStyles.Bold, TextAlignmentOptions.Center);
+            var hintText = MakeText("Text", back, Vector2.zero, Vector2.zero, 21, FontStyles.Bold, TextAlignmentOptions.Center);
             Stretch(hintText.rectTransform);
             hintText.text = "Your turn: press Send\nwith your right hand";
             row.gameObject.SetActive(false);
@@ -680,7 +694,16 @@ namespace VRSchool.Editor
             tmp.color = Color.white;
             tmp.alignment = align;
             tmp.raycastTarget = false;
+            tmp.extraPadding = true;
             return tmp;
+        }
+
+        static void SetLayerRecursively(GameObject go, int layer)
+        {
+            if (go == null) return;
+            go.layer = layer;
+            foreach (Transform child in go.transform)
+                SetLayerRecursively(child.gameObject, layer);
         }
 
         static void Stretch(RectTransform r)

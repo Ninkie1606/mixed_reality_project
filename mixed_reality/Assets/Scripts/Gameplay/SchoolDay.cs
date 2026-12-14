@@ -43,15 +43,15 @@ namespace VRSchool.Gameplay
         public class DayTiming
         {
             [Tooltip("Na de wake-up intro, voor de proloog.")]
-            [Min(0f)] public float afterIntro = 3f;
+            [Min(0f)] public float afterIntro = 1.5f;
             [Tooltip("Na de proloog, voor de wegwijs naar binnen.")]
-            [Min(0f)] public float beforePrologueGoal = 4f;
+            [Min(0f)] public float beforePrologueGoal = 2f;
             [Tooltip("Na binnenkomen, voor het gesprek begint: even rondkijken.")]
-            [Min(0f)] public float afterArrival = 4f;
+            [Min(0f)] public float afterArrival = 1.5f;
             [Tooltip("Na een gesprek, voor de volgende wegwijs: tijd om de omgeving te bekijken.")]
-            [Min(0f)] public float beforeNextGoal = 10f;
-            [Tooltip("Een wegwijs die als gedachte verschijnt, wordt herhaald zolang de speler er niet is. 0 = niet.")]
-            [Min(0f)] public float thoughtReminder = 45f;
+            [Min(0f)] public float beforeNextGoal = 3f;
+            [Tooltip("Zolang de speler er niet is, komt de wegwijs na zoveel seconden terug als gedachte (een agenda-wegwijs zonder tijdstip). 0 = niet.")]
+            [Min(0f)] public float thoughtReminder = 30f;
         }
 
         [Header("Proloog (scène 0)")]
@@ -82,6 +82,13 @@ namespace VRSchool.Gameplay
         BoxCollider[][] areaBoxes;   // per stap alle boxen op het gebiedsobject (parallel aan steps)
 
         public int CurrentIndex => index;
+        /// <summary>Er staat een wegwijs open: de speler moet nog naar <see cref="GoalStep"/> (-1 = naar binnen, de voordeur).</summary>
+        public bool GoalActive { get; private set; }
+        /// <summary>De stap waar de open wegwijs naartoe leidt; -1 = de proloog (naar binnen gaan).</summary>
+        public int GoalStep { get; private set; } = -1;
+        /// <summary>Het gebied van een stap (null als die stap geen gebied heeft).</summary>
+        public BoxCollider GetStepArea(int stepIndex) =>
+            steps != null && stepIndex >= 0 && stepIndex < steps.Length ? steps[stepIndex].area : null;
         public Step Current => index >= 0 && index < steps.Length ? steps[index] : null;
         public bool IsRunning => Current != null;
         public bool IsFinished => index >= steps.Length;
@@ -128,10 +135,25 @@ namespace VRSchool.Gameplay
             {
                 yield return Pause(timing.beforePrologueGoal);
                 if (!begun)
+                {
                     Send(prologueGoal);
+                    GoalStep = -1;
+                    GoalActive = prologueGoal != null && prologueGoal.Length > 0;
+                }
             }
+            var waitedOutside = 0f;
             while (!begun)
+            {
+                // ook buiten: wie na de wegwijs blijft rondhangen, krijgt hem terug als gedachte
+                waitedOutside += Time.deltaTime;
+                if (timing.thoughtReminder > 0f && waitedOutside >= timing.thoughtReminder && !Busy)
+                {
+                    waitedOutside = 0f;
+                    RemindGoal(prologueGoal);
+                }
                 yield return null;
+            }
+            GoalActive = false;
             yield return WaitForConversation();
 
             for (index = 0; index < steps.Length; index++)
@@ -144,7 +166,12 @@ namespace VRSchool.Gameplay
                     Send(step.onStart);
                 }
                 if (step.area != null)
+                {
+                    GoalStep = index;
+                    GoalActive = step.onStart != null && step.onStart.Length > 0;
                     yield return WaitForArrival(index);   // meteen klaar als de speler er al staat
+                    GoalActive = false;
+                }
                 step.onArrived?.Invoke();
                 StepArrived?.Invoke(index);
                 yield return Pause(timing.afterArrival);
@@ -167,20 +194,46 @@ namespace VRSchool.Gameplay
                 if (timing.thoughtReminder > 0f && waited >= timing.thoughtReminder && !Busy)
                 {
                     waited = 0f;
-                    RemindThoughtGoal(steps[stepIndex]);
+                    RemindGoal(steps[stepIndex].onStart);
                 }
                 yield return null;
             }
         }
 
-        // Een wegwijs op de gsm blijft daar staan; een gedachte is weg en wordt daarom herhaald.
-        static void RemindThoughtGoal(Step step)
+        // Herinnering zolang de speler er niet is: een gedachte komt gewoon terug; een agenda-wegwijs komt terug als
+        // gedachte zonder tijdstip (geen extra bubbel in de chat, maar wel zichtbaar wie de gsm niet open heeft).
+        static void RemindGoal(NotificationData[] goal)
         {
-            if (step.onStart == null)
+            if (goal == null)
                 return;
-            foreach (var message in step.onStart)
-                if (message != null && message.kind == MessageKind.Thought)
-                    NotificationManager.Show(message);
+            foreach (var message in goal)
+            {
+                if (message == null)
+                    continue;
+                NotificationManager.Show(message.kind == MessageKind.Thought ? message : AsThought(message));
+            }
+        }
+
+        static readonly System.Collections.Generic.Dictionary<NotificationData, NotificationData> reminders = new();
+        static readonly Color ReminderColor = new(0.6f, 0.75f, 0.95f);   // zelfde kleur als de gedachten
+
+        static NotificationData AsThought(NotificationData goal)
+        {
+            if (reminders.TryGetValue(goal, out var cached) && cached != null)
+                return cached;
+            var text = goal.message ?? "";
+            var dot = text.IndexOf('·');                  // "08:30 · Class in Room A..." -> "Class in Room A..."
+            if (dot >= 0 && dot < 8)
+                text = text.Substring(dot + 1).Trim();
+            var thought = ScriptableObject.CreateInstance<NotificationData>();
+            thought.name = goal.name + "_Herinnering";
+            thought.kind = MessageKind.Thought;
+            thought.sender = "Thought";
+            thought.senderColor = ReminderColor;
+            thought.message = text;
+            thought.displayDuration = Mathf.Clamp(2.5f + text.Length * 0.05f, 3.5f, 6.5f);
+            thought.triggerHaptics = false;
+            return reminders[goal] = thought;
         }
 
         bool PlayerInArea(int stepIndex)

@@ -347,23 +347,25 @@ def icon_joystick(c):
         arrow(f"Joy_arrow{k}", (cx + off[0], cy + off[1]), d, 0.085, RUST)
 
 
-def icon_trigger(c):
+def icon_grip(c):
     x, y = c
     # controller van opzij: ring bovenaan, greep schuin naar onder
     ring = [(x - 0.03 + 0.16 * math.cos(a), y + 0.20 + 0.13 * math.sin(a))
             for a in [2 * math.pi * i / 40 for i in range(40)]]
-    inked_stroke("Trig_ring", ring, 0.055, paint(ASH, GREY), z=0.30, closed=True)
-    inked_stroke("Trig_grip", [(x + 0.03, y + 0.08), (x + 0.13, y - 0.30)], 0.17, paint(GREY, DARK), z=0.31)
-    disc("Trig_button", (x + 0.035, y + 0.03), 0.03, paint(INK, grain=0.1), 0.33)
-    # de trekker (vooraan) in opgedroogd rood
-    inked_stroke("Trig_trigger", [(x - 0.06, y + 0.05), (x - 0.12, y - 0.03), (x - 0.10, y - 0.11)],
-                 0.07, paint(RUST, DRIED), z=0.34)
-    # "klik"-streepjes
-    for k, a in enumerate((150, 185, 220)):
-        r0, r1 = 0.20, 0.30
+    inked_stroke("Grip_ring", ring, 0.055, paint(ASH, GREY), z=0.30, closed=True)
+    inked_stroke("Grip_handle", [(x + 0.03, y + 0.08), (x + 0.13, y - 0.30)], 0.17, paint(GREY, DARK), z=0.31)
+    disc("Grip_face_button", (x + 0.035, y + 0.03), 0.03, paint(INK, grain=0.1), 0.33)
+    # de trekker (vooraan) blijft grijs: deuren en voorwerpen werken met de grip-knop (XRI "select")
+    inked_stroke("Grip_trigger", [(x - 0.06, y + 0.05), (x - 0.12, y - 0.03), (x - 0.10, y - 0.11)],
+                 0.07, paint(GREY, DARK), z=0.34)
+    # de grip-knop (zijkant van de greep, onder de middelvinger) in opgedroogd rood
+    inked_stroke("Grip_button", [(x + 0.10, y - 0.03), (x + 0.15, y - 0.21)], 0.10, paint(RUST, DRIED), z=0.34)
+    # "knijp"-streepjes naast de grip-knop
+    for k, a in enumerate((-35, 0, 35)):
+        r0, r1 = 0.10, 0.20
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        inked_stroke(f"Trig_click{k}", [(x - 0.08 + r0 * ca, y - 0.04 + r0 * sa),
-                                        (x - 0.08 + r1 * ca, y - 0.04 + r1 * sa)],
+        inked_stroke(f"Grip_click{k}", [(x + 0.16 + r0 * ca, y - 0.12 + r0 * sa),
+                                        (x + 0.16 + r1 * ca, y - 0.12 + r1 * sa)],
                      0.03, paint(WHITE), z=0.33, ink=0.015, glow=0.0)
 
 
@@ -432,7 +434,7 @@ def build_design():
     tag("Tag_Read", "nothing else to do", (1.45, 0.88), 0.10, ASH, tilt=-3)
 
     icon_joystick((-1.32, -0.05))
-    icon_trigger((0.0, -0.05))
+    icon_grip((0.0, -0.05))
     icon_phone((1.30, -0.05))
 
     for name, word, cx, tilt in (("Label_Move", "MOVE", -1.32, -2), ("Label_Use", "INTERACT", 0.0, 1),
@@ -442,7 +444,7 @@ def build_design():
                       edge=SOOT)
 
     tag("Sub_Move", "push the joystick", (-1.32, -0.88), 0.11, WHITE, tilt=-3)
-    tag("Sub_Use", "trigger: open doors + use items", (0.0, -0.88), 0.11, WHITE, tilt=1)
+    tag("Sub_Use", "squeeze grip: open doors + grab", (0.0, -0.88), 0.11, WHITE, tilt=1)
     tag("Sub_Phone", "press X for your phone", (1.32, -0.88), 0.11, WHITE, tilt=-2)
 
     # spetters, sommige met een druppel

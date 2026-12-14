@@ -230,6 +230,12 @@ MonoBehaviour:
   openAngle: -95
   speed: 160
   startOpen: 0
+  closeClip: {fileID: 0}
+  lockClip: {fileID: 0}
+  closeVolume: 0.6
+  closePitch: 1
+  lockDelay: 0.25
+  outputGroup: {fileID: 0}
 --- !u!1 &1983533138044055196 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: e19f6888d0d62be4e91ec3997942cb32, type: 3}
@@ -399,3 +405,9 @@ MonoBehaviour:
   openAngle: 95
   speed: 160
   startOpen: 0
+  closeClip: {fileID: 0}
+  lockClip: {fileID: 0}
+  closeVolume: 0.6
+  closePitch: 1
+  lockDelay: 0.25
+  outputGroup: {fileID: 0}

@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace VRSchool.Notifications
 {
     /// <summary>
-    /// Toggelt de 3D-gsm met de X-knop van de linker controller (primaryButton links; in de Editor ook de X-toets).
+    /// Toggelt de 3D-gsm met de X-knop van de linker controller (primaryButton links; in de Editor de F-toets: X opent daar het menu "Controller Actions" van de XR-simulator).
     /// De gsm zweeft boven je linkerhand (valt terug op <see cref="LazyFollowHUD"/> als de hand niet gevonden wordt).
     /// Alle berichten staan in één chat, in de volgorde waarin ze gebeuren; elke bubbel toont de naam van de afzender.
     /// Berichten van anderen staan links, die van de jongen (Noah) rechts; nieuwe bubbels zijn gemarkeerd tot je ze gezien hebt.
@@ -87,6 +87,10 @@ namespace VRSchool.Notifications
         [Tooltip("Optioneel: de linker controller. Leeg = wordt gezocht op naam (Left + Controller/Hand).")]
         [SerializeField] private Transform handAnchor;
         [SerializeField] private Vector3 handWorldOffset = new Vector3(0f, 0.11f, 0f);
+        [Tooltip("Zoveel meter schuift de gsm vanaf de hand naar je ogen toe, zodat de hand van het personage er nooit door of voor zit.")]
+        [SerializeField] private float handTowardCamera = 0.1f;
+        [Tooltip("De gsm komt nooit dichter bij de camera dan dit (anders valt hij weg achter het near clip plane).")]
+        [SerializeField] private float minCameraDistance = 0.25f;
         [SerializeField] private float handFollowSpeed = 18f;
 
         [Header("Instellingen")]
@@ -129,7 +133,7 @@ namespace VRSchool.Notifications
 
             toggleAction = new InputAction("ToggleGSM", InputActionType.Button);
             toggleAction.AddBinding("<XRController>{LeftHand}/primaryButton"); // X op Quest/Touch
-            toggleAction.AddBinding("<Keyboard>/x");                          // editor-test
+            toggleAction.AddBinding("<Keyboard>/f");                          // editor-test (X is van de XR-simulator)
             toggleAction.performed += OnTogglePerformed;
         }
 
@@ -204,14 +208,30 @@ namespace VRSchool.Notifications
             // Boven de linkerhand zweven, scherm naar de speler gericht.
             lazyFollow.enabled = false;
             Transform t = lazyFollow.transform;
-            Vector3 target = hand.position + handWorldOffset;
-            t.position = Vector3.Lerp(t.position, target, 1f - Mathf.Exp(-handFollowSpeed * Time.unscaledDeltaTime));
             Transform c = GetCam();
+            Vector3 target = HandTarget(hand, c);
+            t.position = Vector3.Lerp(t.position, target, 1f - Mathf.Exp(-handFollowSpeed * Time.unscaledDeltaTime));
             if (c != null)
             {
                 Vector3 dir = t.position - c.position;
                 if (dir.sqrMagnitude > 0.0001f) t.rotation = Quaternion.LookRotation(dir, c.up);
             }
+        }
+
+        // Boven de hand, maar een stukje naar de ogen toe: zo staat de gsm tussen de speler en de hand van het
+        // personage (PlayerBody) en kunnen de vingers of de pols er niet door steken of hem afdekken.
+        private Vector3 HandTarget(Transform hand, Transform c)
+        {
+            Vector3 target = hand.position + handWorldOffset;
+            if (c == null) return target;
+
+            Vector3 toCam = c.position - target;
+            float dist = toCam.magnitude;
+            if (dist < 0.0001f) return target;
+            Vector3 dir = toCam / dist;
+
+            float shift = Mathf.Min(handTowardCamera, Mathf.Max(0f, dist - minCameraDistance));
+            return target + dir * shift;
         }
 
         // ------------------------------------------------------------------ aandacht (kijken, dimmen, auto-verbergen, gelezen)

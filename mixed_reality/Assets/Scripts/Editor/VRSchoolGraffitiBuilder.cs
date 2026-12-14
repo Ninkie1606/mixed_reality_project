@@ -117,7 +117,7 @@ namespace VRSchool.Editor
                 Object.DestroyImmediate(old);
 
             // Westmuur = het 4 m-stuk dat langs Z loopt met het kleinste X; de buitenkant is bounds.min.x.
-            var wall = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
+            var wall = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude)
                 .Where(t => t.name == "SM_Build_Wall_4m" && t.parent != null && t.parent.name == "Walls")
                 .Select(t => Bounds(t.gameObject))
                 .Where(b => b.size.z > b.size.x)

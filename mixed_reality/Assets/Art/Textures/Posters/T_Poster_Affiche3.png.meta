@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 47e38b21edf348779edd0015bd9353a8
+TextureImporter:
+  mipmaps:
+    enableMipMap: 1
+  textureSettings:
+    filterMode: 2
+    aniso: 8
+    wrapU: 1
+    wrapV: 1
+  maxTextureSize: 2048
+  textureType: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

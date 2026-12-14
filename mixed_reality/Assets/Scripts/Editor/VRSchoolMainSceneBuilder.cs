@@ -162,7 +162,7 @@ namespace VRSchool.Editor
              RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) = fog;
 
             rig.transform.SetParent(player, true);
-            // Start midden op het plein (bestrating x -8..8, z 8..16), kijkend naar de ingang; WakeUpIntro speelt daar.
+            // Start voor het plein (bestrating x -8..8, z 8..16), kijkend naar de ingang; WakeUpIntro speelt daar.
             rig.transform.SetPositionAndRotation(StartPosition, Quaternion.identity);
 
             var site = VRSchoolRoomSync.InstantiateRoomPrefab(
@@ -186,7 +186,8 @@ namespace VRSchool.Editor
             log.AppendLine($"Buitenkant uit PF_Room_Entrance_01 gekoppeld ({deactivated} 4m-gevelstukken gedeactiveerd, blinde module op x = {GraffitiModuleX})");
         }
 
-        static readonly Vector3 StartPosition = new Vector3(0f, 0f, 12f);
+        // 14 m voor de gevel (de voordeur op z = 16): de speler ziet eerst het gebouw en de graffiti, en loopt er dan naartoe.
+        static readonly Vector3 StartPosition = new Vector3(0f, 0f, 2f);
 
         const string BlankFacade = "SM_Out_Facade_4m_Blank";
         const float GraffitiModuleX = -6f;   // module x -8..-4, direct links van de ingang

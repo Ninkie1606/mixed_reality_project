@@ -21,7 +21,7 @@ namespace VRSchool.Interaction
         const float MinDoorHeight = 1.6f;     // kastjes en lockers zijn ook SwingDoors: alleen echte deuren
         const float ShowDistance = 2.0f;      // horizontale afstand camera - deur
         const float LingerSeconds = 1.2f;     // eerst even blijven staan: wie gewoon doorloopt, krijgt geen tekst
-        const float FadeSpeed = 2.5f;
+        const float FadeSeconds = 0.9f;       // zelfde zachte fade als de gedachte-ondertitel (ThoughtSubtitleView)
         const float AboveEyes = 0.08f;        // net boven ooghoogte: de gedachte-ondertitel staat eronder, ze botsen niet
         const float TowardPlayer = 0.75f;     // ruim voor de deur, zodat grepen en deurbladen de tekst niet doorsnijden
         const float MinFromEyes = 0.55f;      // nooit te dicht op het gezicht
@@ -166,7 +166,7 @@ namespace VRSchool.Interaction
 
         void Fade(float target)
         {
-            var next = Mathf.MoveTowards(alpha, target, FadeSpeed * Time.deltaTime);
+            var next = Mathf.MoveTowards(alpha, target, Time.deltaTime / FadeSeconds);
             if (Mathf.Approximately(next, alpha) && text.gameObject.activeSelf == next > 0f)
                 return;
             alpha = next;

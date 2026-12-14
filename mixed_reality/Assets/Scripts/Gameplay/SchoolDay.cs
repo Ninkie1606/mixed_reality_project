@@ -43,15 +43,15 @@ namespace VRSchool.Gameplay
         public class DayTiming
         {
             [Tooltip("Na de wake-up intro, voor de proloog.")]
-            [Min(0f)] public float afterIntro = 3f;
+            [Min(0f)] public float afterIntro = 1.5f;
             [Tooltip("Na de proloog, voor de wegwijs naar binnen.")]
-            [Min(0f)] public float beforePrologueGoal = 4f;
+            [Min(0f)] public float beforePrologueGoal = 2f;
             [Tooltip("Na binnenkomen, voor het gesprek begint: even rondkijken.")]
-            [Min(0f)] public float afterArrival = 4f;
+            [Min(0f)] public float afterArrival = 1.5f;
             [Tooltip("Na een gesprek, voor de volgende wegwijs: tijd om de omgeving te bekijken.")]
-            [Min(0f)] public float beforeNextGoal = 10f;
+            [Min(0f)] public float beforeNextGoal = 3f;
             [Tooltip("Zolang de speler er niet is, komt de wegwijs na zoveel seconden terug als gedachte (een agenda-wegwijs zonder tijdstip). 0 = niet.")]
-            [Min(0f)] public float thoughtReminder = 45f;
+            [Min(0f)] public float thoughtReminder = 30f;
         }
 
         [Header("Proloog (scène 0)")]

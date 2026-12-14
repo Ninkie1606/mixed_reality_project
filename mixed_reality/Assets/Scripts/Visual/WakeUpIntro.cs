@@ -46,11 +46,11 @@ namespace VRSchool.Visual
         [Tooltip("Tekst komt naar voren (fade + schaal).")]
         [SerializeField] float textIn = 1.2f;
         [Tooltip("Tekst staat stil, wekker op vol volume.")]
-        [SerializeField] float textHold = 10f;
+        [SerializeField] float textHold = 6f;
         [Tooltip("Tekst verdwijnt.")]
         [SerializeField] float textOut = 0.8f;
         [Tooltip("Wekker sterft uit terwijl het beeld opklaart tot normaal licht.")]
-        [SerializeField] float wakeFade = 3.5f;
+        [SerializeField] float wakeFade = 2.5f;
 
         [Header("Weergave")]
         [Tooltip("Afstand van het blackout-vlak tot de camera (m); wordt minstens near clip + 0,05.")]

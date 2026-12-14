@@ -91588,9 +91588,9 @@ MonoBehaviour:
   outputGroup: {fileID: -6961950408339525065, guid: 0551754bb3367455599718fe75e77fe9, type: 2}
   blackBeforeText: 0.6
   textIn: 1.2
-  textHold: 10
+  textHold: 6
   textOut: 0.8
-  wakeFade: 3.5
+  wakeFade: 2.5
   planeDistance: 0.5
   waitForStartSignal: 1
 --- !u!4 &706674513
@@ -207892,19 +207892,19 @@ MonoBehaviour:
   gsm: {fileID: 1667386839}
   subtitle: {fileID: 721123981}
   timing:
-    readBaseSeconds: 3.5
-    readSecondsPerChar: 0.085
-    minReadSeconds: 5.5
-    gapBetweenMessages: 4
-    pauseBeforeTyping: 2.5
-    typeSecondsPerChar: 0.13
-    doubtBeforeDelete: 4
-    deleteSecondsPerChar: 0.07
-    pauseBeforeSend: 2
-    pauseAfterTyping: 3.2
-    minDotsSeconds: 3
-    maxDotsSeconds: 6
-    dotsSecondsPerChar: 0.065
+    readBaseSeconds: 1.5
+    readSecondsPerChar: 0.05
+    minReadSeconds: 3
+    gapBetweenMessages: 1
+    pauseBeforeTyping: 1
+    typeSecondsPerChar: 0.06
+    doubtBeforeDelete: 1.5
+    deleteSecondsPerChar: 0.03
+    pauseBeforeSend: 1
+    pauseAfterTyping: 1
+    minDotsSeconds: 1.5
+    maxDotsSeconds: 3
+    dotsSecondsPerChar: 0.04
   voiceOverAudio: {fileID: 1667386841}
   testNotification: {fileID: 0}
 --- !u!82 &1667386841
@@ -238277,11 +238277,11 @@ MonoBehaviour:
         m_Calls: []
   beginOnStart: 0
   timing:
-    afterIntro: 3
-    beforePrologueGoal: 4
-    afterArrival: 4
-    beforeNextGoal: 10
-    thoughtReminder: 45
+    afterIntro: 1.5
+    beforePrologueGoal: 2
+    afterArrival: 1.5
+    beforeNextGoal: 3
+    thoughtReminder: 30
   onPrologueStarted:
     m_PersistentCalls:
       m_Calls: []

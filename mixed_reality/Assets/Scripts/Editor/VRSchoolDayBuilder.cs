@@ -59,7 +59,7 @@ namespace VRSchool.Editor
             });
             SetArray(so.FindProperty("prologueGoal"), new Object[]
             {
-                Goal("0_Agenda_Binnen", "08:25 · School starts soon, head inside"),                      // 0.10
+                Goal("0_Agenda_Binnen", "08:25 · School starts soon. Go in through the front doors"),                      // 0.10
             });
 
             var steps = so.FindProperty("steps");
@@ -81,7 +81,7 @@ namespace VRSchool.Editor
 
             // Scène 2: het klaslokaal
             SetStep(steps.GetArrayElementAtIndex(1), "Klas",
-                new Object[] { Goal("1_Agenda_Les", "08:30 · Class in Room A") },                        // 1.6
+                new Object[] { Goal("1_Agenda_Les", "08:30 · Class in Room A: turn left in the hallway") },                        // 1.6
                 // heel lokaal A
                 Area(areas, "Area_Klas", new Vector3(-6.1f, 0f, 20.9f), new Vector2(7.4f, 9.4f)),
                 new Object[]
@@ -96,7 +96,7 @@ namespace VRSchool.Editor
 
             // Scène 3: middagpauze in de refter
             SetStep(steps.GetArrayElementAtIndex(2), "Eetzaal",
-                new Object[] { Goal("3_Agenda_Middag", "12:05 · Lunch break, cafeteria") },              // 3.1
+                new Object[] { Goal("3_Agenda_Middag", "12:05 · Lunch in the cafeteria, across the hallway") },              // 3.1
                 // de hele eetzaal
                 Area(areas, "Area_Eetzaal", new Vector3(-10.9f, 0f, 36.3f), new Vector2(9.6f, 11.4f)),
                 new Object[]
@@ -113,7 +113,7 @@ namespace VRSchool.Editor
 
             // Scène 4: de toiletten
             SetStep(steps.GetArrayElementAtIndex(3), "Toilet",
-                new Object[] { Thought("4_Gedachte_Weg", "I need to get away for a bit. To the restrooms.") }, // 4.1
+                new Object[] { Thought("4_Gedachte_Weg", "I need to get away for a bit. The restrooms, next to the cafeteria.") }, // 4.1
                 // het hele toiletlokaal
                 Area(areas, "Area_Toiletten", new Vector3(-3.0f, 0f, 36.3f), new Vector2(5.2f, 11.4f)),
                 new Object[]
@@ -129,7 +129,7 @@ namespace VRSchool.Editor
 
             // Scène 5: de gang zonder uitgang; de speler loopt de eindeloze gang in. Bij 5.7 drukt de speler zelf op Send
             SetStep(steps.GetArrayElementAtIndex(4), FinalStep,
-                new Object[] { Goal("5_Agenda_Einde", "15:40 · School's out, walk to the far end of the hallway") }, // 5.1
+                new Object[] { Goal("5_Agenda_Einde", "15:40 · School's out. Walk past the library to the end of the hallway") }, // 5.1
                 // ingang van de eindeloze gang (x 16..32)
                 Area(areas, "Area_Gang", new Vector3(24.0f, 0f, 28.1f), new Vector2(16.0f, 4.2f)),
                 new Object[]

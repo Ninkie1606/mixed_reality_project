@@ -40,12 +40,12 @@ Samengevoegd uit:
 
 | Scène | Plaats | Wat willen we tonen | Wegwijs |
 |---|---|---|---|
-| 0 | Schoolpoort | Opzien tegen de schooldag | 08:25 · School starts soon, head inside |
-| 1 | Schoolgang | Vermoeidheid, gebrek aan energie | 08:30 · Class in Room A (na het gesprek) |
+| 0 | Schoolpoort | Opzien tegen de schooldag | 08:25 · School starts soon. Go in through the front doors |
+| 1 | Schoolgang | Vermoeidheid, gebrek aan energie | 08:30 · Class in Room A: turn left in the hallway (na het gesprek) |
 | 2 | Klaslokaal A | Concentratieproblemen, minder zelfvertrouwen | geen (zie scène 1) |
-| 3 | Eetzaal (refter) | Sociale terugtrekking, eenzaamheid | 12:05 · Lunch break, cafeteria |
-| 4 | Toilet | Somberheid, moeite om gevoelens te uiten | "I need to get away for a bit. To the restrooms." |
-| 5 | Schoolgang | Verlies van interesse; eerste stap naar steun | 15:40 · School's out, walk to the far end of the hallway |
+| 3 | Eetzaal (refter) | Sociale terugtrekking, eenzaamheid | 12:05 · Lunch in the cafeteria, across the hallway |
+| 4 | Toilet | Somberheid, moeite om gevoelens te uiten | "I need to get away for a bit. The restrooms, next to the cafeteria." |
+| 5 | Schoolgang | Verlies van interesse; eerste stap naar steun | 15:40 · School's out. Walk past the library to the end of the hallway |
 
 ---
 
@@ -71,7 +71,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 | 0.8 | Gewist | Noah | not me | Ja |
 | 0.9 | Antwoord | Noah | 😂 | Ja |
 | 0.10 | Actie | | Hij haalt diep adem en wandelt door de poort. (de speler loopt zelf naar binnen) | Ja |
-| 0.11 | **Wegwijs** | Calendar | 08:25 · School starts soon, head inside | Ja |
+| 0.11 | **Wegwijs** | Calendar | 08:25 · School starts soon. Go in through the front doors | Ja |
 
 ---
 
@@ -88,7 +88,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 | 1.3 | Gewist | Noah | I barely slept | Ja |
 | 1.4 | Antwoord | Noah | Yes mom, I'll be fine. | Ja |
 | 1.5 | Bericht | Lucas | Bro, where are you? We're already at school. | Ja |
-| 1.6 | **Wegwijs** | Calendar | 08:30 · Class in Room A | Ja |
+| 1.6 | **Wegwijs** | Calendar | 08:30 · Class in Room A: turn left in the hallway | Ja |
 
 ---
 
@@ -116,7 +116,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
-| 3.1 | **Wegwijs** | Calendar | 12:05 · Lunch break, cafeteria | Ja |
+| 3.1 | **Wegwijs** | Calendar | 12:05 · Lunch in the cafeteria, across the hallway | Ja |
 | 3.2 | Bericht | Lucas | Come sit with us? | Ja |
 | 3.3 | Bericht | Lucas | You've been kind of different lately. Is something up? | Ja |
 | 3.4 | Antwoord | Noah | Nah, just tired. | Ja |
@@ -134,7 +134,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
-| 4.1 | **Wegwijs** | Noah (gedachte) | I need to get away for a bit. To the restrooms. | Ja |
+| 4.1 | **Wegwijs** | Noah (gedachte) | I need to get away for a bit. The restrooms, next to the cafeteria. | Ja |
 | 4.2 | Bericht | Mom | How's school going, sweetie? | Ja |
 | 4.3 | Antwoord | Noah | It's okay. Just a long day. | Ja |
 | 4.4 | Bericht | Mom | You've been so quiet lately. Is something bothering you? | Ja |
@@ -151,7 +151,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
-| 5.1 | **Wegwijs** | Calendar | 15:40 · School's out, walk to the far end of the hallway | Ja |
+| 5.1 | **Wegwijs** | Calendar | 15:40 · School's out. Walk past the library to the end of the hallway | Ja |
 | 5.2 | Bericht | Lucas | Are you coming to play football later? | Ja |
 | 5.3 | Antwoord | Noah | Nah, sorry man, I'm not really up for it right now. | Ja |
 | 5.4 | Bericht | Lucas | You always say no these days. We miss you, man. | Ja |
@@ -215,7 +215,8 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 - Weggaan is geen trigger: een begonnen gesprek loopt gewoon af.
 - Na het gesprek en een rustige pauze verschijnt de volgende wegwijs.
 - Alleen de ruimte van de huidige scène telt. Een volgende ruimte te vroeg binnengaan slaat niets over. Staat de speler er al wanneer die scène aan de beurt is, dan begint ze daar na de wegwijs.
-- De wegwijs 4.1 is een gedachte en wordt herhaald zolang de speler niet in de toiletten is.
+- Elke wegwijs komt na 45 s terug als gedachte zolang de speler er nog niet is (ook 0.11 buiten). Een agenda-wegwijs komt terug zonder tijdstip, bv. "Class in Room A: turn left in the hallway"; er komt geen extra bubbel in de chat. Instelbaar met `thoughtReminder` op `Systems/SchoolDay`.
+- **Deur-tutorial:** zolang de speler nog geen deur geopend heeft, verschijnt bij een gesloten deur waar hij even voor blijft staan: "Squeeze the GRIP button to open the door" (`DoorHint`, zet zichzelf in de scene). Na de eerste geopende deur verdwijnt de hint voorgoed. Deuren en voorwerpen werken met de **grip**-knop (XRI select), niet met de trigger; de graffiti met de besturing zegt nu ook "squeeze grip: open doors + grab".
 - Gaan zitten en de aandacht bij de les houden zijn nog niet gebouwd.
 
 ---
@@ -310,7 +311,9 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 - [x] **Wegwijs:** scène 0 heeft er nu een (0.11). De volgende aanwijzing komt na het gesprek en een rustige pauze.
 - [x] **Naambordjes:** de bordjes boven de deuren zijn vertaald (Office, Room A, Room B, Staff room, Cafeteria, Restrooms, Library, Computer lab).
 - [x] **Toiletdeur op slot:** de gang gaat pas op slot wanneer de speler in scène 5 de eindeloze gang binnenkomt, niet meer na de toiletstap.
-- [x] **Wegwijs 5.1:** aangepast naar "School's out, walk to the far end of the hallway".
+- [x] **Wegwijs 5.1:** aangepast naar "School's out. Walk past the library to the end of the hallway".
+- [x] **Wegwijs met richting:** alle wegwijzers zeggen nu waar de ruimte ligt (feedback 14-12: "duidelijker waar je naartoe moet").
+- [x] **Deurknop:** de graffiti noemde de trigger, maar deuren werken met de grip-knop; graffiti aangepast + deur-hint (feedback 14-12).
 - [ ] **Nederlandse tekst in de omgeving:** het infoscherm in de gang, affiche 1 en 5 en de krabbels in de toiletten zijn nog Nederlands, terwijl de berichten Engels zijn. Het infoscherm noemt ook "Lokaal A" en "Refter", de naambordjes "Room A" en "Cafeteria".
 - [ ] **Schoolbel (0.1):** er is nog geen geluid; nu een stille pauze.
 - [ ] **Projectconcept:** [projectconcept_vr_experience_depressie.md](projectconcept_vr_experience_depressie.md) beschrijft een ander verloop (veranderend doolhof, zwarte ruimte, lichtpunten, eindquote). Dat is hier niet samengevoegd. Beslissen of en hoe het bij deze schooldag past.

@@ -18,8 +18,8 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Calendar
   senderColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
-  message: "08:30 \u00b7 Class in Room A"
-  displayDuration: 3.65
+  message: "08:30 \u00b7 Class in Room A: turn left in the hallway"
+  displayDuration: 4.95
   notificationSound: {fileID: 0}
   triggerHaptics: 1
   hapticAmplitude: 0.4

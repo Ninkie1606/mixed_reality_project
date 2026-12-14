@@ -75,9 +75,6 @@ namespace VRSchool.Visual
         /// <summary>Start de ontwaak-intro wanneer deze op het Main Menu wacht.</summary>
         public void Begin() => externalStartTriggered = true;
 
-        /// <summary>Waar zolang het beeld volledig zwart is.</summary>
-        public bool Covering => blackGroup != null && blackGroup.alpha >= 0.99f;
-
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
         {
@@ -108,10 +105,6 @@ namespace VRSchool.Visual
 
             // De XR-camera kan een frame later actief worden.
             while ((cam = FindCamera()) == null)
-                yield return null;
-
-            // Eerst het hoofdmenu (StoryFlow); de intro begint pas na Start.
-            while (VRSchool.Gameplay.StoryFlow.MenuOpen)
                 yield return null;
 
             BuildOverlay();

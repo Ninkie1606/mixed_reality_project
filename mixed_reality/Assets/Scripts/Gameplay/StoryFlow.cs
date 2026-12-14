@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using Unity.XR.CoreUtils;
 using UnityEngine;
@@ -8,18 +7,16 @@ using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
-using VRSchool.Visual;
 
 namespace VRSchool.Gameplay
 {
     /// <summary>
-    /// De verhaalflow rond de schooldag: hoofdmenu → wake-up intro → schooldag (SchoolDay) → eindscherm.
+    /// Het einde van de schooldag: na het laatste gesprek (SchoolDay.DayCompleted) een rustige pauze, dan faden beeld
+    /// en geluid weg en volgt de eindtekst met Play again en Quit. Het hoofdmenu zelf is MainMenuController (Sam).
     ///
-    /// Menu en eindscherm staan in een zwarte leegte: de XR-rig gaat tijdelijk ver onder de school staan, de camera
-    /// wist naar zwart en lopen staat uit. Zo blijven handen, stralen en knoppen zichtbaar maar is de school weg.
-    /// Na Start gaat de rig terug naar zijn beginplek zodra de intro het beeld zwart heeft.
-    /// Na de dag: een rustige pauze, beeld en geluid faden weg, daarna de eindtekst met Play again en Quit.
-    /// Play again laadt Main opnieuw en slaat het menu dan over.
+    /// Het eindscherm staat in een zwarte leegte: de XR-rig gaat ver onder de school staan, de camera wist naar zwart
+    /// en lopen staat uit. Zo blijven handen, stralen en knoppen zichtbaar maar is de school weg.
+    /// Play again laadt Main opnieuw (met het hoofdmenu).
     ///
     /// Staat er geen StoryFlow in de Main-scene, dan maakt de bootstrap er zelf een met de standaardwaarden
     /// (zoals bij WakeUpIntro: Main wordt door VRSchoolMainSceneBuilder opnieuw gegenereerd).
@@ -28,14 +25,6 @@ namespace VRSchool.Gameplay
     {
         const string MainSceneName = "Main";
         static readonly Vector3 VoidOffset = new(0f, -500f, 0f);
-
-        [Header("Menu")]
-        [SerializeField] bool showMenu = true;
-        [SerializeField] string title = "One School Day";
-        [SerializeField, TextArea(2, 6)] string menuText =
-            "A VR experience about depression, seen through the eyes of Noah.\n\n" +
-            "<size=80%><alpha=#B0>This experience deals with depression and low mood. " +
-            "You can stop at any time by taking off the headset.</size>";
 
         [Header("Einde")]
         [Tooltip("Na het laatste bericht, voor het beeld wegfadet: tijd om het te lezen.")]
@@ -51,18 +40,9 @@ namespace VRSchool.Gameplay
             "<size=80%><alpha=#B0>Need someone to talk to? (Belgium)\n" +
             "Awel 102  ·  Tele-Onthaal 106  ·  Zelfmoordlijn 1813</size>";
 
-        /// <summary>Waar zolang het menu open is; de WakeUpIntro wacht hierop.</summary>
-        public static bool MenuOpen { get; private set; }
-
-        static bool skipMenuOnce;
-
         Camera cam;
         XROrigin origin;
         bool inVoid;
-        CameraClearFlags savedClear;
-        Color savedBackground;
-        float savedFar;
-        readonly List<LocomotionProvider> frozen = new();
         GameObject panel;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -80,17 +60,11 @@ namespace VRSchool.Gameplay
             foreach (var root in scene.GetRootGameObjects())
                 if ((flow = root.GetComponentInChildren<StoryFlow>(true)) != null)
                     break;
-            if (flow == null)
-            {
-                var go = new GameObject("StoryFlow");
-                SceneManager.MoveGameObjectToScene(go, scene);
-                flow = go.AddComponent<StoryFlow>();
-            }
-            // Meteen zetten, voor enige Start: de intro mag niet beginnen terwijl het menu nog moet komen.
-            MenuOpen = flow.showMenu && !skipMenuOnce;
-            skipMenuOnce = false;
-            if (MenuOpen)
-                AudioListener.volume = 0f;   // al voor het eerste frame: de ambience mag niet even te horen zijn
+            if (flow != null)
+                return;
+            var go = new GameObject("StoryFlow");
+            SceneManager.MoveGameObjectToScene(go, scene);
+            go.AddComponent<StoryFlow>();
         }
 
         void Start() => StartCoroutine(Run());
@@ -101,48 +75,11 @@ namespace VRSchool.Gameplay
                 yield return null;
             origin = FindAnyObjectByType<XROrigin>();
 
-            if (MenuOpen)
-                yield return Menu();
-
             var day = FindAnyObjectByType<SchoolDay>();
             if (day != null)
                 day.DayCompleted += () => StartCoroutine(Ending());
             else
                 Debug.LogWarning("StoryFlow: geen SchoolDay in de scene, er komt geen eindscherm.");
-        }
-
-        // ------------------------------------------------------------------ menu
-
-        IEnumerator Menu()
-        {
-            EnterVoid();
-            AudioListener.volume = 0f;   // de school (ambience) is nog niet te horen
-
-            // Het paneel komt op ooghoogte: wacht tot het hoofd getrackt wordt (de eerste frames staat de camera
-            // nog op de vloer van de rig), maximaal 2 s.
-            for (var t = 0f; t < 2f && cam.transform.localPosition.sqrMagnitude < 0.0001f; t += Time.unscaledDeltaTime)
-                yield return null;
-
-            var start = false;
-            BuildPanel(title, menuText, ("Start", Key.Enter, () => start = true), ("Quit", Key.None, Quit));
-            while (!start)
-                yield return null;
-
-            Destroy(panel);
-            MenuOpen = false;
-
-            // Pas terug naar de school als de intro het beeld zwart heeft, anders flitst de school even in beeld.
-            var waited = 0f;
-            while (waited < 2f)
-            {
-                var intro = FindAnyObjectByType<WakeUpIntro>();
-                if (intro == null || intro.Covering)
-                    break;
-                waited += Time.unscaledDeltaTime;
-                yield return null;
-            }
-            ExitVoid();
-            AudioListener.volume = 1f;
         }
 
         // ------------------------------------------------------------------ einde
@@ -182,7 +119,6 @@ namespace VRSchool.Gameplay
 
         static void PlayAgain()
         {
-            skipMenuOnce = true;
             AudioListener.volume = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
@@ -204,39 +140,15 @@ namespace VRSchool.Gameplay
                 return;
             inVoid = true;
 
-            savedClear = cam.clearFlags;
-            savedBackground = cam.backgroundColor;
-            savedFar = cam.farClipPlane;
+            // Geen herstel nodig: na het eindscherm volgt alleen nog Play again (scene opnieuw) of Quit.
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
             // De school ligt 500 m hoger en de far clip is 1000 m: wie omhoog kijkt zag de school (grijs door de mist).
-            cam.farClipPlane = Mathf.Min(savedFar, 50f);
+            cam.farClipPlane = Mathf.Min(cam.farClipPlane, 50f);
 
-            frozen.Clear();
             foreach (var provider in FindObjectsByType<LocomotionProvider>(FindObjectsInactive.Exclude))
-            {
-                if (!provider.enabled)
-                    continue;
                 provider.enabled = false;
-                frozen.Add(provider);
-            }
             MoveRig(VoidOffset);
-        }
-
-        void ExitVoid()
-        {
-            if (!inVoid)
-                return;
-            inVoid = false;
-
-            MoveRig(-VoidOffset);
-            cam.clearFlags = savedClear;
-            cam.backgroundColor = savedBackground;
-            cam.farClipPlane = savedFar;
-            foreach (var provider in frozen)
-                if (provider != null)
-                    provider.enabled = true;
-            frozen.Clear();
         }
 
         void MoveRig(Vector3 offset)
@@ -372,8 +284,6 @@ namespace VRSchool.Gameplay
         {
             // AudioListener.volume is statisch en overleeft de scene: altijd terugzetten.
             AudioListener.volume = 1f;
-            if (MenuOpen)
-                MenuOpen = false;
         }
     }
 }

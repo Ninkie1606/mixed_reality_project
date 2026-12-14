@@ -27,13 +27,16 @@ namespace VRSchool.Notifications
 
         [Header("Animatie-instellingen")]
         [Tooltip("Duur van de in- en uitfade in seconden")]
-        [SerializeField] private float fadeDuration = 0.35f;
+        [SerializeField] private float fadeDuration = 0.55f;
 
         [Tooltip("Verticale verschuiving in pixels tijdens de slide-animatie")]
         [SerializeField] private float slideOffset = 25f;
 
         private LazyFollowHUD lazyFollow;
         private Vector2 originalAnchoredPosition;
+
+        /// <summary>Waar zolang de notificatiebanner zichtbaar is (alpha > 0).</summary>
+        public bool IsVisible => isActiveAndEnabled && canvasGroup != null && canvasGroup.alpha > 0.005f;
 
         private void Awake()
         {

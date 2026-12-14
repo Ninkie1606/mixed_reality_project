@@ -187,6 +187,8 @@ namespace VRSchool.Editor
             so.FindProperty("wakeUpIntro").objectReferenceValue = wakeUpIntro;
             so.ApplyModifiedPropertiesWithoutUndo();
 
+            SetLayerRecursively(menuGo, 5); // UI-laag: blijft scherp na URP Post-Processing (Depth of Field)
+
             log.AppendLine($"MainMenu geplaatst voor StartPosition (Event Camera = {(cam != null ? cam.name : "geen")}, WakeUpIntro wacht op Start).");
         }
 
@@ -295,7 +297,16 @@ namespace VRSchool.Editor
             tmp.color = color;
             tmp.alignment = align;
             tmp.raycastTarget = false;
+            tmp.extraPadding = true;
             return tmp;
+        }
+
+        static void SetLayerRecursively(GameObject go, int layer)
+        {
+            if (go == null) return;
+            go.layer = layer;
+            foreach (Transform child in go.transform)
+                SetLayerRecursively(child.gameObject, layer);
         }
 
         static void Stretch(RectTransform r)

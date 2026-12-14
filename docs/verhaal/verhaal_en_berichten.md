@@ -179,7 +179,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 | **Bediening** | Het typen gebeurt automatisch. Is de gsm dicht, dan gaat hij vanzelf open en blijft hij open tot het typen klaar is. |
 | **Belangrijke keuze** | Bij het eerlijke bericht (5.7) drukt de speler zelf op Send: de knop aanraken met de rechterhand, of aanwijzen en trigger of grip. Er is geen tijdslimiet. In de Editor werkt ook de Enter-toets. |
 | **Gedachten** | Zwevende ondertitel, los van de gsm (ook 4.1). |
-| **Tempo** | Bewust rustig, zodat alles gelezen kan worden en er tijd is om rond te kijken. Instelbaar in de Inspector: `Systems/GSM_HUD` > Notification Manager (binnen een gesprek) en `Systems/SchoolDay` (pauzes tussen de scènes). |
+| **Tempo** | Afgesteld op een experience van ongeveer **8 minuten** (14-12). Leestijd = 1,5 s + 0,05 s per teken (minstens 3 s), 1 s rust tussen teksten, sneller typen en wissen; korte pauzes tussen de scènes (3 s voor een wegwijs, 1,5 s na aankomst) en een kortere intro. Gesprekken duren ongeveer: scène 0 0,8 min, scène 1 0,5 min, scène 2 0,6 min, scène 3 0,7 min, scène 4 0,7 min, scène 5 1,3 min; samen met wandelen, menu, intro en eindscherm ~8 min. Voice-overs bepalen de ondergrens van hun tekst. Instelbaar in de Inspector: `Systems/GSM_HUD` > Notification Manager (binnen een gesprek) en `Systems/SchoolDay` (pauzes tussen de scènes). |
 | **Emoji** | Het lettertype heeft geen emoji; ❤️, 😂 en 😅 komen uit Twemoji (CC-BY 4.0, vermelding in `README.md`). Een nieuwe emoji moet worden toegevoegd in `VRSchoolEmojiSetup.cs` en `EmojiText.cs`. |
 
 De kern van het verhaal: de jongen verstopt zich achter korte antwoorden en wist wat hij echt wil zeggen, tot hij in scène 5 eerlijk is.
@@ -215,7 +215,7 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 - Weggaan is geen trigger: een begonnen gesprek loopt gewoon af.
 - Na het gesprek en een rustige pauze verschijnt de volgende wegwijs.
 - Alleen de ruimte van de huidige scène telt. Een volgende ruimte te vroeg binnengaan slaat niets over. Staat de speler er al wanneer die scène aan de beurt is, dan begint ze daar na de wegwijs.
-- Elke wegwijs komt na 45 s terug als gedachte zolang de speler er nog niet is (ook 0.11 buiten). Een agenda-wegwijs komt terug zonder tijdstip, bv. "Class in Room A: turn left in the hallway"; er komt geen extra bubbel in de chat. Instelbaar met `thoughtReminder` op `Systems/SchoolDay`.
+- Elke wegwijs komt na 30 s terug als gedachte zolang de speler er nog niet is (ook 0.11 buiten). Een agenda-wegwijs komt terug zonder tijdstip, bv. "Class in Room A: turn left in the hallway"; er komt geen extra bubbel in de chat. Instelbaar met `thoughtReminder` op `Systems/SchoolDay`.
 - **Deur-tutorial:** zolang de speler nog geen deur geopend heeft, verschijnt bij een gesloten deur waar hij even voor blijft staan: "Squeeze the GRIP button to open the door" (`DoorHint`, zet zichzelf in de scene). Na de eerste geopende deur verdwijnt de hint voorgoed. Deuren en voorwerpen werken met de **grip**-knop (XRI select), niet met de trigger; de graffiti met de besturing zegt nu ook "squeeze grip: open doors + grab".
 - Gaan zitten en de aandacht bij de les houden zijn nog niet gebouwd.
 
@@ -223,7 +223,7 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 
 ## 7. Affiches
 
-Affiche 1 en affiche 5 hangen in de gang, met de Nederlandse tekst. De andere zijn nog niet in het spel.
+Affiche 1 en affiche 5 hangen in de gang, in het Engels. De andere zijn nog niet in het spel. Hieronder staat de oorspronkelijke Nederlandse tekst.
 
 ### Affiche 1: De lege schoolgang
 *Thema: vermoeidheid en een gebrek aan energie*
@@ -314,6 +314,7 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 - [x] **Wegwijs 5.1:** aangepast naar "School's out. Walk past the library to the end of the hallway".
 - [x] **Wegwijs met richting:** alle wegwijzers zeggen nu waar de ruimte ligt (feedback 14-12: "duidelijker waar je naartoe moet").
 - [x] **Deurknop:** de graffiti noemde de trigger, maar deuren werken met de grip-knop; graffiti aangepast + deur-hint (feedback 14-12).
-- [ ] **Nederlandse tekst in de omgeving:** het infoscherm in de gang, affiche 1 en 5 en de krabbels in de toiletten zijn nog Nederlands, terwijl de berichten Engels zijn. Het infoscherm noemt ook "Lokaal A" en "Refter", de naambordjes "Room A" en "Cafeteria".
+- [x] **Nederlandse tekst in de omgeving:** nagekeken op 14-12: het infoscherm ("Room A", "Cafeteria"), affiche 1 en 5 en de krabbels in de toiletten zijn Engels, net als de berichten en de naambordjes.
+- [x] **Leesbaarheid en tempo (feedback 14-12):** tekst scherper, geen wazigheid door scherptediepte, trager leestempo (Sam). Nagekeken in de simulator: gedachten, gsm-bubbels, naambordjes en infoscherm zijn leesbaar; de teksten zijn kort genoeg, inkorten is niet nodig. Daarna is het tempo versneld naar een experience van ~8 minuten (zie Tempo in sectie 4).
 - [ ] **Schoolbel (0.1):** er is nog geen geluid; nu een stille pauze.
 - [ ] **Projectconcept:** [projectconcept_vr_experience_depressie.md](projectconcept_vr_experience_depressie.md) beschrijft een ander verloop (veranderend doolhof, zwarte ruimte, lichtpunten, eindquote). Dat is hier niet samengevoegd. Beslissen of en hoe het bij deze schooldag past.

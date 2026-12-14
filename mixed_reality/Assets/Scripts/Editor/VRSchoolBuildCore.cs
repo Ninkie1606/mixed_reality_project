@@ -4,6 +4,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
 using VRSchool.Interaction;
@@ -316,14 +317,14 @@ namespace VRSchool.Editor
                     foreach (var mf in meshes)
                         mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
                     if (asset.Kind == Kind.StaticMeshCollider)
-                        go.AddComponent<TeleportationArea>();
+                        AddTeleportArea(go);
                     SetStatic(go, true);
                     break;
 
                 case Kind.Floor:
                     foreach (var mf in meshes)
                         FitBox(mf);
-                    go.AddComponent<TeleportationArea>();
+                    AddTeleportArea(go);
                     SetStatic(go, true);
                     break;
 
@@ -617,6 +618,10 @@ namespace VRSchool.Editor
             so.FindProperty("openAngle").floatValue = angle;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
+
+        // De teleportstraal van de XR Origin ziet enkel de interactielaag "Teleport"; op Default is de vloer onbereikbaar.
+        static void AddTeleportArea(GameObject go) =>
+            go.AddComponent<TeleportationArea>().interactionLayers = InteractionLayerMask.GetMask("Teleport");
 
         static void FitBox(MeshFilter mf)
         {

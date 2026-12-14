@@ -7,6 +7,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using VRSchool.Interaction;
@@ -44,6 +46,7 @@ namespace VRSchool.UI
         [SerializeField] float fadeOutSeconds = 0.45f;
 
         readonly List<LocomotionProvider> lockedProviders = new();
+        readonly List<(XRRayInteractor ray, InteractionLayerMask layers)> lockedTeleportRays = new();
         UnityEngine.Rendering.Volume suppressedFocusVolume;
         bool focusVolumeWasEnabled;
         InputAction enterAction;
@@ -241,6 +244,18 @@ namespace VRSchool.UI
                 provider.enabled = false;
                 lockedProviders.Add(provider);
             }
+
+            // Een uitgeschakelde TeleportationProvider onthoudt een aanvraag en voert die uit zodra hij weer aangaat:
+            // daarom mag de teleportstraal in het menu niets kunnen selecteren.
+            lockedTeleportRays.Clear();
+            var teleportLayer = InteractionLayerMask.GetMask("Teleport");
+            foreach (var ray in origin.GetComponentsInChildren<XRRayInteractor>(true))
+            {
+                if (ray.interactionLayers.value != teleportLayer)
+                    continue;
+                lockedTeleportRays.Add((ray, ray.interactionLayers));
+                ray.interactionLayers = 0;
+            }
             locomotionLocked = true;
         }
 
@@ -252,6 +267,10 @@ namespace VRSchool.UI
                 if (provider != null)
                     provider.enabled = true;
             lockedProviders.Clear();
+            foreach (var (ray, layers) in lockedTeleportRays)
+                if (ray != null)
+                    ray.interactionLayers = layers;
+            lockedTeleportRays.Clear();
             locomotionLocked = false;
         }
 

@@ -37,12 +37,15 @@ namespace VRSchool.UI
 
         [Header("Gedrag & Positie")]
         [SerializeField] bool blockLocomotionWhileOpen = true;
+        [SerializeField] bool suppressDepthOfFieldWhileOpen = true;
         [SerializeField] bool alignToCameraOnStart = true;
         [SerializeField] float distanceFromCamera = 1.9f;
-        [SerializeField] float verticalOffset = -0.05f;
+        [SerializeField] float verticalOffset = 0.04f;
         [SerializeField] float fadeOutSeconds = 0.45f;
 
         readonly List<LocomotionProvider> lockedProviders = new();
+        UnityEngine.Rendering.Volume suppressedFocusVolume;
+        bool focusVolumeWasEnabled;
         InputAction enterAction;
         bool starting;
         bool locomotionLocked;
@@ -84,6 +87,8 @@ namespace VRSchool.UI
 
             if (blockLocomotionWhileOpen)
                 LockLocomotion();
+            if (suppressDepthOfFieldWhileOpen)
+                SuppressFocusVolume();
         }
 
         void OnEnable() => enterAction?.Enable();
@@ -106,6 +111,7 @@ namespace VRSchool.UI
                 startButton.onClick.RemoveListener(TriggerStart);
             enterAction?.Dispose();
             RestoreLocomotion();
+            RestoreFocusVolume();
         }
 
         /// <summary>Start de overgang naar WakeUpIntro (ook aanroepbaar vanuit UI Button OnClick).</summary>
@@ -140,6 +146,7 @@ namespace VRSchool.UI
             }
 
             RestoreLocomotion();
+            RestoreFocusVolume();
             IsDismissed = true;
             Started?.Invoke();
             StartWakeUpIntro();
@@ -246,6 +253,27 @@ namespace VRSchool.UI
                     provider.enabled = true;
             lockedProviders.Clear();
             locomotionLocked = false;
+        }
+
+        // Transparente World Space UI schrijft geen diepte; URP Gaussian Depth of Field leest daardoor de
+        // verre achtergrond achter het paneel en maakt het menu onscherp zolang het buiten-volume actief is.
+        void SuppressFocusVolume()
+        {
+            var focus = FindAnyObjectByType<FocusOnTarget>(FindObjectsInactive.Exclude);
+            var vol = focus != null ? focus.GetComponent<UnityEngine.Rendering.Volume>() : null;
+            if (vol == null || !vol.enabled)
+                return;
+            suppressedFocusVolume = vol;
+            focusVolumeWasEnabled = true;
+            vol.enabled = false;
+        }
+
+        void RestoreFocusVolume()
+        {
+            if (suppressedFocusVolume != null && focusVolumeWasEnabled)
+                suppressedFocusVolume.enabled = true;
+            suppressedFocusVolume = null;
+            focusVolumeWasEnabled = false;
         }
     }
 }

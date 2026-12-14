@@ -28,7 +28,7 @@ namespace VRSchool.Editor
         const string UiInputPresetPath = "Assets/Samples/XR Interaction Toolkit/3.4.1/Starter Assets/Presets/XRI Default XR UI Input Module.preset";
 
         const string MenuObjectName = "MainMenu";
-        static readonly Vector3 DefaultMenuPosition = new(0f, 1.38f, 13.9f);
+        static readonly Vector3 DefaultMenuPosition = new(0f, 1.40f, 13.9f);
         static readonly Vector2 CanvasSize = new(1060f, 680f);
         const float CanvasScale = 0.001f;
 

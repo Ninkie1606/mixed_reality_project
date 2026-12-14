@@ -82,6 +82,13 @@ namespace VRSchool.Gameplay
         BoxCollider[][] areaBoxes;   // per stap alle boxen op het gebiedsobject (parallel aan steps)
 
         public int CurrentIndex => index;
+        /// <summary>Er staat een wegwijs open: de speler moet nog naar <see cref="GoalStep"/> (-1 = naar binnen, de voordeur).</summary>
+        public bool GoalActive { get; private set; }
+        /// <summary>De stap waar de open wegwijs naartoe leidt; -1 = de proloog (naar binnen gaan).</summary>
+        public int GoalStep { get; private set; } = -1;
+        /// <summary>Het gebied van een stap (null als die stap geen gebied heeft).</summary>
+        public BoxCollider GetStepArea(int stepIndex) =>
+            steps != null && stepIndex >= 0 && stepIndex < steps.Length ? steps[stepIndex].area : null;
         public Step Current => index >= 0 && index < steps.Length ? steps[index] : null;
         public bool IsRunning => Current != null;
         public bool IsFinished => index >= steps.Length;
@@ -128,7 +135,11 @@ namespace VRSchool.Gameplay
             {
                 yield return Pause(timing.beforePrologueGoal);
                 if (!begun)
+                {
                     Send(prologueGoal);
+                    GoalStep = -1;
+                    GoalActive = prologueGoal != null && prologueGoal.Length > 0;
+                }
             }
             var waitedOutside = 0f;
             while (!begun)
@@ -142,6 +153,7 @@ namespace VRSchool.Gameplay
                 }
                 yield return null;
             }
+            GoalActive = false;
             yield return WaitForConversation();
 
             for (index = 0; index < steps.Length; index++)
@@ -154,7 +166,12 @@ namespace VRSchool.Gameplay
                     Send(step.onStart);
                 }
                 if (step.area != null)
+                {
+                    GoalStep = index;
+                    GoalActive = step.onStart != null && step.onStart.Length > 0;
                     yield return WaitForArrival(index);   // meteen klaar als de speler er al staat
+                    GoalActive = false;
+                }
                 step.onArrived?.Invoke();
                 StepArrived?.Invoke(index);
                 yield return Pause(timing.afterArrival);

@@ -245,3 +245,9 @@ MonoBehaviour:
   openAngle: 95
   speed: 160
   startOpen: 0
+  closeClip: {fileID: 0}
+  lockClip: {fileID: 0}
+  closeVolume: 0.6
+  closePitch: 1
+  lockDelay: 0.25
+  outputGroup: {fileID: 0}

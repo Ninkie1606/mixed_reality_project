@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VRSchool.Interaction;
 using static VRSchool.Editor.VRSchoolBuildCore;
 
@@ -28,6 +29,7 @@ namespace VRSchool.Editor
         const string WaterDripsClipPath = "Assets/Audio/edit/sfx/s04_3d_water_drips.wav";
         const string DoorSlamClipPath = "Assets/Audio/edit/sfx/s04_3d_toilet_door_slam.wav";
         const string DoorLockClipPath = "Assets/Audio/edit/sfx/s04_3d_toilet_door_lock.wav";
+        const string IndicatorRedPath = "Assets/Art/Materials/M_Plastic_Red.mat";
 
         public static readonly AssetDef[] Assets =
         {
@@ -191,11 +193,13 @@ namespace VRSchool.Editor
             }
 
             // --- Inrichting: cabines langs beide zijmuren, lavabo's tegenover de deur
+            // Bezet (rood, op slot) of vrij (groen): de cabine met de vraag op de deur is altijd vrij, zodat de speler
+            // daar vanzelf uitkomt. De andere bezette cabines: er is wel volk, maar niemand die je ziet.
             var rng = new System.Random(4);
             for (var i = 0; i < 6; i++)
-                BuildStall(furniture, new Vector3(x0, 0f, 5.9f + i * 0.9f), Vector3.right, rng, i == 1, log);
+                BuildStall(furniture, new Vector3(x0, 0f, 5.9f + i * 0.9f), Vector3.right, rng, i == 1, i is 0 or 3, log);
             for (var i = 0; i < 4; i++)
-                BuildStall(furniture, new Vector3(x1, 0f, 7.8f + i * 0.9f), Vector3.left, rng, false, log);
+                BuildStall(furniture, new Vector3(x1, 0f, 7.8f + i * 0.9f), Vector3.left, rng, false, i is 1 or 2, log);
             foreach (var z in new[] { 1.3f, 2.2f, 3.1f, 4.0f })
             {
                 Spawn("SM_WC_Sink", furniture, new Vector3(x1, 0f, z), Facing(Vector3.left));
@@ -204,6 +208,8 @@ namespace VRSchool.Editor
             Spawn("SM_WC_HandDryer", props, new Vector3(x1, 1.2f, 5.1f), Facing(Vector3.left));
             Spawn("SM_Class_TrashBin", props, new Vector3(x1 - 0.3f, 0f, 5.7f), Quaternion.identity);
             Spawn("SM_WC_WetFloorSign", props, new Vector3(4.5f, 0f, 0.8f), Facing(new Vector3(-1.5f, 0f, -1f).normalized));
+            // affiche 4 (negatieve gedachten) op de zuidmuur, links van de deur: je ziet hem bij het buitengaan
+            VRSchoolPosters.Apply(Spawn("SM_Class_Poster_Frame", props, new Vector3(0.85f, 1.45f, zS + 0.012f), Facing(Vector3.forward)), 4);
 
             // --- Koud licht + reflection probe
             VRSchoolTiles.CoolLights(ceiling);
@@ -229,9 +235,12 @@ namespace VRSchool.Editor
 
         // Krabbels op de cabinedeuren (gewone schoolkrabbels, niet eng).
         static readonly string[] Scribbles = { "J + E", "if u read this ur cool", "IIII IIII II", "4B was here", "2026", ":)", "pls flush" };
-        static readonly Color MarkerColor = new Color(0.08f, 0.08f, 0.10f, 0.85f);
+        // Lichte stift (correctiepen) op het donkere teal laminaat: zwart viel weg in het koude licht.
+        static readonly Color MarkerColor = new Color(0.90f, 0.91f, 0.92f, 0.85f);
+        static readonly Color VacantColor = new Color32(30, 122, 60, 235);
+        static readonly Color OccupiedColor = new Color32(168, 32, 32, 235);
 
-        static void BuildStall(Transform parent, Vector3 pivot, Vector3 dir, System.Random rng, bool withQuestion, StringBuilder log)
+        static void BuildStall(Transform parent, Vector3 pivot, Vector3 dir, System.Random rng, bool withQuestion, bool occupied, StringBuilder log)
         {
             var stall = Spawn("SM_WC_Stall", parent, pivot, Facing(dir));
             Spawn("SM_WC_Toilet", parent, pivot, Facing(dir));
@@ -266,6 +275,56 @@ namespace VRSchool.Editor
                 AddScribble(leaf, inside[i], true, 1.5f - i * 0.35f - (float)rng.NextDouble() * 0.1f, rng);
             if (rng.Next(2) == 0)
                 AddScribble(leaf, Scribbles[rng.Next(Scribbles.Length)], false, 1.45f + (float)rng.NextDouble() * 0.2f, rng);
+            AddOccupancy(stall, leaf, occupied);
+        }
+
+        // Het slotje op de deur (het kleine groene blokje uit het model) plus een leesbaar bordje erboven.
+        // Bezet = rood en de deur gaat niet open.
+        static void AddOccupancy(GameObject stall, Transform leaf, bool occupied)
+        {
+            const float doorWidth = 0.644f, panel = 0.025f;   // zie build_toilets_kit.py: dw en PT
+            var go = new GameObject(occupied ? "Indicator_Occupied" : "Indicator_Vacant");
+            go.transform.SetParent(leaf, false);
+            go.transform.localPosition = B2U(doorWidth - 0.06f, -panel - 0.006f, 1.27f);
+            go.transform.localRotation = Quaternion.LookRotation(B2U(0f, 1f, 0f), Vector3.up);
+            var tmp = go.AddComponent<TMPro.TextMeshPro>();
+            tmp.rectTransform.sizeDelta = new Vector2(0.2f, 0.05f);
+            var mark = ColorUtility.ToHtmlStringRGBA(occupied ? OccupiedColor : VacantColor);
+            tmp.text = $"<mark=#{mark} padding=\"10,10,4,4\"><b>{(occupied ? "OCCUPIED" : "VACANT")}</b></mark>";
+            tmp.color = new Color(0.95f, 0.95f, 0.95f);
+            tmp.fontSize = 0.22f;
+            tmp.alignment = TMPro.TextAlignmentOptions.Center;
+
+            if (!occupied)
+                return;
+            var red = EnsureIndicatorRed();
+            foreach (var r in leaf.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                var changed = false;
+                for (var i = 0; i < mats.Length; i++)
+                    if (mats[i] != null && mats[i].name == "M_Plastic_Green")
+                    {
+                        mats[i] = red;
+                        changed = true;
+                    }
+                if (changed)
+                    r.sharedMaterials = mats;
+            }
+            foreach (var interactable in stall.GetComponentsInChildren<XRBaseInteractable>(true))
+                interactable.enabled = false;
+        }
+
+        static Material EnsureIndicatorRed()
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(IndicatorRedPath);
+            if (mat != null)
+                return mat;
+            mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_Plastic_Red" };
+            mat.SetColor("_BaseColor", new Color(0.72f, 0.08f, 0.07f));
+            mat.SetFloat("_Smoothness", 0.55f);
+            AssetDatabase.CreateAsset(mat, IndicatorRedPath);
+            return mat;
         }
 
         static void AddScribble(Transform leaf, string text, bool inside, float height, System.Random rng)

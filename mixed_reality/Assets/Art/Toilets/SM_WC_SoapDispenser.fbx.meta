@@ -187,6 +187,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Wall_Paint_Cold
+    second: {fileID: 2100000, guid: 4872935908a4cf74993827916be7d71f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Wall_Paint_White
     second: {fileID: 2100000, guid: 8834eff7ffbbb834390b1ec081b4f356, type: 2}
   - first:

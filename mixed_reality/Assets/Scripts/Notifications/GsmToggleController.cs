@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace VRSchool.Notifications
 {
     /// <summary>
-    /// Toggelt de 3D-gsm met de X-knop van de linker controller (primaryButton links; in de Editor ook de X-toets).
+    /// Toggelt de 3D-gsm met de X-knop van de linker controller (primaryButton links; in de Editor de F-toets: X opent daar het menu "Controller Actions" van de XR-simulator).
     /// De gsm zweeft boven je linkerhand (valt terug op <see cref="LazyFollowHUD"/> als de hand niet gevonden wordt).
     /// Alle berichten staan in één chat, in de volgorde waarin ze gebeuren; elke bubbel toont de naam van de afzender.
     /// Berichten van anderen staan links, die van de jongen (Noah) rechts; nieuwe bubbels zijn gemarkeerd tot je ze gezien hebt.
@@ -133,7 +133,7 @@ namespace VRSchool.Notifications
 
             toggleAction = new InputAction("ToggleGSM", InputActionType.Button);
             toggleAction.AddBinding("<XRController>{LeftHand}/primaryButton"); // X op Quest/Touch
-            toggleAction.AddBinding("<Keyboard>/x");                          // editor-test
+            toggleAction.AddBinding("<Keyboard>/f");                          // editor-test (X is van de XR-simulator)
             toggleAction.performed += OnTogglePerformed;
         }
 

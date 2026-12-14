@@ -15,7 +15,7 @@ met een chat-UI op het scherm. In `Main.unity` komen de berichten van de schoold
 | Materialen | Geen | 4 PBR-materialen: `M_Gsm_Metal` (titanium), `M_Gsm_Back` (mat glas), `M_Gsm_Screen`, `M_Gsm_Lens` |
 | Scherm-UI | Eenvoudig paneel | World Space Canvas (360x810 px) met statusbalk, eiland, titel, chatbubbels, lege staat, home-indicator |
 | Berichten | Alleen banner | Banner (afgeronde hoeken, accentstreepje) **en** chatbubbels per afzender met kleur en tijd (max. 6) |
-| Bediening | Altijd zichtbaar | **X** (linker controller) of toets X toont/verbergt de gsm met een schaal-animatie van 0,28 s |
+| Bediening | Altijd zichtbaar | **X** (linker controller) of toets F in de editor toont/verbergt de gsm met een schaal-animatie van 0,28 s |
 | Positie | Vast op het HUD | Lazy follow: 45 cm voor je, iets lager en rechts, schaal 1,6x voor leesbare tekst |
 | Licht | Geen | Zacht schermlicht (point light) zodat de gsm in een donkere gang zichtbaar blijft |
 | Klok | Geen | Systeemtijd, elke seconde bijgewerkt zolang de gsm zichtbaar is |
@@ -30,7 +30,7 @@ uitvoeren van het menu (na) en plak ze in `docs/img/`.
 - [x] Scripts (`Assets/Scripts/Notifications/`): `NotificationManager`, `NotificationData`, `NotificationHUDView`,
       `NotificationTrigger`, `LazyFollowHUD` (bestonden al).
 - [x] `NotificationManager.NotificationShown` event (nieuw).
-- [x] `GsmToggleController` (herschreven): X op de linker controller (`primaryButton`) of toets X in de editor toont/verbergt
+- [x] `GsmToggleController` (herschreven): X op de linker controller (`primaryButton`) of toets F in de editor toont/verbergt (X opent in de editor het menu "Controller Actions" van de XR-simulator)
       de 3D-gsm met een schaal-animatie; berichten komen als chatbubbels op het scherm; klok toont de systeemtijd.
 - [x] Eerste versie in `Main.unity`: `GSM_HUD`, World Space Canvas met VR-camera als Event Camera,
       trigger-collider op de VR-camera. De tijdelijke test-triggers zijn intussen verwijderd.

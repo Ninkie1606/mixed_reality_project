@@ -50,7 +50,7 @@ namespace VRSchool.Gameplay
             [Min(0f)] public float afterArrival = 4f;
             [Tooltip("Na een gesprek, voor de volgende wegwijs: tijd om de omgeving te bekijken.")]
             [Min(0f)] public float beforeNextGoal = 10f;
-            [Tooltip("Een wegwijs die als gedachte verschijnt, wordt herhaald zolang de speler er niet is. 0 = niet.")]
+            [Tooltip("Zolang de speler er niet is, komt de wegwijs na zoveel seconden terug als gedachte (een agenda-wegwijs zonder tijdstip). 0 = niet.")]
             [Min(0f)] public float thoughtReminder = 45f;
         }
 
@@ -130,8 +130,18 @@ namespace VRSchool.Gameplay
                 if (!begun)
                     Send(prologueGoal);
             }
+            var waitedOutside = 0f;
             while (!begun)
+            {
+                // ook buiten: wie na de wegwijs blijft rondhangen, krijgt hem terug als gedachte
+                waitedOutside += Time.deltaTime;
+                if (timing.thoughtReminder > 0f && waitedOutside >= timing.thoughtReminder && !Busy)
+                {
+                    waitedOutside = 0f;
+                    RemindGoal(prologueGoal);
+                }
                 yield return null;
+            }
             yield return WaitForConversation();
 
             for (index = 0; index < steps.Length; index++)
@@ -167,20 +177,46 @@ namespace VRSchool.Gameplay
                 if (timing.thoughtReminder > 0f && waited >= timing.thoughtReminder && !Busy)
                 {
                     waited = 0f;
-                    RemindThoughtGoal(steps[stepIndex]);
+                    RemindGoal(steps[stepIndex].onStart);
                 }
                 yield return null;
             }
         }
 
-        // Een wegwijs op de gsm blijft daar staan; een gedachte is weg en wordt daarom herhaald.
-        static void RemindThoughtGoal(Step step)
+        // Herinnering zolang de speler er niet is: een gedachte komt gewoon terug; een agenda-wegwijs komt terug als
+        // gedachte zonder tijdstip (geen extra bubbel in de chat, maar wel zichtbaar wie de gsm niet open heeft).
+        static void RemindGoal(NotificationData[] goal)
         {
-            if (step.onStart == null)
+            if (goal == null)
                 return;
-            foreach (var message in step.onStart)
-                if (message != null && message.kind == MessageKind.Thought)
-                    NotificationManager.Show(message);
+            foreach (var message in goal)
+            {
+                if (message == null)
+                    continue;
+                NotificationManager.Show(message.kind == MessageKind.Thought ? message : AsThought(message));
+            }
+        }
+
+        static readonly System.Collections.Generic.Dictionary<NotificationData, NotificationData> reminders = new();
+        static readonly Color ReminderColor = new(0.6f, 0.75f, 0.95f);   // zelfde kleur als de gedachten
+
+        static NotificationData AsThought(NotificationData goal)
+        {
+            if (reminders.TryGetValue(goal, out var cached) && cached != null)
+                return cached;
+            var text = goal.message ?? "";
+            var dot = text.IndexOf('·');                  // "08:30 · Class in Room A..." -> "Class in Room A..."
+            if (dot >= 0 && dot < 8)
+                text = text.Substring(dot + 1).Trim();
+            var thought = ScriptableObject.CreateInstance<NotificationData>();
+            thought.name = goal.name + "_Herinnering";
+            thought.kind = MessageKind.Thought;
+            thought.sender = "Thought";
+            thought.senderColor = ReminderColor;
+            thought.message = text;
+            thought.displayDuration = Mathf.Clamp(2.5f + text.Length * 0.05f, 3.5f, 6.5f);
+            thought.triggerHaptics = false;
+            return reminders[goal] = thought;
         }
 
         bool PlayerInArea(int stepIndex)

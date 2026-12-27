@@ -140,6 +140,9 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 | 4.4 | Bericht | Mom | You've been so quiet lately. Is something bothering you? | Ja |
 | 4.5 | Gewist | Noah | I don't know what's wrong with me. I'm just tired of everything. | Ja |
 | 4.6 | Gedachte | Noah | Maybe I'm just being dramatic. | Ja |
+| 4.7 | Gedachte (spiegel) | Noah | Sometimes I don't even recognize myself anymore. | Ja |
+
+**Spiegelmoment (4.7):** in de spiegels boven de lavabo's zie je jezelf: de jongen met de kap, met dezelfde houding en bewegingen als jij (`PlayerMirrorReflection`). Kijk je van dichtbij een paar seconden in de spiegel, dan komt één keer de gedachte 4.7 (`MirrorMoment`). Die wacht tot er geen gesprek loopt, en ze hoort niet bij een vaste stap: wie de spiegel overslaat, mist niets van de flow. De tekst komt uit de reservegedachten (sectie 8).
 
 ---
 
@@ -256,7 +259,7 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 | 2 | Waarom lukt het mij niet om mij gewoon te concentreren? / Straks merkt iedereen dat ik niet mee ben. / Wat heeft de leerkracht net gezegd? / Ik probeer het echt, maar het lukt gewoon niet. / Iedereen lijkt vooruit te gaan, behalve ik. / Wat als ik alles verpest? |
 | 3 | Ik wil eigenlijk bij hen zitten, maar ik heb geen energie om te praten. / Wat moet ik zeggen als ze vragen wat er met mij is? / Ik wil niet alleen zijn, maar ik heb ook geen energie om met iemand te praten. / Waarom voelt alles zo ver weg? / Misschien merkt niemand dat het niet goed met mij gaat. / Ik mis hoe ik vroeger was. |
 | 4 | Iedereen denkt dat alles goed gaat. / Ik weet zelf niet eens hoe ik moet uitleggen wat ik voel. / Ik weet zelf niet wat er met mij aan de hand is. / Waarom voel ik mij zo, terwijl er eigenlijk niets bijzonders gebeurd is? / Ik ben het beu om te doen alsof alles goed gaat. |
-| 5 | Vroeger keek ik hiernaar uit. / Nu heb ik nergens zin in. / Ik herken mezelf soms niet meer. / Hoelang ga ik mij nog zo voelen? / Ik wil dat iemand begrijpt dat het niet goed gaat, maar ik weet niet hoe ik het moet uitleggen. |
+| 5 | Vroeger keek ik hiernaar uit. / Nu heb ik nergens zin in. / Ik herken mezelf soms niet meer. *(gebruikt als 4.7, spiegel)* / Hoelang ga ik mij nog zo voelen? / Ik wil dat iemand begrijpt dat het niet goed gaat, maar ik weet niet hoe ik het moet uitleggen. |
 
 ---
 
@@ -274,5 +277,6 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 - [x] **Leesbaarheid en tempo (feedback 14-12):** tekst scherper, geen wazigheid door scherptediepte, trager leestempo (Sam). Nagekeken in de simulator: gedachten, gsm-bubbels, naambordjes en infoscherm zijn leesbaar; de teksten zijn kort genoeg, inkorten is niet nodig. Daarna is het tempo versneld naar een experience van ~8 minuten (zie Tempo in sectie 4).
 - [x] **Posters van Hind (feedback 14-12):** de 10 nieuwe posters hangen in de school, de oude affiches zijn weg. Plaats en verhaalcontext staan in sectie 7.
 - [x] **WC-deuren (feedback 14-12):** teksten herbekeken. De krabbels blijven gewone schoolkrabbels, en de vraag in één hokje heeft nu twee antwoorden (sectie 7).
+- [x] **Spiegelmoment (feedback 14-12):** je reflectie in de toiletspiegels en gedachte 4.7 (scène 4).
 - [ ] **Schoolbel (0.1):** er is nog geen geluid; nu een stille pauze.
 - [ ] **Projectconcept:** [projectconcept_vr_experience_depressie.md](projectconcept_vr_experience_depressie.md) beschrijft een ander verloop (veranderend doolhof, zwarte ruimte, lichtpunten, eindquote). Dat is hier niet samengevoegd. Beslissen of en hoe het bij deze schooldag past.

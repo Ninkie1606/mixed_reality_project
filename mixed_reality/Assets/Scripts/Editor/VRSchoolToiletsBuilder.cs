@@ -208,8 +208,8 @@ namespace VRSchool.Editor
             Spawn("SM_WC_HandDryer", props, new Vector3(x1, 1.2f, 5.1f), Facing(Vector3.left));
             Spawn("SM_Class_TrashBin", props, new Vector3(x1 - 0.3f, 0f, 5.7f), Quaternion.identity);
             Spawn("SM_WC_WetFloorSign", props, new Vector3(4.5f, 0f, 0.8f), Facing(new Vector3(-1.5f, 0f, -1f).normalized));
-            // affiche 4 (negatieve gedachten) op de zuidmuur, links van de deur: je ziet hem bij het buitengaan
-            VRSchoolPosters.Apply(Spawn("SM_Class_Poster_Frame", props, new Vector3(0.85f, 1.45f, zS + 0.012f), Facing(Vector3.forward)), 4);
+            // poster 4 (you are not what you feel) op de zuidmuur, links van de deur: je ziet hem bij het buitengaan
+            VRSchoolPosters.Place(props, new Vector3(0.85f, 1.45f, zS + 0.012f), Vector3.forward, 4);
 
             // --- Koud licht + reflection probe
             VRSchoolTiles.CoolLights(ceiling);
@@ -237,6 +237,13 @@ namespace VRSchool.Editor
         static readonly string[] Scribbles = { "J + E", "if u read this ur cool", "IIII IIII II", "4B was here", "2026", ":)", "pls flush" };
         // Lichte stift (correctiepen) op het donkere teal laminaat: zwart viel weg in het koude licht.
         static readonly Color MarkerColor = new Color(0.90f, 0.91f, 0.92f, 0.85f);
+        public const string Question = "how are you really doing?";
+        // Antwoorden onder de vraag, elk in een ander handschrift: je bent niet de enige, en praten helpt (zie poster 4 en 7).
+        static readonly (string text, Color color, TMPro.FontStyles style)[] Replies =
+        {
+            ("honestly? not great", new Color(0.72f, 0.84f, 0.98f, 0.85f), TMPro.FontStyles.Italic),
+            ("same. talk to someone, it helps <3", new Color(0.98f, 0.90f, 0.62f, 0.85f), TMPro.FontStyles.Normal),
+        };
         static readonly Color VacantColor = new Color32(30, 122, 60, 235);
         static readonly Color OccupiedColor = new Color32(168, 32, 32, 235);
 
@@ -270,9 +277,13 @@ namespace VRSchool.Editor
 
             var inside = Enumerable.Range(0, withQuestion ? 1 : 1 + rng.Next(2)).Select(_ => Scribbles[rng.Next(Scribbles.Length)]).ToList();
             if (withQuestion)
-                inside.Add("how are you really doing?");
+                inside.Add(Question);
             for (var i = 0; i < inside.Count; i++)
-                AddScribble(leaf, inside[i], true, 1.5f - i * 0.35f - (float)rng.NextDouble() * 0.1f, rng);
+            {
+                var scribble = AddScribble(leaf, inside[i], true, 1.5f - i * 0.35f - (float)rng.NextDouble() * 0.1f, rng);
+                if (inside[i] == Question)
+                    AddReplies(leaf, scribble.transform.localPosition.y);
+            }
             if (rng.Next(2) == 0)
                 AddScribble(leaf, Scribbles[rng.Next(Scribbles.Length)], false, 1.45f + (float)rng.NextDouble() * 0.2f, rng);
             AddOccupancy(stall, leaf, occupied);
@@ -327,7 +338,20 @@ namespace VRSchool.Editor
             return mat;
         }
 
-        static void AddScribble(Transform leaf, string text, bool inside, float height, System.Random rng)
+        /// <summary>De antwoorden onder de vraag; een eigen random zodat de krabbels op de andere deuren niet verschuiven.</summary>
+        public static void AddReplies(Transform leaf, float questionHeight)
+        {
+            var rng = new System.Random(7);
+            for (var i = 0; i < Replies.Length; i++)
+            {
+                var tmp = AddScribble(leaf, Replies[i].text, true, questionHeight - 0.2f * (i + 1), rng);
+                tmp.color = Replies[i].color;
+                tmp.fontStyle = Replies[i].style;
+                tmp.fontSize = 0.36f;
+            }
+        }
+
+        static TMPro.TextMeshPro AddScribble(Transform leaf, string text, bool inside, float height, System.Random rng)
         {
             var go = new GameObject("Scribble");
             go.transform.SetParent(leaf, false);
@@ -340,6 +364,7 @@ namespace VRSchool.Editor
             tmp.color = MarkerColor;
             tmp.fontSize = text.Length > 12 ? 0.4f : 0.4f + (float)rng.NextDouble() * 0.3f;
             tmp.alignment = TMPro.TextAlignmentOptions.Center;
+            return tmp;
         }
 
         static void BuildAudio(Transform parent, float eastWallX)

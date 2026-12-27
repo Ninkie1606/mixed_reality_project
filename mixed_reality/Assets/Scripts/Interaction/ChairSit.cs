@@ -12,9 +12,10 @@ using VRSchool.Visual;
 namespace VRSchool.Interaction
 {
     /// <summary>
-    /// Zitten op een stoel. Sta naast een stoel (die rechtop staat en die je niet vasthebt) en druk op A (of X):
+    /// Zitten op een stoel. Sta naast een stoel (die rechtop staat en die je niet vasthebt) en druk op A (rechts):
     /// de speler komt op de stoel terecht, kijkend in de richting van de stoel, met het zicht een stuk lager.
-    /// Nog eens A/X, de joystick gebruiken of wegwandelen: weer rechtstaan. In de Editor/simulator ook met C.
+    /// Nog eens A, de joystick gebruiken of wegwandelen: weer rechtstaan. In de Editor/simulator ook met C.
+    /// Niet op X: die opent de gsm (GsmToggleController), anders ging je zitten als je in de klas of refter je gsm pakte.
     /// Terwijl je zit, ligt de stoel stil (kinematic) en lopen en draaien met de stick staan uit.
     /// Installeert zichzelf in elke scene met stoelen, dus er is geen aanpassing in de scenes nodig.
     /// </summary>
@@ -70,13 +71,12 @@ namespace VRSchool.Interaction
 
         void Awake()
         {
-            foreach (var grab in FindObjectsByType<XRGrabInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var grab in FindObjectsByType<XRGrabInteractable>(FindObjectsInactive.Include))
                 if (IsChair(grab))
                     chairs.Add(grab.transform);
 
             toggle = new InputAction("SitToggle", InputActionType.Button);
             toggle.AddBinding("<XRController>{RightHand}/primaryButton");
-            toggle.AddBinding("<XRController>{LeftHand}/primaryButton");
             toggle.AddBinding("<Keyboard>/c");
             toggle.performed += _ => OnToggle();
 

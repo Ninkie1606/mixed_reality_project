@@ -308,9 +308,9 @@ namespace VRSchool.Editor
             var wallW = -EntryX + Face;
             var wallE = EntryX - Face;
             Spawn("SM_Hall_Bench", props, new Vector3(wallW + 0.3f, 0f, 22.6f), Facing(Vector3.right));
-            VRSchoolHallwayAssets.ApplyPictureMaterial(
-                Spawn("SM_Hall_PictureFrame", props, new Vector3(wallW, 1.6f, 24.6f), Facing(Vector3.right)),
-                VRSchoolHallwayAssets.MatAffiche1);
+            // posters van Hind: 1 en 3 bij aankomst op school (zie VRSchoolPosters)
+            VRSchoolPosters.Place(props, new Vector3(wallW, 1.55f, 24.6f), Vector3.right, 1);
+            VRSchoolPosters.Place(props, new Vector3(wallE, 1.55f, 24.6f), Vector3.left, 3);
             VRSchoolHallwayAssets.ApplyInfoScreen(
                 Spawn("SM_Hall_InfoScreen", props, new Vector3(wallE, 1.7f, 22.6f), Facing(Vector3.left)));
             foreach (var x in new[] { -1.55f, 1.55f })
@@ -357,12 +357,8 @@ namespace VRSchool.Editor
             Spawn("SM_Hall_Bench", props, new Vector3(-6.2f, 0f, north - 0.3f), toSouth);
             var trophyCase = Spawn("SM_Hall_TrophyCase", props, new Vector3(0f, 0f, north), toSouth).transform;
             VRSchoolHallwayAssets.SpawnTrophiesInCase(trophyCase, props, 7);
-            VRSchoolHallwayAssets.ApplyPictureMaterial(
-                Spawn("SM_Hall_PictureFrame", props, new Vector3(-1.4f, 1.6f, north), toSouth),
-                VRSchoolHallwayAssets.MatAffiche1);
-            VRSchoolHallwayAssets.ApplyPictureMaterial(
-                Spawn("SM_Hall_PictureFrame", props, new Vector3(1.4f, 1.6f, north), toSouth),
-                VRSchoolHallwayAssets.MatAffiche5);
+            VRSchoolPosters.Place(props, new Vector3(-1.4f, 1.55f, north), Vector3.back, 7);   // recht voor je als je de hoofdgang inkomt
+            VRSchoolPosters.Place(props, new Vector3(1.4f, 1.55f, north), Vector3.back, 9);
             Spawn("SM_Hall_Bench", props, new Vector3(3.3f, 0f, north - 0.3f), toSouth);
 
             // Extra gangprops en subtiele "net verlaten"-details
@@ -383,6 +379,7 @@ namespace VRSchool.Editor
                     firstNorthLocker = locker;
             }
             VRSchoolHallwayAssets.SetLockerDoorPartiallyOpen(firstNorthLocker, 2, 52f);
+            VRSchoolPosters.Place(props, new Vector3(15f, 1.55f, north), Vector3.back, 6);   // laatste poster voor de eindeloze gang
             // alleen aan het westelijke einde: het oosten loopt door in de eindeloze gang
             Spawn("SM_Hall_Planter", props, new Vector3(-15.4f, 0f, midZ), Quaternion.identity);
             Spawn("SM_Hall_Plant", props, new Vector3(-15.4f, 0.40f, midZ), Quaternion.Euler(0f, -15.4f * 11f, 0f));
@@ -613,6 +610,7 @@ namespace VRSchool.Editor
             var room = CustomRoom(rooms, "Library", r, Side.N, Side.S, 6f, out var furniture, out var props);
             var log = new StringBuilder();
             VRSchoolLibraryAtmosphere.Build(room, furniture, props, log);
+            VRSchoolPosters.Place(props, new Vector3(3.2f, 1.55f, r.z0 + Face), Vector3.forward, 8);   // zuidmuur, links van de deur
             Debug.Log(log.ToString());
         }
 

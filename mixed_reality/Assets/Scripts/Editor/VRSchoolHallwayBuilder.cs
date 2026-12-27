@@ -193,12 +193,8 @@ namespace VRSchool.Editor
             VRSchoolHallwayAssets.SetLockerDoorPartiallyOpen(lockerRows[2], 4, 55f);
             Spawn("SM_Hall_Locker_Single", lockers, new Vector3(7.35f, 0f, lockerZ), toHall);
             Spawn("SM_Hall_Locker_Single", lockers, new Vector3(11.35f, 0f, lockerZ), toHall);
-            VRSchoolHallwayAssets.ApplyPictureMaterial(
-                Spawn("SM_Hall_PictureFrame", furniture, new Vector3(1.3f, 1.6f, lockerZ), toHall),
-                VRSchoolHallwayAssets.MatAffiche1);
-            VRSchoolHallwayAssets.ApplyPictureMaterial(
-                Spawn("SM_Hall_PictureFrame", furniture, new Vector3(15f, 1.6f, lockerZ), toHall),
-                VRSchoolHallwayAssets.MatAffiche5);
+            VRSchoolPosters.Place(furniture, new Vector3(1.3f, 1.55f, lockerZ), Vector3.back, 7);
+            VRSchoolPosters.Place(furniture, new Vector3(15f, 1.55f, lockerZ), Vector3.back, 9);
             VRSchoolHallwayAssets.SetWallClockFixedTime(
                 Spawn("SM_Class_WallClock", props, new Vector3(8.0f, 2.45f, lockerZ), toHall), "08:25");
 

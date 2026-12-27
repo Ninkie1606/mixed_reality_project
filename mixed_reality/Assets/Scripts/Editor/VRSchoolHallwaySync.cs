@@ -204,7 +204,6 @@ namespace VRSchool.Editor
             public float screenOnIntensity;
             public bool screenStartOn;
 
-            public List<Material> pictureMats = new();
             public Material exitSignFaceMat;
 
             public bool hasClock;
@@ -213,8 +212,7 @@ namespace VRSchool.Editor
 
             public string Summary =>
                 $"shared={(sharedWithMain != null ? sharedWithMain.childCount : 0)}, " +
-                $"TL={(hasTlLight ? $"{tlIntensity:0.##}" : "none")}, " +
-                $"pictures={pictureMats.Count}";
+                $"TL={(hasTlLight ? $"{tlIntensity:0.##}" : "none")}";
         }
 
         static HallwaySnapshot CaptureSnapshot(Scene hallwayScene, StringBuilder log)
@@ -341,19 +339,6 @@ namespace VRSchool.Editor
                     snap.screenOnIntensity = so.FindProperty("onIntensity").floatValue;
                     snap.screenStartOn = so.FindProperty("startOn").boolValue;
                 }
-            }
-
-            // PictureFrames sorted by X
-            var frames = root.GetComponentsInChildren<Transform>(true)
-                .Where(t => t.name.StartsWith("SM_Hall_PictureFrame") && !t.name.EndsWith("_Picture"))
-                .OrderBy(t => t.position.x)
-                .ToList();
-            foreach (var frame in frames)
-            {
-                var picMr = frame.GetComponentsInChildren<MeshRenderer>(true)
-                    .FirstOrDefault(r => r.gameObject.name.EndsWith("_Picture"));
-                if (picMr != null && picMr.sharedMaterial != null)
-                    snap.pictureMats.Add(picMr.sharedMaterial);
             }
 
             // ExitSign
@@ -495,29 +480,11 @@ namespace VRSchool.Editor
                         }
                     }
                 }
-
-                // EntryCorridor PictureFrame -> 1e uit Hallway_01
-                if (snap.pictureMats.Count > 0)
-                {
-                    var entryFrame = entry.GetComponentsInChildren<Transform>(true)
-                        .FirstOrDefault(t => t.name.StartsWith("SM_Hall_PictureFrame") && !t.name.EndsWith("_Picture"));
-                    ApplyPictureToFrame(entryFrame, snap.pictureMats[0]);
-                }
             }
 
-            // MainCorridor PictureFrames -> 1e en 2e op X-volgorde
+            // De posters van Hind worden niet gesynchroniseerd: Main en Hallway_01 hebben elk hun eigen plekken (VRSchoolPosters).
             if (mainCorridor != null)
             {
-                if (snap.pictureMats.Count > 0)
-                {
-                    var mainFrames = mainCorridor.GetComponentsInChildren<Transform>(true)
-                        .Where(t => t.name.StartsWith("SM_Hall_PictureFrame") && !t.name.EndsWith("_Picture"))
-                        .OrderBy(t => t.position.x)
-                        .ToList();
-                    for (var i = 0; i < mainFrames.Count && i < snap.pictureMats.Count; i++)
-                        ApplyPictureToFrame(mainFrames[i], snap.pictureMats[i]);
-                }
-
                 // WallClock in MainCorridor
                 if (snap.hasClock)
                 {
@@ -629,19 +596,6 @@ namespace VRSchool.Editor
                         EditorUtility.SetDirty(fl);
                     }
                 }
-            }
-        }
-
-        static void ApplyPictureToFrame(Transform frame, Material mat)
-        {
-            if (frame == null || mat == null)
-                return;
-            var picMr = frame.GetComponentsInChildren<MeshRenderer>(true)
-                .FirstOrDefault(r => r.gameObject.name.EndsWith("_Picture"));
-            if (picMr != null)
-            {
-                picMr.sharedMaterial = mat;
-                EditorUtility.SetDirty(picMr);
             }
         }
 

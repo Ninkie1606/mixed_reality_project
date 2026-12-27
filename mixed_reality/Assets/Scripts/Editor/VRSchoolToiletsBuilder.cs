@@ -208,8 +208,8 @@ namespace VRSchool.Editor
             Spawn("SM_WC_HandDryer", props, new Vector3(x1, 1.2f, 5.1f), Facing(Vector3.left));
             Spawn("SM_Class_TrashBin", props, new Vector3(x1 - 0.3f, 0f, 5.7f), Quaternion.identity);
             Spawn("SM_WC_WetFloorSign", props, new Vector3(4.5f, 0f, 0.8f), Facing(new Vector3(-1.5f, 0f, -1f).normalized));
-            // affiche 4 (negatieve gedachten) op de zuidmuur, links van de deur: je ziet hem bij het buitengaan
-            VRSchoolPosters.Apply(Spawn("SM_Class_Poster_Frame", props, new Vector3(0.85f, 1.45f, zS + 0.012f), Facing(Vector3.forward)), 4);
+            // poster 4 (you are not what you feel) op de zuidmuur, links van de deur: je ziet hem bij het buitengaan
+            VRSchoolPosters.Place(props, new Vector3(0.85f, 1.45f, zS + 0.012f), Vector3.forward, 4);
 
             // --- Koud licht + reflection probe
             VRSchoolTiles.CoolLights(ceiling);

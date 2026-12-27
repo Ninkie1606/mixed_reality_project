@@ -109,7 +109,7 @@ namespace VRSchool.Editor
             Spawn("SM_Build_Speaker", props, new Vector3(11f, 2.6f, D - Face), Facing(Vector3.back));
             Spawn("SM_Build_FireExtinguisher", props, new Vector3(W - 0.25f, 0f, 7f), Quaternion.identity);
             Spawn("SM_Class_WallClock", props, new Vector3(Face, 2.4f, 3f), Facing(Vector3.right));
-            VRSchoolPosters.Apply(Spawn("SM_Class_Poster_Frame", props, new Vector3(10.2f, 1.6f, D - Face), Facing(Vector3.back)), 3);   // affiche 3: eenzaamheid
+            VRSchoolPosters.Place(props, new Vector3(10.2f, 1.6f, D - Face), Vector3.back, 5);   // poster 5: you don't have to hide your sadness behind a smile
             foreach (var p in new[] { new Vector3(11.5f, 0f, 1.0f), new Vector3(11.5f, 0f, 6.6f), new Vector3(0.5f, 0f, 9.4f) })
                 Spawn("SM_Class_TrashBin", props, p, Quaternion.identity);
 

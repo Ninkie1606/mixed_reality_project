@@ -20,8 +20,6 @@ namespace VRSchool.Editor
         public const string MatDir = "Assets/Art/Materials/Hallway";
         public const string ColdVolumePath = "Assets/Settings/Volumes/VP_Hallway_Cold.asset";
 
-        public const string MatAffiche1 = MatDir + "/M_Hall_Affiche1.mat";
-        public const string MatAffiche5 = MatDir + "/M_Hall_Affiche5.mat";
         public const string MatInfoScreen = MatDir + "/M_Screen_HallInfo.mat";
         public const string MatExitSign = MatDir + "/M_Hall_ExitSign.mat";
         public const string MatFloorLinoleum = MatDir + "/M_Hall_Floor_Linoleum.mat";
@@ -44,7 +42,7 @@ namespace VRSchool.Editor
         static void ConfigureTextures(StringBuilder log)
         {
             var count = 0;
-            foreach (var name in new[] { "T_Hall_Affiche1.png", "T_Hall_Affiche5.png", "T_Hall_InfoScreen.png", "T_Hall_ExitSign.png" })
+            foreach (var name in new[] { "T_Hall_InfoScreen.png", "T_Hall_ExitSign.png" })
             {
                 if (ConfigureTexture($"{TexDir}/{name}", isNormal: false, clamp: true, maxSize: 2048))
                     count++;
@@ -75,15 +73,11 @@ namespace VRSchool.Editor
         {
             var lit = Shader.Find("Universal Render Pipeline/Lit");
 
-            var affiche1Tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/T_Hall_Affiche1.png");
-            var affiche5Tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/T_Hall_Affiche5.png");
             var infoTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/T_Hall_InfoScreen.png");
             var exitTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/T_Hall_ExitSign.png");
             var linoBase = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/T_Hall_Linoleum_BaseColor.png");
             var linoNorm = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TexDir}/T_Hall_Linoleum_Normal.png");
 
-            SetupLitMaterial(lit, MatAffiche1, "M_Hall_Affiche1", Color.white, 0f, 0.15f, affiche1Tex, null, 0f, null, Color.black, false);
-            SetupLitMaterial(lit, MatAffiche5, "M_Hall_Affiche5", Color.white, 0f, 0.15f, affiche5Tex, null, 0f, null, Color.black, false);
             SetupLitMaterial(lit, MatInfoScreen, "M_Screen_HallInfo", Color.white, 0f, 0.85f, infoTex, null, 0f, infoTex, new Color(0.92f, 0.96f, 1f) * 0.85f, realtimeEmissive: true);
             SetupLitMaterial(lit, MatExitSign, "M_Hall_ExitSign", Color.white, 0f, 0.4f, exitTex, null, 0f, exitTex, Color.white * 1.6f, realtimeEmissive: false);
             SetupLitMaterial(lit, MatFloorLinoleum, "M_Hall_Floor_Linoleum", Color.white, 0f, 0.48f, linoBase, linoNorm, 0.35f, null, Color.black, false);
@@ -200,18 +194,6 @@ namespace VRSchool.Editor
         }
 
         // ------------------------------------------------------------------ scene helpers
-
-        public static void ApplyPictureMaterial(GameObject pictureFrame, string matPath)
-        {
-            if (pictureFrame == null) return;
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-            if (mat == null) return;
-            foreach (var r in pictureFrame.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                if (r.gameObject.name.EndsWith("_Picture"))
-                    r.sharedMaterial = mat;
-            }
-        }
 
         public static void ApplyInfoScreen(GameObject infoScreen)
         {

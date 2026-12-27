@@ -73,98 +73,6 @@ func drawText(_ text: String, in rect: CGRect, font: NSFont, color: NSColor, ali
     return ceil(measured.height)
 }
 
-func addPaperGrain(cg: CGContext, width: Int, height: Int, seed: UInt64, strength: CGFloat = 0.03) {
-    var s = seed
-    func nextFloat() -> CGFloat {
-        s = s &* 6364136223846793005 &+ 1442695040888963407
-        return CGFloat((s >> 33) & 0xFFFF) / 65535.0
-    }
-    let step = 3
-    for y in stride(from: 0, to: height, by: step) {
-        for x in stride(from: 0, to: width, by: step) {
-            let n = nextFloat()
-            let c = n > 0.5 ? NSColor(white: 1.0, alpha: strength * (n - 0.5) * 2.0)
-                            : NSColor(white: 0.0, alpha: strength * (0.5 - n) * 2.0)
-            cg.setFillColor(c.cgColor)
-            cg.fill(CGRect(x: x, y: y, width: step, height: step))
-        }
-    }
-}
-
-func generateAffiche(filename: String, label: String, title: String, intro: String, bullets: [String], italicLine: String?, footer: String, seed: UInt64) throws {
-    let w = 1108, h = 800
-    let (rep, _, cg) = makeContext(width: w, height: h)
-
-    // Cool off-white / slate-grey paper
-    cg.setFillColor(color(0xDCE2E8).cgColor)
-    cg.fill(CGRect(x: 0, y: 0, width: w, height: h))
-    addPaperGrain(cg: cg, width: w, height: h, seed: seed, strength: 0.028)
-
-    // Subtle outer border
-    cg.setStrokeColor(color(0xB8C3CE).cgColor)
-    cg.setLineWidth(4)
-    cg.stroke(CGRect(x: 24, y: 24, width: w - 48, height: h - 48))
-
-    // Muted steel-blue left accent bar
-    let accentColor = color(0x435E73)
-    cg.setFillColor(accentColor.cgColor)
-    cg.fill(CGRect(x: 56, y: 56, width: 12, height: h - 112))
-
-    let x: CGFloat = 96
-    let contentW: CGFloat = CGFloat(w) - x - 72
-    var y: CGFloat = 62
-
-    // Top label
-    let labelFont = NSFont.systemFont(ofSize: 20, weight: .semibold)
-    let labelH = drawText(label, in: CGRect(x: x, y: y, width: contentW, height: 40), font: labelFont, color: accentColor)
-    y += labelH + 14
-
-    // Divider line
-    cg.setFillColor(color(0x9BAAB8).cgColor)
-    cg.fill(CGRect(x: x, y: y, width: contentW, height: 2))
-    y += 26
-
-    // Title
-    let titleFont = NSFont.systemFont(ofSize: 40, weight: .bold)
-    let titleColor = color(0x1B232B)
-    let titleH = drawText(title, in: CGRect(x: x, y: y, width: contentW, height: 140), font: titleFont, color: titleColor, lineSpacing: 4)
-    y += titleH + 24
-
-    // Intro
-    let bodyFont = NSFont.systemFont(ofSize: 26, weight: .regular)
-    let bodyColor = color(0x27323D)
-    let introH = drawText(intro, in: CGRect(x: x, y: y, width: contentW, height: 130), font: bodyFont, color: bodyColor, lineSpacing: 6)
-    y += introH + 26
-
-    // Bullets
-    let bulletFont = NSFont.systemFont(ofSize: 25, weight: .medium)
-    for b in bullets {
-        let bh = drawText(b, in: CGRect(x: x + 8, y: y, width: contentW - 8, height: 100), font: bulletFont, color: titleColor, lineSpacing: 4)
-        y += bh + 16
-    }
-
-    // Optional italic quote
-    if let italic = italicLine {
-        y += 22
-        let baseItalic = NSFont.systemFont(ofSize: 26, weight: .regular)
-        let italicFont = NSFontManager.shared.convert(baseItalic, toHaveTrait: .italicFontMask)
-        let ih = drawText(italic, in: CGRect(x: x, y: y, width: contentW, height: 70), font: italicFont, color: accentColor)
-        y += ih + 10
-    }
-
-    // Footer bar at bottom
-    let footerBarH: CGFloat = 76
-    let footerRect = CGRect(x: x, y: CGFloat(h) - 56 - footerBarH, width: contentW, height: footerBarH)
-    cg.setFillColor(color(0x2E4050).cgColor)
-    cg.fill(footerRect)
-
-    let footerFont = NSFont.systemFont(ofSize: 25, weight: .bold)
-    let footerTextRect = CGRect(x: footerRect.minX + 24, y: footerRect.minY + 18, width: footerRect.width - 48, height: 50)
-    _ = drawText(footer, in: footerTextRect, font: footerFont, color: color(0xEEF3F7), lineSpacing: 2)
-
-    try savePNG(rep, filename: filename)
-}
-
 func generateInfoScreen() throws {
     let w = 1280, h = 748
     let (rep, _, cg) = makeContext(width: w, height: h)
@@ -437,36 +345,6 @@ func generateLinoleum() throws {
     try normData.write(to: normUrl)
     print("Generated: \(normUrl.path) (\(w)x\(h), \(normData.count) bytes)")
 }
-
-try generateAffiche(
-    filename: "T_Hall_Affiche1.png",
-    label: "THE EMPTY HALLWAY  ·  FATIGUE",
-    title: "FATIGUE IS MORE THAN JUST BEING TIRED",
-    intro: "With depression you often feel exhausted, even after a good night's sleep.",
-    bullets: [
-        "•  You have less energy, even for small things.",
-        "•  Your head feels heavy and your motivation is low.",
-        "•  Even fun things take a lot of effort."
-    ],
-    italicLine: "It's not laziness. It's a symptom.",
-    footer: "Look beyond what you see.",
-    seed: 101
-)
-
-try generateAffiche(
-    filename: "T_Hall_Affiche5.png",
-    label: "THE HALLWAY WITH NO EXIT  ·  MOTIVATION",
-    title: "NOTHING FEELS WORTH DOING ANYMORE",
-    intro: "With depression you often lose interest in things you used to enjoy, even school, friends or hobbies.",
-    bullets: [
-        "•  Things you used to enjoy now feel empty.",
-        "•  You struggle to find motivation.",
-        "•  That doesn't mean you are weak."
-    ],
-    italicLine: nil,
-    footer: "It's okay to struggle. Asking for help is a sign of strength.",
-    seed: 505
-)
 
 try generateInfoScreen()
 try generateExitSign()

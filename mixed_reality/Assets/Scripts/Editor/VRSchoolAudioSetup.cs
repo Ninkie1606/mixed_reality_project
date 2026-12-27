@@ -18,7 +18,7 @@ namespace VRSchool.Editor
 {
     /// <summary>
     /// Stelt alle audio volgens docs/verhaal/verhaal_en_berichten.md in:
-    ///   - Streaming importinstellingen op grote WAV-bestanden
+    ///   - Streaming importinstellingen op grote WAV-bestanden; de andere clips worden vooraf geladen (Quest)
     ///   - Voice-overs op de bestaande SchoolDay NotificationData-assets (zonder teksten te overschrijven)
     ///   - AudioMixer-koppelingen (World / Inner / Drone / Master) op GSM_HUD, refter- en toilet-prefabs
     ///   - 3D gang-audio (klok, TL-zoem + FlickeringTL.hum) en Systems/SchoolAudio (SchoolAudioDirector + PlayerFootstepAudio)
@@ -192,6 +192,30 @@ namespace VRSchool.Editor
                 }
             }
             log.AppendLine($"Streaming import gecontroleerd ({StreamingClips.Length} bestanden, {changed} aangepast).");
+            EnsurePreloadedClips(log);
+        }
+
+        /// <summary>
+        /// Korte clips (voice-overs, gsm-geluiden, deuren, ademhaling) vooraf laden. Zonder Preload Audio Data laadt Unity een
+        /// clip pas bij de eerste Play: op de Quest gebeurt dat op de main thread, met een haperend frame en een geluid dat
+        /// te laat komt (de voice-over loopt dan achter op de tekst). Streaming-clips laden zichzelf en blijven zo.
+        /// </summary>
+        public static void EnsurePreloadedClips(StringBuilder log)
+        {
+            var changed = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Audio" }))
+            {
+                if (AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid)) is not AudioImporter importer)
+                    continue;
+                var settings = importer.defaultSampleSettings;
+                if (settings.loadType == AudioClipLoadType.Streaming || settings.preloadAudioData)
+                    continue;
+                settings.preloadAudioData = true;
+                importer.defaultSampleSettings = settings;
+                importer.SaveAndReimport();
+                changed++;
+            }
+            log.AppendLine($"Preload Audio Data aangezet op {changed} korte clips.");
         }
 
         // ------------------------------------------------------------------ 2. SchoolDay VO-assets

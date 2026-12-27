@@ -221,72 +221,28 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 
 ---
 
-## 7. Affiches
+## 7. Posters van Hind
 
-Affiche 1 en affiche 5 hangen in de gang, in het Engels. De andere zijn nog niet in het spel. Hieronder staat de oorspronkelijke Nederlandse tekst.
+Sinds 27-12 hangen de 10 posters van Hind in de school. Ze vervangen de vijf oude affiches. De ontwerpen zitten in `docs/posters/`. `blender/tools/prepare_posters.py` maakt er textures op A1-formaat van, met een smalle papieren rand in plaats van uitrekken. `VRSchoolPosters` hangt ze in de posterkaders.
 
-### Affiche 1: De lege schoolgang
-*Thema: vermoeidheid en een gebrek aan energie*
+**Waarom posters:** Noah zegt de hele dag niet hoe het met hem gaat. De posters zeggen het wel, tegen hem en tegen de speler. Ze praten de speler niets aan. Ze staan in de school zoals een preventiecampagne, en elke poster hangt waar zijn boodschap past bij wat Noah op dat moment meemaakt. De gsm en de gedachten tonen wat hij voelt. De posters tonen wat iemand hem zou willen zeggen.
 
-**VERMOEIDHEID IS MEER DAN GEWOON MOE ZIJN**
-Bij depressie voel je je vaak uitgeput, zelfs na een goede nacht.
+| Poster | Titel | Waar | Scène | Waarom daar |
+|---|---|---|---|---|
+| 1 | Even small steps move you forward | Instapgang, links | 1 | Noah is net binnen. Opstaan en naar school gaan kostte hem al veel energie, en dat is ook een stap. |
+| 3 | You don't have to be strong every day | Instapgang, rechts | 1 | Tegenover poster 1. Hij doet sterk tegen zijn moeder en vrienden, maar dat hoeft niet elke dag. |
+| 7 | It's okay to ask for help | Hoofdgang, links van de vitrine | 1 tot 5 | Recht voor je als je de hoofdgang inkomt, en je loopt er de hele dag langs. De kern van de ervaring: praten met een vriend, ouder, leerkracht of hulpverlener. |
+| 9 | Support can make a difference | Hoofdgang, rechts van de vitrine | 1 tot 5 | Hoort bij poster 7: steun van anderen helpt. Lucas en mama proberen dat, Noah houdt hen af. |
+| 2 | Everyone moves at their own pace | Klaslokaal, achterwand | 2 | Noah kan zich niet concentreren en voelt zich achter op de anderen. |
+| 10 | It's okay to take things slow | Klaslokaal, achterwand | 2 | Naast poster 2: herstel gaat traag, en dat mag. |
+| 5 | You don't have to hide your sadness behind a smile | Refter | 3 | Tegen Lucas zegt Noah "Nah, just tired." Hij verbergt hoe hij zich voelt, ook tussen vrienden. |
+| 4 | You are not what you feel | Toiletten, naast de deur | 4 | Na "Maybe I'm just being dramatic." Je ziet hem bij het buitengaan: zijn gevoelens bepalen niet wie hij is. |
+| 8 | Progress doesn't always look big | Bibliotheek, zuidmuur | 5 | Bij de gedachtenboeken: ook kleine dingen zijn vooruitgang. |
+| 6 | Recovery is not a straight line | Einde van de hoofdgang | 5 | De laatste poster voor de eindeloze gang: herstel gaat met ups en downs, en een slechte dag is geen terugval naar af. |
 
-- Je hebt minder energie, zelfs voor kleine dingen.
-- Je hoofd voelt zwaar en je motivatie is laag.
-- Zelfs leuke dingen kosten veel moeite.
+**WC-deuren:** de gewone schoolkrabbels blijven ("J + E", "4B was here", "pls flush" ...). In één vrij hokje staat "how are you really doing?" met daaronder twee antwoorden in een ander handschrift: "honestly? not great" en "same. talk to someone, it helps <3". Wie er zit, ziet dat andere leerlingen hetzelfde voelen en dat praten helpt. Dat sluit aan bij poster 4 naast de deur en bij poster 7 in de gang. De teksten staan in `VRSchoolToiletsBuilder` (Scribbles, Question, Replies).
 
-*Het is niet luiheid. Het is een symptoom.*
-**Kijk verder dan wat je ziet.**
-
-### Affiche 2: Het klaslokaal
-*Thema: concentratieproblemen en onzekerheid*
-
-**HET IS OKÉ ALS JE JE NIET KUNT CONCENTREREN**
-Bij een depressie is het moeilijker om je aandacht erbij te houden, zelfs als je het echt probeert.
-
-- Je gedachten dwalen af, zelfs in een stille omgeving.
-- De woorden blijven niet hangen, ook al luister je.
-- Het is geen luiheid, maar een symptoom.
-
-*Je doet je best. En dat is genoeg.*
-
-### Affiche 3: De eetzaal
-*Thema: sociale terugtrekking en eenzaamheid*
-
-**JE KUNT TUSSEN MENSEN ZITTEN EN TOCH ALLEEN ZIJN**
-Bij depressie voel je je vaak niet verbonden, zelfs als je omringd bent door anderen.
-
-- Je trekt je terug, ook al wil je misschien wel contact.
-- Je voelt je anders, alsof je er niet echt meer bij bent.
-- Het is geen keuze, maar een symptoom.
-
-*Eenzaamheid voelt anders dan alleen zijn.*
-**Je bent niet de enige.**
-
-### Affiche 4: Het toilet
-*Thema: negatieve gedachten en somberheid*
-
-**NEGATIEVE GEDACHTEN ZIJN NIET DE WAARHEID**
-Bij een depressie kunnen je gedachten donker en overweldigend zijn. Het voelt alsof er geen uitweg is, maar dat is niet zo.
-
-- Je twijfelt aan jezelf, ook als er geen reden is.
-- Je piekert veel en ziet snel het negatieve.
-- Het is niet jouw schuld.
-
-*Je gedachten zijn geen feiten. Je bent meer dan je denkt.*
-**Praat erover.**
-
-### Affiche 5: De gang zonder uitgang
-*Thema: verlies van interesse en motivatie*
-
-**JE HEBT NERGENS MEER ZIN IN**
-Bij depressie verlies je vaak interesse in dingen die je vroeger leuk vond, zelfs in school, vrienden of hobby's.
-
-- Dingen die je vroeger leuk vond, voelen nu leeg.
-- Je hebt moeite om motivatie te vinden.
-- Dat betekent niet dat je zwak bent.
-
-*Het is oké om het moeilijk te hebben. Hulp zoeken is een teken van kracht.*
+De oude affiches (vermoeidheid, concentratie, eenzaamheid, negatieve gedachten, motivatie) staan nog in [Mixed Reality - Ideeën](<Mixed Reality - Ideeën.md>).
 
 ---
 
@@ -316,5 +272,7 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 - [x] **Deurknop:** de graffiti noemde de trigger, maar deuren werken met de grip-knop; graffiti aangepast + deur-hint (feedback 14-12).
 - [x] **Nederlandse tekst in de omgeving:** nagekeken op 14-12: het infoscherm ("Room A", "Cafeteria"), affiche 1 en 5 en de krabbels in de toiletten zijn Engels, net als de berichten en de naambordjes.
 - [x] **Leesbaarheid en tempo (feedback 14-12):** tekst scherper, geen wazigheid door scherptediepte, trager leestempo (Sam). Nagekeken in de simulator: gedachten, gsm-bubbels, naambordjes en infoscherm zijn leesbaar; de teksten zijn kort genoeg, inkorten is niet nodig. Daarna is het tempo versneld naar een experience van ~8 minuten (zie Tempo in sectie 4).
+- [x] **Posters van Hind (feedback 14-12):** de 10 nieuwe posters hangen in de school, de oude affiches zijn weg. Plaats en verhaalcontext staan in sectie 7.
+- [x] **WC-deuren (feedback 14-12):** teksten herbekeken. De krabbels blijven gewone schoolkrabbels, en de vraag in één hokje heeft nu twee antwoorden (sectie 7).
 - [ ] **Schoolbel (0.1):** er is nog geen geluid; nu een stille pauze.
 - [ ] **Projectconcept:** [projectconcept_vr_experience_depressie.md](projectconcept_vr_experience_depressie.md) beschrijft een ander verloop (veranderend doolhof, zwarte ruimte, lichtpunten, eindquote). Dat is hier niet samengevoegd. Beslissen of en hoe het bij deze schooldag past.

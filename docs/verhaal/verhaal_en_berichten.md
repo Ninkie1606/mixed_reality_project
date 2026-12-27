@@ -220,7 +220,7 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 - Alleen de ruimte van de huidige scène telt. Een volgende ruimte te vroeg binnengaan slaat niets over. Staat de speler er al wanneer die scène aan de beurt is, dan begint ze daar na de wegwijs.
 - Elke wegwijs komt na 30 s terug als gedachte zolang de speler er nog niet is (ook 0.11 buiten). Een agenda-wegwijs komt terug zonder tijdstip, bv. "Class in Room A: turn left in the hallway"; er komt geen extra bubbel in de chat. Instelbaar met `thoughtReminder` op `Systems/SchoolDay`.
 - **Deur-tutorial:** zolang de speler nog geen deur geopend heeft, verschijnt bij een gesloten deur waar hij even voor blijft staan: "Squeeze the GRIP button to open the door" (`DoorHint`, zet zichzelf in de scene). Na de eerste geopende deur verdwijnt de hint voorgoed. Deuren en voorwerpen werken met de **grip**-knop (XRI select), niet met de trigger; de graffiti met de besturing zegt nu ook "squeeze grip: open doors + grab".
-- Gaan zitten en de aandacht bij de les houden zijn nog niet gebouwd.
+- **Zitten:** naast een stoel verschijnt "Press A to sit down"; met A ga je zitten en weer rechtstaan (`ChairSit`, zet zichzelf in de scene). Zo kan de speler in de klas of alleen aan de lege tafel in de refter gaan zitten. De aandacht bij de les houden is geen aparte interactie: de tinnitus-toon, de tikkende klok en de gedachten in scène 2 verbeelden het.
 
 ---
 

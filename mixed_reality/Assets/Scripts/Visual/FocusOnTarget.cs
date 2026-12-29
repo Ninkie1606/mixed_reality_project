@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using VRSchool.Interaction;
 using VRSchool.Notifications;
 using VRSchool.UI;
 
@@ -10,8 +11,9 @@ namespace VRSchool.Visual
     /// Houdt een doel (bv. de schoolingang) scherp en laat alles wat verder ligt vervagen:
     /// de far-blur van Depth of Field (Gaussian) en de lineaire mist beginnen telkens net achter het doel,
     /// gemeten vanaf de camera. Zo blijft het doel helder, waar de speler ook staat.
-    /// Wanneer een zwevend HUD-venster (menu, notificatiebanner of gedachte) zichtbaar is, zakt de
-    /// DoF-blur tijdelijk naar 0 zodat transparante World Space UI-tekst altijd haarscherp blijft.
+    /// Wanneer er zwevende tekst te lezen is (menu, notificatiebanner, gedachte, wake-up intro, tutorialbord of gsm),
+    /// zakt de DoF-blur tijdelijk naar 0. DoF kijkt naar de diepte van de scene áchter een pixel: transparante
+    /// World Space UI schrijft geen diepte, dus tekst vóór een verre achtergrond werd anders vlekkerig wazig.
     /// </summary>
     public class FocusOnTarget : MonoBehaviour
     {
@@ -34,6 +36,8 @@ namespace VRSchool.Visual
         NotificationHUDView hudView;
         ThoughtSubtitleView subtitleView;
         MainMenuController mainMenu;
+        WakeUpIntro intro;
+        GsmToggleController gsm;
         float baseMaxRadius = 1.5f;
         float currentMaxRadius;
 
@@ -94,6 +98,19 @@ namespace VRSchool.Visual
 
             if (subtitleView == null) subtitleView = FindAnyObjectByType<ThoughtSubtitleView>(FindObjectsInactive.Exclude);
             if (subtitleView != null && subtitleView.IsVisible)
+                return true;
+
+            // zwart beeld met de quotes (het hoofdmenu ervoor valt al onder mainMenu)
+            if (intro == null) intro = FindAnyObjectByType<WakeUpIntro>(FindObjectsInactive.Exclude);
+            if (intro != null && intro.IsPlaying)
+                return true;
+
+            // deurhint en bewegingshint
+            if (HintPanel.AnyVisible)
+                return true;
+
+            if (gsm == null) gsm = FindAnyObjectByType<GsmToggleController>(FindObjectsInactive.Exclude);
+            if (gsm != null && gsm.IsVisible)
                 return true;
 
             return false;

@@ -22,6 +22,11 @@ namespace VRSchool.Interaction
 
         public Transform Transform { get; }
 
+        /// <summary>Er staat ergens een tutorialbord in beeld (FocusOnTarget zet dan de DoF-blur uit).</summary>
+        public static bool AnyVisible => visibleCount > 0;
+        static int visibleCount;
+        bool visible;
+
         readonly CanvasGroup group;
         readonly Material panelMaterial, textMaterial;
 
@@ -86,9 +91,16 @@ namespace VRSchool.Interaction
         public void SetAlpha(float alpha)
         {
             group.alpha = alpha;
-            var visible = alpha > 0f;
-            if (Transform.gameObject.activeSelf != visible)
-                Transform.gameObject.SetActive(visible);
+            SetVisible(alpha > 0f);
+        }
+
+        void SetVisible(bool value)
+        {
+            if (visible == value)
+                return;
+            visible = value;
+            visibleCount += value ? 1 : -1;
+            Transform.gameObject.SetActive(value);
         }
 
         /// <summary>Plaatst het bord; schaalt mee met de afstand tot de ogen, zodat het altijd even groot in beeld staat.</summary>
@@ -100,6 +112,7 @@ namespace VRSchool.Interaction
 
         public void Destroy()
         {
+            SetVisible(false);
             if (panelMaterial != null)
                 Object.Destroy(panelMaterial);
             if (textMaterial != null)

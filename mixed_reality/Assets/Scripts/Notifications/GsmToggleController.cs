@@ -173,6 +173,8 @@ namespace VRSchool.Notifications
 
         /// <summary>Waar terwijl de jongen typt of de speler nog op Send moet drukken.</summary>
         public bool IsComposing => composing;
+        /// <summary>De gsm staat open (zichtbaar in de hand).</summary>
+        public bool IsVisible => isVisible;
 
         /// <summary>Schakelt naar het zwaardere/andere typgeluid (scène 4 en 5).</summary>
         public void SetUseAltTyping(bool useAlt) => useAltTyping = useAlt;

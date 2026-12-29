@@ -7,7 +7,12 @@ namespace VRSchool.Player
     /// <summary>
     /// First-person lichaam van de speler (SK_Char_Player).
     /// - Zet het lichaam onder de headset: voeten op de vloer, ogen onder de camera, draait mee met het hoofd.
-    /// - Armen reiken met two-bone IK naar de controllers; handen nemen de rotatie van de controllers over.
+    /// - Armen reiken met two-bone IK naar de controllers. Elke frame vanuit de rustpose (geen opstapelende fouten),
+    ///   ellebogen naar buiten-onder-achter, schouder heft licht mee bij hoog of ver reiken.
+    /// - Handen: het model houdt in rust een denkbeeldige Quest-controller vast (palm naar het lichaam, vingers rond
+    ///   de greep, duim vooraan; zie build_character_player.py). Die greep wordt op de grip-pose van de echte
+    ///   controller gezet: de greep staat schuin (<see cref="gripTilt"/>), dus de pols blijft recht. De draaiing van
+    ///   de pols wordt half over de onderarm verdeeld en het knikken van de pols is begrensd.
     /// - Het hoofd-mesh (hoofd, haar, kap) werpt in first person alleen schaduw, zodat je niet tegen de
     ///   binnenkant van je eigen kap kijkt. Een spiegel kan het later weer tonen (SetFirstPerson(false)).
     /// Hangt aan de root van PF_Player_Body; zoekt de XR Origin, camera en controllers zelf als ze leeg zijn.
@@ -42,13 +47,32 @@ namespace VRSchool.Player
         [Header("Handen")]
         [Tooltip("Verberg het controllermodel van de XR-template: je ziet de handen van het personage.")]
         [SerializeField] bool hideControllerModels = true;
-        [Tooltip("Pols t.o.v. de controller (lokale ruimte van de controller).")]
-        [SerializeField] Vector3 wristOffset = new Vector3(0f, -0.01f, -0.06f);
+        [Tooltip("Hoek (graden) tussen de onderarm en de greep van de controller, gezien in de grip-pose (OpenXR): " +
+                 "de greep van een Quest-controller staat schuin in de hand.")]
+        [SerializeField, Range(0f, 90f)] float gripTilt = 60f;
+        [Tooltip("Pols tot het midden van de greep, langs de onderarm (m).")]
+        [SerializeField] float wristToGrip = 0.075f;
+        [Tooltip("Midden van de greep tot het midden van de pols, loodrecht op de palm (m).")]
+        [SerializeField] float palmDepth = 0.03f;
+        [Tooltip("Zoveel van de draaiing van de pols neemt de onderarm over (0 = alles in de pols).")]
+        [SerializeField, Range(0f, 1f)] float forearmTwist = 0.5f;
+        [Tooltip("Zo ver (graden) mag de pols knikken t.o.v. de onderarm.")]
+        [SerializeField, Range(10f, 90f)] float maxWristBend = 65f;
+
+        [Header("Ellebogen en schouders")]
+        [Tooltip("Richting van de elleboog in het lichaam: x = naar buiten, y = omhoog, z = naar voren.")]
+        [SerializeField] Vector3 elbowHint = new Vector3(0.45f, -1f, -0.35f);
+        [Tooltip("Hoeveel verder naar buiten de elleboog gaat als de hand boven de schouder komt.")]
+        [SerializeField] float elbowOutWhenRaised = 0.8f;
+        [Tooltip("Deel van de reikbeweging dat de schouder (sleutelbeen) overneemt, en het maximum in graden.")]
+        [SerializeField, Range(0f, 0.5f)] float shoulderFollow = 0.2f;
+        [SerializeField, Range(0f, 40f)] float shoulderMaxAngle = 18f;
 
         struct Arm
         {
-            public Transform upper, lower, hand;
-            public Quaternion handOffset;   // controller-rotatie -> handrotatie
+            public Transform shoulder, upper, lower, hand;
+            public Quaternion shoulderRest, upperRest, lowerRest, handRest;   // lokale rustrotaties
+            public Quaternion handOffset;   // grip-pose van de controller -> handrotatie
             public float side;              // +1 links, -1 rechts
         }
 
@@ -153,8 +177,10 @@ namespace VRSchool.Player
             }
             // Rustpose: het personage kijkt langs de root-forward. Controller "rechtuit, bovenkant omhoog"
             // = hand langs de onderarm, zoals in de A-pose.
-            left = MakeArm(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, 1f);
-            right = MakeArm(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, -1f);
+            left = MakeArm(HumanBodyBones.LeftShoulder, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm,
+                           HumanBodyBones.LeftHand, 1f);
+            right = MakeArm(HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm,
+                            HumanBodyBones.RightHand, -1f);
             headBone = animator.GetBoneTransform(HumanBodyBones.Head);
             if (headBone != null)
                 headOffset = Quaternion.Inverse(transform.rotation) * headBone.rotation;
@@ -162,23 +188,46 @@ namespace VRSchool.Player
             ready = left.hand != null && right.hand != null;
         }
 
-        Arm MakeArm(HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand, float side)
+        Arm MakeArm(HumanBodyBones shoulder, HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand, float side)
         {
             var arm = new Arm
             {
+                shoulder = animator.GetBoneTransform(shoulder),
                 upper = animator.GetBoneTransform(upper),
                 lower = animator.GetBoneTransform(lower),
                 hand = animator.GetBoneTransform(hand),
                 side = side,
             };
-            if (arm.hand != null && arm.lower != null)
-            {
-                var along = (arm.hand.position - arm.lower.position).normalized;
-                var restController = Quaternion.LookRotation(along, transform.up);
-                arm.handOffset = Quaternion.Inverse(restController) * arm.hand.rotation;
-            }
+            if (arm.upper == null || arm.lower == null || arm.hand == null)
+                return arm;
+            if (arm.shoulder != null)
+                arm.shoulderRest = arm.shoulder.localRotation;
+            arm.upperRest = arm.upper.localRotation;
+            arm.lowerRest = arm.lower.localRotation;
+            arm.handRest = arm.hand.localRotation;
+            // In rust houdt de hand een denkbeeldige controller vast; welke grip-pose hoort daarbij?
+            var forearm = (arm.hand.position - arm.lower.position).normalized;
+            arm.handOffset = Quaternion.Inverse(GripFrame(forearm, transform.right)) * arm.hand.rotation;
             return arm;
         }
+
+        /// <summary>
+        /// Grip-pose (OpenXR, in Unity-assen) van een controller in een hand met deze onderarm. +X wijst voor beide
+        /// handen naar rechts (links: weg van de palm, rechts: de palm in), +Z loopt langs de greep van pink naar duim.
+        /// De onderarm ligt in het Y-Z-vlak, <see cref="gripTilt"/> graden van de greep: forearm = cos·Z − sin·Y.
+        /// </summary>
+        Quaternion GripFrame(Vector3 forearm, Vector3 right)
+        {
+            var x = Vector3.ProjectOnPlane(right, forearm).normalized;
+            var w = Vector3.Cross(forearm, x);
+            var t = gripTilt * Mathf.Deg2Rad;
+            var z = forearm * Mathf.Cos(t) + w * Mathf.Sin(t);
+            var y = -forearm * Mathf.Sin(t) + w * Mathf.Cos(t);
+            return Quaternion.LookRotation(z, y);
+        }
+
+        /// <summary>Onderarmrichting in de lokale ruimte van de grip-pose (zie GripFrame).</summary>
+        Vector3 ForearmInGrip => new Vector3(0f, -Mathf.Sin(gripTilt * Mathf.Deg2Rad), Mathf.Cos(gripTilt * Mathf.Deg2Rad));
 
         void LateUpdate() => Tick(Time.deltaTime);
 
@@ -226,40 +275,87 @@ namespace VRSchool.Player
         {
             if (controller == null || !controller.gameObject.activeInHierarchy)
                 return;
-            var wrist = controller.TransformPoint(wristOffset);
-            var up = transform.up;
-            var hint = arm.upper.position + transform.right * (arm.side * 0.25f) - up * 0.35f - transform.forward * 0.15f;
+
+            // 1. Rustpose: elke frame vanaf nul, dus geen opgestapelde draaiing.
+            if (arm.shoulder != null)
+                arm.shoulder.localRotation = arm.shoulderRest;
+            arm.upper.localRotation = arm.upperRest;
+            arm.lower.localRotation = arm.lowerRest;
+            arm.hand.localRotation = arm.handRest;
+
+            // 2. Doel: de pols, terug uit het midden van de greep langs de onderarm en weg van de palm.
+            var grip = controller.rotation;
+            var forearmDir = grip * ForearmInGrip;
+            var palm = grip * (arm.side > 0f ? Vector3.right : Vector3.left);   // palm wijst naar de greep
+            var wrist = controller.position - (forearmDir * wristToGrip + palm * palmDepth) * scale;
+
+            // 3. Schouder heft en draait een beetje mee in de richting van de hand.
+            if (arm.shoulder != null && shoulderFollow > 0f)
+            {
+                var clavicle = arm.upper.position - arm.shoulder.position;
+                var reach = Quaternion.FromToRotation(clavicle, wrist - arm.shoulder.position);
+                var follow = Quaternion.Slerp(Quaternion.identity, reach, shoulderFollow);
+                follow.ToAngleAxis(out var angle, out var axis);
+                if (angle > 180f) angle -= 360f;
+                angle = Mathf.Clamp(angle, -shoulderMaxAngle, shoulderMaxAngle);
+                arm.shoulder.rotation = Quaternion.AngleAxis(angle, axis) * arm.shoulder.rotation;
+            }
+
+            // 4. Elleboog: analytisch, in het vlak door schouder en pols, naar de hint (buiten-onder-achter).
+            var outward = arm.side > 0f ? -transform.right : transform.right;   // links ligt aan -right
+            var raised = Mathf.Clamp01((wrist.y - arm.upper.position.y) / (0.3f * scale));
+            var hint = outward * (elbowHint.x + elbowOutWhenRaised * raised) + transform.up * elbowHint.y
+                       + transform.forward * elbowHint.z;
             SolveTwoBone(arm.upper, arm.lower, arm.hand, wrist, hint);
-            arm.hand.rotation = controller.rotation * arm.handOffset;
+
+            // 5. Hand op de controller; de draaiing langs de onderarm deels in de onderarm, knik begrensd.
+            var target = grip * arm.handOffset;
+            var axisWorld = (arm.hand.position - arm.lower.position).normalized;
+            var straight = arm.hand.rotation;                       // hand recht in het verlengde van de onderarm
+            var delta = target * Quaternion.Inverse(straight);
+            SwingTwist(delta, axisWorld, out var swing, out var twist);
+            arm.lower.rotation = Quaternion.Slerp(Quaternion.identity, twist, forearmTwist) * arm.lower.rotation;
+            swing.ToAngleAxis(out var bend, out var bendAxis);
+            if (bend > 180f) bend -= 360f;
+            if (Mathf.Abs(bend) > maxWristBend)
+                swing = Quaternion.AngleAxis(Mathf.Sign(bend) * maxWristBend, bendAxis);
+            arm.hand.rotation = swing * twist * straight;
         }
 
-        /// <summary>Analytische two-bone IK: a (bovenarm) - b (onderarm) - c (pols) naar target, elleboog richting hint.</summary>
+        /// <summary>Splitst q in een draaiing rond 'axis' (twist) en de rest (swing): q = swing * twist.</summary>
+        static void SwingTwist(Quaternion q, Vector3 axis, out Quaternion swing, out Quaternion twist)
+        {
+            var r = new Vector3(q.x, q.y, q.z);
+            var p = Vector3.Project(r, axis);
+            twist = new Quaternion(p.x, p.y, p.z, q.w);
+            var len = Mathf.Sqrt(twist.x * twist.x + twist.y * twist.y + twist.z * twist.z + twist.w * twist.w);
+            twist = len < 1e-6f ? Quaternion.identity : new Quaternion(twist.x / len, twist.y / len, twist.z / len, twist.w / len);
+            swing = q * Quaternion.Inverse(twist);
+        }
+
+        /// <summary>
+        /// Analytische two-bone IK: bovenarm a, onderarm b, pols c naar 'target'; de elleboog ligt in het vlak door
+        /// schouder en doel, aan de kant van 'hint' (een richting). Verwacht de botten in rustpose (zie SolveArm).
+        /// </summary>
         static void SolveTwoBone(Transform a, Transform b, Transform c, Vector3 target, Vector3 hint)
         {
-            Vector3 aPos = a.position, bPos = b.position, cPos = c.position;
-            var ab = (bPos - aPos).magnitude;
-            var bc = (cPos - bPos).magnitude;
-            var at = Mathf.Clamp((target - aPos).magnitude, 0.01f, ab + bc - 0.001f);
+            var aPos = a.position;
+            var lenA = (b.position - aPos).magnitude;
+            var lenB = (c.position - b.position).magnitude;
+            var toTarget = target - aPos;
+            var dist = Mathf.Clamp(toTarget.magnitude, Mathf.Abs(lenA - lenB) + 1e-3f, lenA + lenB - 1e-4f);
+            var dir = toTarget.normalized;
+            var bendDir = Vector3.ProjectOnPlane(hint, dir);
+            if (bendDir.sqrMagnitude < 1e-8f)
+                bendDir = Vector3.ProjectOnPlane(Vector3.down, dir);
+            bendDir.Normalize();
 
-            // 1. elleboog: juiste hoek zodat de afstand schouder-pols klopt
-            var cosB = Mathf.Clamp((ab * ab + bc * bc - at * at) / (2f * ab * bc), -1f, 1f);
-            var desiredB = Mathf.Acos(cosB);
-            var currentB = Vector3.Angle(aPos - bPos, cPos - bPos) * Mathf.Deg2Rad;
-            var axis = Vector3.Cross(bPos - aPos, cPos - bPos);
-            if (axis.sqrMagnitude < 1e-8f)
-                axis = Vector3.Cross(bPos - aPos, hint - aPos);
-            if (axis.sqrMagnitude > 1e-8f)
-                b.rotation = Quaternion.AngleAxis((currentB - desiredB) * Mathf.Rad2Deg, axis.normalized) * b.rotation;
+            var cosA = Mathf.Clamp((lenA * lenA + dist * dist - lenB * lenB) / (2f * lenA * dist), -1f, 1f);
+            var elbow = aPos + dir * (lenA * cosA) + bendDir * (lenA * Mathf.Sqrt(1f - cosA * cosA));
+            var wrist = aPos + dir * dist;
 
-            // 2. bovenarm: pols naar het doel
-            a.rotation = Quaternion.FromToRotation(c.position - aPos, target - aPos) * a.rotation;
-
-            // 3. draai rond schouder-pols zodat de elleboog naar de hint wijst
-            var dir = (target - aPos).normalized;
-            var pole = Vector3.ProjectOnPlane(b.position - aPos, dir);
-            var want = Vector3.ProjectOnPlane(hint - aPos, dir);
-            if (pole.sqrMagnitude > 1e-8f && want.sqrMagnitude > 1e-8f)
-                a.rotation = Quaternion.FromToRotation(pole, want) * a.rotation;
+            a.rotation = Quaternion.FromToRotation(b.position - aPos, elbow - aPos) * a.rotation;
+            b.rotation = Quaternion.FromToRotation(c.position - b.position, wrist - b.position) * b.rotation;
         }
     }
 }

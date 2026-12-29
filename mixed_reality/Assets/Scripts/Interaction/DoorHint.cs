@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using TMPro;
 using UnityEngine;
 using VRSchool.Visual;
 
@@ -26,18 +25,15 @@ namespace VRSchool.Interaction
         const float TowardPlayer = 0.75f;     // ruim voor de deur, zodat grepen en deurbladen de tekst niet doorsnijden
         const float MaxFromEyes = 1.2f;       // verder weg wordt de tekst onleesbaar klein
         const float MinFromEyes = 0.7f;       // nooit dichterbij: anders staat de tekst vlak voor je ogen
-        const float FontPerMeter = 0.36f;     // lettergrootte schaalt mee met de afstand: altijd even groot in beeld
-        static readonly Color32 Panel = new(12, 12, 16, 235);   // donkere achtergrond: leesbaar tegen glas en tl-licht
 
         static bool doorOpenedOnce;           // over scenes heen: een geleerde les blijft geleerd
 
         readonly List<SwingDoor> doors = new();
         Camera cam;
-        TextMeshPro text;
+        HintPanel panel;                      // zelfde bord als MoveHint en de gedachte-ondertitel
         SwingDoor current;
         float lingered;
         float alpha;
-        Material onTop;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -56,31 +52,9 @@ namespace VRSchool.Interaction
                 if (!door.IsOpen && Height(door) >= MinDoorHeight)
                     doors.Add(door);
 
-            var go = new GameObject("Text");
-            go.transform.SetParent(transform, false);
-            text = go.AddComponent<TextMeshPro>();
-            text.fontSize = FontPerMeter * MaxFromEyes;
-            // bovenop alles: ook als je tegen de deur staat en de tekst dus vóór de deur moet zweven, snijdt geen
-            // deurblad, glas of klink hem door
-            onTop = text.fontMaterial;   // instantie: het gedeelde font-materiaal blijft onaangeroerd
-            onTop.SetInt("unity_GUIZTestMode", (int)UnityEngine.Rendering.CompareFunction.Always);
-            onTop.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Overlay;
-            text.alignment = TextAlignmentOptions.Center;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.rectTransform.sizeDelta = new Vector2(1.8f, 0.35f);
-            text.color = new Color(1f, 1f, 1f, 0f);
-            SetText(0f);
-            go.SetActive(false);
-        }
-
-        // Tekst met een donker vlak erachter (TMP <mark>: hetzelfde font-shader, dus niets extra om in een build mee te nemen).
-        // Het vlak vervaagt mee met de tekst.
-        void SetText(float a)
-        {
-            var c = Panel;
-            c.a = (byte)(Panel.a * a);
-            var mark = $"<mark=#{ColorUtility.ToHtmlStringRGBA(c)} padding=\"28,28,12,12\">";
-            text.text = $"{mark}{Line1}</mark>\n{mark}{Line2}</mark>";
+            // bovenop alles getekend: ook als je tegen de deur staat en het bord dus vóór de deur zweeft,
+            // snijdt geen deurblad, glas of klink het door
+            panel = new HintPanel(transform, $"{Line1}\n{Line2}");
         }
 
         static float Height(SwingDoor door)
@@ -171,28 +145,15 @@ namespace VRSchool.Interaction
             var fromEyes = Mathf.Clamp(distance - TowardPlayer, MinFromEyes, MaxFromEyes);
             var spot = eye - dir * fromEyes;
             var height = Mathf.Clamp(eye.y + AboveEyes * fromEyes, floorY + 1.1f, floorY + 2.0f);
-            text.transform.position = new Vector3(spot.x, height, spot.z);
-            text.transform.rotation = Quaternion.LookRotation(-dir, Vector3.up);   // TMP is leesbaar vanaf zijn -z
-            text.fontSize = FontPerMeter * fromEyes;
+            panel.Place(new Vector3(spot.x, height, spot.z), Quaternion.LookRotation(-dir, Vector3.up), fromEyes);
         }
 
-        void OnDestroy()
-        {
-            if (onTop != null)
-                Destroy(onTop);
-        }
+        void OnDestroy() => panel?.Destroy();
 
         void Fade(float target)
         {
-            var next = Mathf.MoveTowards(alpha, target, Time.deltaTime / FadeSeconds);
-            if (Mathf.Approximately(next, alpha) && text.gameObject.activeSelf == next > 0f)
-                return;
-            alpha = next;
-            text.gameObject.SetActive(alpha > 0f);
-            var c = text.color;
-            c.a = alpha;
-            text.color = c;
-            SetText(alpha);
+            alpha = Mathf.MoveTowards(alpha, target, Time.deltaTime / FadeSeconds);
+            panel.SetAlpha(alpha);
         }
     }
 }

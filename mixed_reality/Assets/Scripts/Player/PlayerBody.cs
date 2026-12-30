@@ -43,6 +43,10 @@ namespace VRSchool.Player
         [SerializeField] Vector2 scaleRange = new Vector2(0.85f, 1.15f);
         [Tooltip("Onder deze ooghoogte (m) staat de headset niet op een staand hoofd (bv. op tafel): niet ijken.")]
         [SerializeField] float minStandingEye = 1.1f;
+        [Tooltip("Zo ver (m, op ware grootte) staan de schoudergewrichten horizontaal achter de ogen. Gemeten op de " +
+                 "Quest 2 (rechtop, 30-12-2026): ~0,09 m. Het lichaam wordt op de schouders geplaatst, niet op het " +
+                 "oogpunt van het (licht voorovergebogen) model: anders staan de schouders te ver achteraan.")]
+        [SerializeField] float shoulderBehindEyes = 0.09f;
 
         [Header("Draaien")]
         [Tooltip("Hoeveel graden het hoofd mag draaien voor het lichaam meedraait.")]
@@ -88,6 +92,8 @@ namespace VRSchool.Player
         float bodyYaw;
         float scale = 1f;
         float standingEye;   // geijkte ooghoogte rechtop (m), 0 = nog niet geijkt
+        Vector3 shoulderMid; // midden tussen de schoudergewrichten t.o.v. de root, in rust (lokaal, zonder schaal)
+        bool hasShoulders;
 
         /// <summary>Hoeveel lager (m) de ogen nu zijn dan rechtop: bukken of door de knieën gaan.</summary>
         public float Crouch { get; private set; }
@@ -194,6 +200,11 @@ namespace VRSchool.Player
                            HumanBodyBones.LeftHand, 1f);
             right = MakeArm(HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm,
                             HumanBodyBones.RightHand, -1f);
+            if (left.upper != null && right.upper != null)
+            {
+                shoulderMid = transform.InverseTransformPoint((left.upper.position + right.upper.position) * 0.5f);
+                hasShoulders = true;
+            }
             headBone = animator.GetBoneTransform(HumanBodyBones.Head);
             if (headBone != null)
                 headOffset = Quaternion.Inverse(transform.rotation) * headBone.rotation;
@@ -280,8 +291,11 @@ namespace VRSchool.Player
             bodyYaw = Mathf.LerpAngle(bodyYaw, headYaw, 1f - Mathf.Exp(-turnSpeed * dt));
 
             var rot = Quaternion.Euler(0f, bodyYaw, 0f);
-            var eyeFlat = new Vector3(eyeLocal.x, 0f, eyeLocal.z) * scale;
-            var pos = head.position - rot * eyeFlat;
+            // Schouders (midden) recht onder de ogen en shoulderBehindEyes erachter; zonder schouders het oogpunt.
+            var anchor = hasShoulders
+                ? new Vector3(shoulderMid.x, 0f, shoulderMid.z + shoulderBehindEyes)
+                : new Vector3(eyeLocal.x, 0f, eyeLocal.z);
+            var pos = head.position - rot * (anchor * scale);
             pos.y = floorY;
             transform.SetPositionAndRotation(pos, rot);
             transform.localScale = Vector3.one * scale;
@@ -305,12 +319,14 @@ namespace VRSchool.Player
             var palm = grip * (arm.side > 0f ? Vector3.right : Vector3.left);   // palm wijst naar de greep
             var wrist = gripPos - (forearmDir * wristToGrip + palm * palmDepth) * scale;
 
-            // 3. Schouder heft en draait een beetje mee in de richting van de hand.
-            if (arm.shoulder != null && shoulderFollow > 0f)
+            // 3. Schouder heft mee als de hand boven schouderhoogte komt (niet bij vooruit reiken: dan zou de
+            //    schouder naar voren schuiven en buigt de elleboog terwijl de echte arm gestrekt is).
+            var aboveShoulder = Mathf.Clamp01((wrist.y - arm.upper.position.y) / (0.3f * scale));
+            if (arm.shoulder != null && shoulderFollow > 0f && aboveShoulder > 0f)
             {
                 var clavicle = arm.upper.position - arm.shoulder.position;
                 var reach = Quaternion.FromToRotation(clavicle, wrist - arm.shoulder.position);
-                var follow = Quaternion.Slerp(Quaternion.identity, reach, shoulderFollow);
+                var follow = Quaternion.Slerp(Quaternion.identity, reach, shoulderFollow * aboveShoulder);
                 follow.ToAngleAxis(out var angle, out var axis);
                 if (angle > 180f) angle -= 360f;
                 angle = Mathf.Clamp(angle, -shoulderMaxAngle, shoulderMaxAngle);

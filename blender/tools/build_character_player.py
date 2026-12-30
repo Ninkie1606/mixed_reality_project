@@ -480,11 +480,12 @@ def build_torso(cb):
 
 
 # Armen in rust (A-pose), voor s = +1 (linkerarm, +X); de rechterarm is gespiegeld.
-# Lengtes zoals bij een volwassene van 1,80 m: bovenarm ~30 cm, onderarm ~26,5 cm. Met kortere armen staan ze in VR
-# bijna altijd gestrekt, want de echte handen (controllers) reiken verder dan het model.
+# Lengtes gemeten met een Quest 2 (rechtop, armen gestrekt, 30-12-2026): schouder tot pols ~0,535 m bij deze
+# ooghoogte (bovenarm 28,5 cm, onderarm 25 cm). Te lange armen kunnen in VR niet strekken waar de echte arm gestrekt
+# is en ogen dan te lang; te korte staan altijd gestrekt.
 ARM_TOP = (0.180, 0.012, 1.345)
-ARM_ELBOW = (0.358, 0.0095, 1.105)
-ARM_WRIST = (0.485, -0.019, 0.874)
+ARM_ELBOW = (0.3497, 0.0096, 1.1162)
+ARM_WRIST = (0.4695, -0.0173, 0.8983)
 ARM_ZREF = 1.345   # armen buigen als één blok mee met de schouder
 
 

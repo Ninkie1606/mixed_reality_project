@@ -30,7 +30,7 @@ from contextlib import contextmanager
 
 import bmesh
 import bpy
-from mathutils import Euler, Vector
+from mathutils import Matrix, Euler, Vector
 from mathutils.bvhtree import BVHTree
 
 NAME = "SK_Char_Player"
@@ -480,9 +480,12 @@ def build_torso(cb):
 
 
 # Armen in rust (A-pose), voor s = +1 (linkerarm, +X); de rechterarm is gespiegeld.
+# Verhoudingen van een jongen van ~1,72 m: bovenarm 29,5 cm, onderarm 25 cm, hand ~17 cm (vingertoppen halverwege de
+# dij). Afgestemd op een meting met een Quest 2 (30-12-2026); kleine verschillen per speler vangt PlayerBody op met
+# een beetje stretch in de arm-IK.
 ARM_TOP = (0.180, 0.012, 1.345)
-ARM_ELBOW = (0.322, 0.010, 1.155)
-ARM_WRIST = (0.432, -0.015, 0.955)
+ARM_ELBOW = (0.3557, 0.0095, 1.1082)
+ARM_WRIST = (0.4755, -0.0174, 0.8903)
 ARM_ZREF = 1.345   # armen buigen als één blok mee met de schouder
 
 
@@ -491,25 +494,116 @@ def arm_points(s):
     return top, elbow, wrist
 
 
-def build_arms(cb):
-    """Armen (A-pose), te lange mouwen met boord, handen half in de mouw. Buigen als één blok mee."""
+def hand_frame(s, wrist, d):
+    """Assen van de hand in rust: d = langs de onderarm, n = palm (wijst naar het lichaam), f = duimkant (vooraan)."""
+    n = Vector((-s, 0, 0))
+    n = (n - d * n.dot(d)).normalized()
+    f = Vector((0, -1, 0))
+    f = (f - d * f.dot(d) - n * f.dot(n)).normalized()
+    return n, f
+
+
+# Vingers: (afstand op de knokkellijn langs f, lengtefactor). Wijsvinger vooraan (duimkant).
+FINGERS = ((0.025, 1.00), (0.008, 1.07), (-0.009, 1.00), (-0.024, 0.84))
+FINGER_SEGS = (0.036, 0.026, 0.021)
+FINGER_CURL = (35, 105, 165)   # cumulatieve buiging (graden) per kootje richting de palm: grijpt rond de greep
+TRIGGER_CURL = (28, 78, 118)   # wijsvinger: ligt op de trekker, minder gebogen
+
+
+def oval_tube(cb, pts, radii, n, f, mat, seg=10):
+    """Buis met ovale doorsnede in de vaste assen n (radius rn) en f (radius rf)."""
+    rings = []
+    for p, (rn, rf) in zip(pts, radii):
+        rings.append([cb.bm.verts.new(p + n * rn * math.cos(2 * math.pi * k / seg)
+                                      + f * rf * math.sin(2 * math.pi * k / seg)) for k in range(seg)])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(seg):
+            j = (k + 1) % seg
+            cb._face((r0[k], r0[j], r1[j], r1[k]), mat, True)
+    cb._face(list(reversed(rings[0])), mat, True)
+    cb._face(rings[-1], mat, True)
+
+
+def rounded_path(joints, radii, tip=True):
+    """Middellijn langs gewrichten met afgeronde knikken (kwadratische hoek per gewricht) en een bolle top.
+    Geeft (punten, radii) voor cb.tube: zachte, gestileerde vingers in plaats van losse staafjes."""
+    pts, rs = [joints[0]], [radii[0]]
+    for i in range(1, len(joints) - 1):
+        p, r = joints[i], radii[i]
+        d0 = (p - joints[i - 1]).normalized()
+        d1 = (joints[i + 1] - p).normalized()
+        c = r * 0.9
+        a, b = p - d0 * c, p + d1 * c
+        pts += [a, a * 0.25 + p * 0.5 + b * 0.25, b]
+        rs += [r, r * 1.04, r]   # gewricht een tikje dikker: leest als een knokkel
+    last = (joints[-1] - joints[-2]).normalized()
+    pts.append(joints[-1])
+    rs.append(radii[-1])
+    if tip:
+        r = radii[-1]
+        for t, k in ((0.45, 0.89), (0.78, 0.62), (0.95, 0.3)):   # halve bol
+            pts.append(joints[-1] + last * r * t)
+            rs.append(r * k)
+    return pts, rs
+
+
+def build_hand(cb, s, wrist, d):
+    """Gestileerde hand in grijphouding, zoals je een Quest-controller vasthoudt: palm naar het lichaam, vingers rond
+    de greep, duim vooraan erover. Zachte vormen met weinig polygonen, passend bij de rest van het personage.
+    PlayerBody.cs (Unity) gaat uit van deze houding om de hand op de controller te zetten."""
+    n, f = hand_frame(s, wrist, d)
+    # handpalm: begint in de mouw, wordt breder naar de knokkels en rondt daar zacht af
+    palm = [(-0.012, 0.016, 0.025), (0.004, 0.017, 0.029), (0.024, 0.0185, 0.035), (0.048, 0.019, 0.0395),
+            (0.070, 0.018, 0.0415), (0.084, 0.0155, 0.040), (0.093, 0.0105, 0.034), (0.097, 0.004, 0.024)]
+    oval_tube(cb, [wrist + d * t for t, _, _ in palm], [(rn, rf) for _, rn, rf in palm], n, f, "M_Char_Skin", seg=12)
+    knuckle = wrist + d * 0.080
+    for i, (off, k) in enumerate(FINGERS):
+        w = 0.9 if k < 0.9 else 1.0   # pink iets smaller
+        curls = TRIGGER_CURL if i == 0 else FINGER_CURL
+        p = knuckle + f * off + n * 0.004
+        joints = [p - d * 0.014, p]
+        for seg, curl in zip(FINGER_SEGS, curls):
+            a = math.radians(curl)
+            p = p + (d * math.cos(a) + n * math.sin(a)) * seg * k
+            joints.append(p)
+        pts, rs = rounded_path(joints, [r * w for r in (0.0102, 0.0104, 0.0099, 0.0091, 0.0083)])
+        cb.tube(pts, rs, "M_Char_Skin", seg=8)
+    # duim: vanuit de duimmuis (in de palm) naar voren, ligt over de greep heen richting de wijsvinger
+    b0 = wrist + d * 0.012 + f * 0.016 + n * 0.004
+    b1 = wrist + d * 0.034 + f * 0.030 + n * 0.012
+    t1 = b1 + (d * 0.55 + f * 0.60 + n * 0.55).normalized() * 0.032
+    t2 = t1 + (d * 0.75 + f * 0.05 + n * 0.65).normalized() * 0.027
+    pts, rs = rounded_path([b0, b1, t1, t2], [0.0150, 0.0138, 0.0115, 0.0098])
+    cb.tube(pts, rs, "M_Char_Skin", seg=8)
+
+
+def build_arms(cb, piece):
+    """Armen (A-pose), in twee stukken voor VR:
+    - piece "upper": schouder tot net voorbij de elleboog, in het lichaam (in first person alleen schaduw);
+    - piece "lower": onderarm met boord en hand in grijphouding, een apart mesh (in first person zichtbaar).
+    Ze overlappen rond de elleboog, zodat er in de spiegel geen kier is als de arm buigt.
+    Slanke mouwen met extra ringen rond de elleboog; buigen als één blok mee met de schouder."""
     arm_start = cb.count()
     for s in (-1, 1):
         top, elbow, wrist = arm_points(s)
         with cb.part("arm", s):
             d = (elbow - top).normalized()
             arm_axis = (wrist - top).normalized()   # één as voor alle ringen -> ronde schouder, geen punt
-            cb.tube([top - d * 0.058, top - d * 0.035, top, elbow, wrist],
-                    [0.030, 0.050, 0.058, 0.052, 0.047], "M_Char_Hoodie", axis=arm_axis)
-            cb.tube([wrist - arm_axis * 0.004, wrist + arm_axis * 0.034], [0.044, 0.040],
-                    "M_Char_Hoodie_Dark", axis=arm_axis)
-            d = (wrist - elbow).normalized()
-            cb.tube([wrist + d * 0.01, wrist + d * 0.045, wrist + d * 0.085, wrist + d * 0.130, wrist + d * 0.165],
-                    [(0.019, 0.027), (0.019, 0.033), (0.021, 0.040), (0.017, 0.036), (0.010, 0.021)],
-                    "M_Char_Skin")
-            thumb = wrist + d * 0.055 + Vector((0, -0.032, 0))
-            cb.tube([thumb, thumb + d * 0.03 + Vector((0, -0.012, 0)), thumb + d * 0.06 + Vector((0, -0.010, 0))],
-                    [0.013, 0.012, 0.008], "M_Char_Skin", seg=6)
+            upper = elbow - top
+            lower = wrist - elbow
+            ud, ld = upper.normalized(), lower.normalized()
+            if piece == "upper":
+                pts = [top - d * 0.058, top - d * 0.035, top, top + upper * 0.5, elbow - ud * 0.035,
+                       elbow, elbow + ld * 0.030]
+                radii = [0.030, 0.047, 0.051, 0.046, 0.043, 0.043, 0.042]
+                cb.tube(pts, radii, "M_Char_Hoodie", axis=arm_axis)
+            else:
+                pts = [elbow - ud * 0.025, elbow, elbow + ld * 0.035, elbow + lower * 0.55, wrist]
+                radii = [0.040, 0.0415, 0.041, 0.039, 0.037]
+                cb.tube(pts, radii, "M_Char_Hoodie", axis=arm_axis)
+                cb.tube([wrist - arm_axis * 0.004, wrist + arm_axis * 0.030], [0.039, 0.035],
+                        "M_Char_Hoodie_Dark", axis=arm_axis)
+                build_hand(cb, s, wrist + ld * 0.012, ld)
     cb.rigid.append((arm_start, cb.count(), ARM_ZREF))
 
 
@@ -528,12 +622,12 @@ def build_head(cb):
         bvh = cb.bvh(head_faces)
         for s in (-1, 1):
             xs = [s * x for x in (0.020, 0.029, 0.038, 0.046)]
-            # half dichte ogen, buitenhoeken hangen
-            eye_top = list(zip(xs, (1.6370, 1.6395, 1.6390, 1.6355)))
-            eye_bot = list(zip(xs, (1.6345, 1.6335, 1.6330, 1.6320)))
+            # half dichte, vermoeide ogen (buitenhoeken hangen), groot genoeg om in de spiegel te lezen
+            eye_top = list(zip(xs, (1.6385, 1.6418, 1.6413, 1.6368)))
+            eye_bot = list(zip(xs, (1.6338, 1.6322, 1.6318, 1.6315)))
             cb.strip(bvh, eye_top, eye_bot, "M_Char_Dark", off=0.0018)
             # zware oogleden
-            lid_top = list(zip(xs, (1.6415, 1.6445, 1.6440, 1.6395)))
+            lid_top = list(zip(xs, (1.6428, 1.6462, 1.6457, 1.6408)))
             cb.strip(bvh, lid_top, [(x, z - 0.0004) for x, z in eye_top], "M_Char_Skin_Dark", off=0.0012)
             # wallen
             bag_top = [(x, z - 0.0012) for x, z in eye_bot]
@@ -763,21 +857,25 @@ def skin_weights(part, s, p):
 
 
 def build_player(coll):
-    """Rig + twee meshes: het lichaam en het hoofd (hoofd, haar, kap).
-    In first person verbergt Unity het hoofd-mesh voor de speler-camera (zie PlayerBody.cs)."""
+    """Rig + drie meshes: het lichaam, het hoofd (hoofd, haar, kap) en de handen (onderarmen en handen).
+    In first person ziet de speler alleen de handen; lichaam en hoofd werpen dan alleen schaduw en zijn volledig te zien
+    in de spiegel (zie PlayerBody.cs en PlayerMirrorReflection.cs)."""
     rig = build_rig(NAME, coll)
     body = CB()
     build_legs(body)
     build_shoes(body)
     build_torso(body)
-    build_arms(body)
+    build_arms(body, "upper")
     build_strings(body, upper=False)
     head = CB()
     build_head(head)
     build_hair(head)
     build_hood(head)
     build_strings(head, upper=True)
-    return rig, [body.finish(NAME + "_Body", coll, rig), head.finish(NAME + "_Head", coll, rig)]
+    hands = CB()
+    build_arms(hands, "lower")
+    return rig, [body.finish(NAME + "_Body", coll, rig), head.finish(NAME + "_Head", coll, rig),
+                 hands.finish(NAME + "_Hands", coll, rig)]
 
 
 # ----------------------------------------------------------------------------

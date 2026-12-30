@@ -20,7 +20,6 @@ namespace VRSchool.Editor
         const string MaterialDir = "Assets/Art/Materials/Characters";
         const string PrefabDir = "Assets/Prefabs/Characters";
         const string PrefabPath = PrefabDir + "/PF_Player_Body.prefab";
-        const string HeadMesh = "SK_Char_Player_Head";
 
         // Moet overeenkomen met MATERIALS in build_character_player.py (lineaire kleur, metallic, roughness).
         static readonly (string name, Color linear, float metallic, float roughness)[] Materials =
@@ -209,8 +208,8 @@ namespace VRSchool.Editor
             var renderers = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             foreach (var r in renderers)
                 r.updateWhenOffscreen = true;   // lichaam staat vlak bij de camera: nooit wegcullen
-            var head = renderers.Where(r => r.name == HeadMesh).Cast<Renderer>().ToArray();
-            log.AppendLine($"Meshes: {string.Join(", ", renderers.Select(r => r.name))}; hoofd-mesh: {head.Length}");
+            // In first person ziet de speler alleen het handen-mesh (PlayerBody kiest dat op naam, "_Hands").
+            log.AppendLine($"Meshes: {string.Join(", ", renderers.Select(r => r.name))}");
 
             var walk = root.AddComponent<PlayerWalk>();
             var walkSo = new SerializedObject(walk);
@@ -221,10 +220,6 @@ namespace VRSchool.Editor
             var so = new SerializedObject(body);
             so.FindProperty("animator").objectReferenceValue = animator;
             so.FindProperty("walk").objectReferenceValue = walk;
-            var headProp = so.FindProperty("headRenderers");
-            headProp.arraySize = head.Length;
-            for (var i = 0; i < head.Length; i++)
-                headProp.GetArrayElementAtIndex(i).objectReferenceValue = head[i];
             so.ApplyModifiedPropertiesWithoutUndo();
 
             VRSchoolBuildCore.EnsureFolder(PrefabDir);

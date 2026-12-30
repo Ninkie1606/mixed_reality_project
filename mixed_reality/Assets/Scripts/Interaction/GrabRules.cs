@@ -19,7 +19,8 @@ namespace VRSchool.Interaction
     ///   muren en meubels. Duw je de hand ver door een muur, dan laat je het voorwerp los;
     /// - een vastgehouden voorwerp botst niet met je eigen lichaam, zodat je het tegen je aan kunt houden;
     /// - een losgelaten voorwerp valt altijd: het mag niet in de lucht blijven 'slapen', en een vastgeprikt briefje
-    ///   dat je van het prikbord haalt, blijft niet zweven.
+    ///   dat je van het prikbord haalt, blijft niet zweven;
+    /// - hoge voorwerpen (stoelen, vuilbakken) hebben hun gewicht onderaan: ze schuiven als je ertegen loopt.
     /// Zet zichzelf op bij het laden van elke scene en vangt ook voorwerpen die later verschijnen (automaat).
     /// Er is dus geen aanpassing in de scenes of prefabs nodig.
     /// </summary>
@@ -86,6 +87,26 @@ namespace VRSchool.Interaction
             grab.selectFilters.Add(this);
             grab.selectEntered.AddListener(OnGrabbed);
             grab.selectExited.AddListener(OnReleased);
+            LowerCenterOfMass(grab);
+        }
+
+        /// <summary>
+        /// Hoge losse voorwerpen (stoelen, vuilbakken, rugzakken, brandblussers) hebben hun gewicht onderaan. Zonder dit
+        /// kiept een stoel om zodra je er met je lichaam tegen loopt; nu schuift hij, en valt hij nog wel bij een echte duw.
+        /// </summary>
+        static void LowerCenterOfMass(XRGrabInteractable grab)
+        {
+            var body = grab.GetComponent<Rigidbody>();
+            if (body == null || grab.colliders.Count == 0)
+                return;
+            var bounds = grab.colliders[0].bounds;
+            foreach (var c in grab.colliders)
+                if (c != null)
+                    bounds.Encapsulate(c.bounds);
+            if (bounds.size.y < 0.3f || bounds.size.y < 0.8f * Mathf.Max(bounds.size.x, bounds.size.z))
+                return;   // plat of laag: daar verandert niets aan
+            var low = new Vector3(bounds.center.x, bounds.min.y + 0.25f * bounds.size.y, bounds.center.z);
+            body.centerOfMass = body.transform.InverseTransformPoint(low);
         }
 
         // --- alleen binnen handbereik ---

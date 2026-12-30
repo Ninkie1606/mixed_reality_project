@@ -8,6 +8,8 @@ namespace VRSchool.Interaction
     /// Zorgt dat de speler niet door objecten kan lopen. De CharacterController van de XR Origin houdt alleen het
     /// lopen met de joystick tegen; echt rondstappen (of de XR Device Simulator) verplaatst enkel het hoofd en ging
     /// overal doorheen. Dit script veegt die hoofdbeweging na en schuift de XR Origin terug als er iets in de weg staat.
+    /// Met de joystick klim je nergens op (geen trappen in de school: alleen drempels) en duw je losse voorwerpen
+    /// (stoelen, vuilbakken) weg als je ertegen loopt, in plaats van erop te klimmen.
     /// Wordt vanzelf op elke XR Origin gezet, dus er is geen aanpassing in de scenes nodig.
     /// </summary>
     [DefaultExecutionOrder(1000)]
@@ -15,7 +17,9 @@ namespace VRSchool.Interaction
     {
         const float BodyRadius = 0.15f;       // iets smaller dan de CharacterController, zodat ze elkaar niet tegenwerken
         const float ControllerRadius = 0.2f;
-        const float StepHeight = 0.25f;       // traptreden wel, stoelen en banken niet
+        const float StepHeight = 0.1f;        // drempels wel; vuilbakken en banken niet (geen trappen in de school)
+        const float SkinWidth = 0.03f;        // ~10 % van de straal (Unity-richtlijn); groter laat de capsule over randen rijden
+        const float PushSpeed = 0.9f;         // m/s waarmee je een los voorwerp van 1 kg wegduwt (zwaarder = trager)
         const float KneeHeight = 0.35f;       // lagere dingen houden het lichaam niet tegen
         const float Margin = 0.01f;
         const float MaxStepPerFrame = 0.5f;   // groter is geen stap maar een sprong in de tracking (hercentreren)
@@ -41,10 +45,29 @@ namespace VRSchool.Interaction
             {
                 controller.radius = ControllerRadius;
                 controller.stepOffset = StepHeight;
+                controller.skinWidth = SkinWidth;
             }
         }
 
         void OnEnable() => tracking = false;
+
+        /// <summary>Losse voorwerpen wegduwen als je er met de joystick tegen loopt (zoals Unity's eigen voorbeeld).</summary>
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var body = hit.rigidbody;
+            if (body == null || body.isKinematic || hit.moveDirection.y < -0.3f || IsOwn(hit.collider))
+                return;
+            var push = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z);
+            if (push.sqrMagnitude < 1e-4f)
+                return;
+            var speed = PushSpeed / Mathf.Sqrt(Mathf.Max(body.mass, 0.1f));
+            var velocity = body.linearVelocity;
+            var target = push.normalized * speed;
+            if (Vector3.Dot(velocity, push.normalized) < speed)
+                body.linearVelocity = new Vector3(target.x, velocity.y, target.z);
+            // Schuiven, niet omkiepen: de wrijving aan de poten zou een stoel kantelen terwijl je hem duwt.
+            body.angularVelocity = new Vector3(0f, body.angularVelocity.y, 0f);
+        }
 
         void LateUpdate()
         {

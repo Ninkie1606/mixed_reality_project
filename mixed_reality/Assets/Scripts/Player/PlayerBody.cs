@@ -1,5 +1,6 @@
 using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.Rendering;
 
 namespace VRSchool.Player
@@ -7,6 +8,9 @@ namespace VRSchool.Player
     /// <summary>
     /// First-person lichaam van de speler (SK_Char_Player).
     /// - Zet het lichaam onder de headset: voeten op de vloer, ogen onder de camera, draait mee met het hoofd.
+    /// - Lengte: de experience speel je rechtop. De ooghoogte rechtop wordt één keer geijkt (het maximum dat de
+    ///   headset haalt, alleen nog naar boven bijgesteld) en bepaalt de schaal van het lichaam. Bukken verkleint het
+    ///   lichaam dus niet meer: de heupen zakken en de knieën buigen (PlayerWalk), de voeten blijven op de vloer.
     /// - Armen reiken met two-bone IK naar de controllers. Elke frame vanuit de rustpose (geen opstapelende fouten),
     ///   ellebogen naar buiten-onder-achter, schouder heft licht mee bij hoog of ver reiken.
     /// - Handen: het model houdt in rust een denkbeeldige Quest-controller vast (palm naar het lichaam, vingers rond
@@ -37,6 +41,8 @@ namespace VRSchool.Player
         [SerializeField] Vector3 eyeLocal = new Vector3(0f, 1.5875f, 0.2064f);
         [Tooltip("Lichaam schaalt mee met de lengte van de speler, binnen deze grenzen.")]
         [SerializeField] Vector2 scaleRange = new Vector2(0.85f, 1.15f);
+        [Tooltip("Onder deze ooghoogte (m) staat de headset niet op een staand hoofd (bv. op tafel): niet ijken.")]
+        [SerializeField] float minStandingEye = 1.1f;
 
         [Header("Draaien")]
         [Tooltip("Hoeveel graden het hoofd mag draaien voor het lichaam meedraait.")]
@@ -81,6 +87,13 @@ namespace VRSchool.Player
         Quaternion headOffset;
         float bodyYaw;
         float scale = 1f;
+        float standingEye;   // geijkte ooghoogte rechtop (m), 0 = nog niet geijkt
+
+        /// <summary>Hoeveel lager (m) de ogen nu zijn dan rechtop: bukken of door de knieën gaan.</summary>
+        public float Crouch { get; private set; }
+
+        /// <summary>Lengte opnieuw ijken (bv. als een andere speler de headset opzet).</summary>
+        public void RecalibrateHeight() => standingEye = 0f;
         bool ready;
 
         void Awake()
@@ -238,7 +251,7 @@ namespace VRSchool.Player
                 return;
             PlaceBody(dt);
             if (walk != null)
-                walk.Apply(dt);
+                walk.Apply(dt, Crouch);
             if (!ready)
                 return;
             if (headBone != null)
@@ -251,8 +264,11 @@ namespace VRSchool.Player
         {
             var floorY = floor != null ? floor.position.y : 0f;
             var eyeHeight = head.position.y - floorY;
-            var target = Mathf.Clamp(eyeHeight / eyeLocal.y, scaleRange.x, scaleRange.y);
+            if (eyeHeight > minStandingEye && eyeHeight > standingEye)
+                standingEye = eyeHeight;
+            var target = standingEye > 0f ? Mathf.Clamp(standingEye / eyeLocal.y, scaleRange.x, scaleRange.y) : 1f;
             scale = Mathf.Lerp(scale, target, 1f - Mathf.Exp(-4f * dt));
+            Crouch = standingEye > 0f ? Mathf.Max(0f, standingEye - eyeHeight) : 0f;
 
             var flat = Vector3.ProjectOnPlane(head.forward, Vector3.up);
             if (flat.sqrMagnitude < 1e-4f)   // recht naar boven/onder: gebruik de bovenkant van het hoofd
@@ -284,10 +300,10 @@ namespace VRSchool.Player
             arm.hand.localRotation = arm.handRest;
 
             // 2. Doel: de pols, terug uit het midden van de greep langs de onderarm en weg van de palm.
-            var grip = controller.rotation;
+            GripPose(arm.side, controller, out var gripPos, out var grip);
             var forearmDir = grip * ForearmInGrip;
             var palm = grip * (arm.side > 0f ? Vector3.right : Vector3.left);   // palm wijst naar de greep
-            var wrist = controller.position - (forearmDir * wristToGrip + palm * palmDepth) * scale;
+            var wrist = gripPos - (forearmDir * wristToGrip + palm * palmDepth) * scale;
 
             // 3. Schouder heft en draait een beetje mee in de richting van de hand.
             if (arm.shoulder != null && shoulderFollow > 0f)
@@ -322,6 +338,27 @@ namespace VRSchool.Player
             arm.hand.rotation = swing * twist * straight;
         }
 
+        /// <summary>
+        /// Grip-pose van de controller (hoe hij in de hand ligt). Het object "Left/Right Controller" van de XRI-template
+        /// volgt eerst de aim-pose (pointerPosition/-Rotation: de richting van de straal, vooraan op de controller),
+        /// en die staat schuin en verder naar voren dan de hand. Daarom lezen we de grip-pose (devicePosition/-Rotation)
+        /// rechtstreeks van het toestel, in dezelfde tracking-ruimte (de ouder van de controller, "Camera Offset").
+        /// Zonder getrackt toestel (bv. tests met een vaste pose) valt dit terug op de transform van de controller.
+        /// </summary>
+        static void GripPose(float side, Transform controller, out Vector3 position, out Quaternion rotation)
+        {
+            var device = side > 0f ? XRController.leftHand : XRController.rightHand;
+            var space = controller.parent;
+            if (device != null && device.added && space != null && device.isTracked.isPressed)
+            {
+                position = space.TransformPoint(device.devicePosition.ReadValue());
+                rotation = space.rotation * device.deviceRotation.ReadValue();
+                return;
+            }
+            position = controller.position;
+            rotation = controller.rotation;
+        }
+
         /// <summary>Splitst q in een draaiing rond 'axis' (twist) en de rest (swing): q = swing * twist.</summary>
         static void SwingTwist(Quaternion q, Vector3 axis, out Quaternion swing, out Quaternion twist)
         {
@@ -337,7 +374,7 @@ namespace VRSchool.Player
         /// Analytische two-bone IK: bovenarm a, onderarm b, pols c naar 'target'; de elleboog ligt in het vlak door
         /// schouder en doel, aan de kant van 'hint' (een richting). Verwacht de botten in rustpose (zie SolveArm).
         /// </summary>
-        static void SolveTwoBone(Transform a, Transform b, Transform c, Vector3 target, Vector3 hint)
+        internal static void SolveTwoBone(Transform a, Transform b, Transform c, Vector3 target, Vector3 hint)
         {
             var aPos = a.position;
             var lenA = (b.position - aPos).magnitude;

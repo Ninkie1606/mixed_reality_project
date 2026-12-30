@@ -15,7 +15,7 @@ Status per object. Interactie zit in de prefabs (`VRSchoolBuildCore.Configure`),
 | Class_Chair_A, Cafe_Chair, OfficeChair | Chair | grab + `PushableChair` | **nieuw**, ongetest |
 | Laptop-deksel | LaptopOpen/Closed | `HingeLid`, trigger tijdens vasthouden klapt het deksel | **nieuw**, ongetest |
 | Toilet (`_Lid`, `_FlushButton`), Sink (`_Tap`), SoapDispenser (`_Button`), HandDryer | Fixture | HingeLid / ButtonFx (water, zeep, lucht) | **nieuw** (Blender + Unity), ongetest |
-| VendingMachine (`_Button`, `_Flap`), WaterFountain (`_Button`) | Fixture | ButtonFx + VendingDispenser (spawnt waterflesje) | **nieuw**, ongetest |
+| VendingMachine (`_Button`, `_Flap`), WaterFountain (`_Button`) | Fixture | ButtonFx + VendingDispenser: het flesje valt in de uitgiftebak achter de klep; botsvormen (UCX) laten de bak open | getest 30-12 |
 | TrophyCase (`_Door_L`, `_Door_R`) | HingedCabinet | SwingDoor per deurtje | **nieuw**, ongetest |
 | Cabinet (`_Door_L`, `_Door_R`, nu hol met tussenschap) | HingedCabinet | SwingDoor per deur | **nieuw**, ongetest |
 | Bookshelf | - | open rek, geen deuren nodig | n.v.t. |

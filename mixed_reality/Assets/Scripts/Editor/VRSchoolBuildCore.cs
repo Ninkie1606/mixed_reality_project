@@ -476,6 +476,8 @@ namespace VRSchool.Editor
         {
             SetStatic(go, true);
             Transform button = null, lid = null, flap = null;
+            // Botsvormen uit Blender (UCX_, bv. de automaat met een open uitgiftebak): dan geen doos over het hele model.
+            var hasUcx = go.GetComponentsInChildren<Transform>(true).Any(t => t.name.StartsWith("UCX_"));
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
             {
                 var n = mf.name;
@@ -484,7 +486,8 @@ namespace VRSchool.Editor
                 var isFlap = n.EndsWith("_Flap");
                 if (!isButton && !isLid && !isFlap)
                 {
-                    FitBox(mf);
+                    if (!hasUcx)
+                        FitBox(mf);
                     continue;
                 }
                 var part = mf.gameObject;
@@ -507,27 +510,30 @@ namespace VRSchool.Editor
                 case "SM_WC_Toilet":
                     fx.Setup(button, B2U(0f, 0f, -0.008f), null, 0.5f);
                     break;
-                case "SM_WC_Sink":   // kraan: water aan/uit
+                // Levensduur van de deeltjes = valtijd tot de bodem, zodat niets door de lavabo of de bak heen valt.
+                case "SM_WC_Sink":   // kraan: water aan/uit; 21 cm vallen tot de bodem van de kom
                     fx.Setup(button, Vector3.zero, AddFx(go, "Water", B2U(0f, -0.18f, 0.94f), B2U(0f, 0f, -1f),
-                        new Color(0.7f, 0.85f, 1f, 0.7f), 0.5f, 90f, 0.012f, 0.5f, 1f, 2f), 0f);
+                        new Color(0.7f, 0.85f, 1f, 0.7f), 0.5f, 220f, 0.012f, 0.16f, 1f, 2f), 0f);
                     break;
                 case "SM_WC_SoapDispenser":
                     fx.Setup(button, B2U(0f, 0.008f, 0f), AddFx(go, "Soap", B2U(0f, -0.11f, -0.1f), B2U(0f, 0f, -1f),
-                        new Color(1f, 0.85f, 0.9f, 0.9f), 0.25f, 40f, 0.014f, 0.4f, 1f, 3f), 0.5f);
+                        new Color(1f, 0.85f, 0.9f, 0.9f), 0.25f, 40f, 0.014f, 0.22f, 1f, 3f), 0.5f);   // ~30 cm: in de hand
                     break;
                 case "SM_WC_HandDryer":
                     fx.Setup(null, Vector3.zero, AddFx(go, "Air", B2U(0f, -0.1f, -0.17f), B2U(0f, 0f, -1f),
-                        new Color(1f, 1f, 1f, 0.12f), 1.8f, 60f, 0.05f, 0.45f, 0f, 12f), 4f);
+                        new Color(1f, 1f, 1f, 0.12f), 1.8f, 60f, 0.05f, 0.3f, 0f, 12f), 4f);
                     break;
                 case "SM_Hall_WaterFountain":
                     fx.Setup(button, B2U(0f, 0.01f, 0f), AddFx(go, "Water", B2U(0.08f, -0.11f, 0.98f), B2U(0f, -0.35f, 1f),
-                        new Color(0.7f, 0.85f, 1f, 0.7f), 1.1f, 90f, 0.012f, 0.6f, 1f, 2f), 3f);
+                        new Color(0.7f, 0.85f, 1f, 0.7f), 1.1f, 90f, 0.012f, 0.29f, 1f, 2f), 3f);   // boogje tot de bodem van de bak
                     break;
                 case "SM_Hall_VendingMachine":
                     fx.Setup(button, B2U(0f, 0.008f, 0f), null, 0f);
                     var spawn = new GameObject("ProductSpawn").transform;
                     spawn.SetParent(go.transform, false);
-                    spawn.localPosition = B2U(-0.075f, -0.9f, 0.2f);
+                    // in de uitgiftebak achter de klep (zie BIN_* in build_hallway_kit.py), het flesje ligt
+                    spawn.localPosition = B2U(-0.075f, -0.62f, 0.27f);
+                    spawn.localRotation = Quaternion.Euler(0f, 0f, 90f);
                     GameObject product = null;
                     try { product = LoadPrefab("SM_Prop_WaterBottle"); } catch (System.ArgumentException) { /* Fase 2 nog niet gebouwd */ }
                     go.AddComponent<VendingDispenser>().Setup(product, spawn, flap != null ? flap.GetComponent<HingeLid>() : null);

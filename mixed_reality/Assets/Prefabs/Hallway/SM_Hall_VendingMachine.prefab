@@ -24,8 +24,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2399972867520836051}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.075, y: 0.2, z: 0.9}
+  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalPosition: {x: 0.075, y: 0.27, z: 0.62}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -96,9 +96,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ae16a0fbb27825143870848702856407, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4015447658429378503}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ae16a0fbb27825143870848702856407, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 3505838040146993212}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ae16a0fbb27825143870848702856407, type: 3}
       insertIndex: -1
@@ -149,8 +146,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.45001385, y: 0.20001386, z: 0.004013855}
-  m_Center: {x: -0.225, y: -0.1, z: 0.002}
+  m_Size: {x: 0.45001408, y: 0.2000141, z: 0.012014099}
+  m_Center: {x: -0.225, y: -0.1, z: 0.006}
 --- !u!54 &981852135196930299
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -405,27 +402,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ae16a0fbb27825143870848702856407, type: 3}
   m_PrefabInstance: {fileID: 8704779884056696363}
   m_PrefabAsset: {fileID: 0}
---- !u!65 &4015447658429378503
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8362338977699031930}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.9000702, y: 1.8500702, z: 0.8120702}
-  m_Center: {x: 0, y: 0.925, z: 0.406}
 --- !u!114 &3505838040146993212
 MonoBehaviour:
   m_ObjectHideFlags: 0

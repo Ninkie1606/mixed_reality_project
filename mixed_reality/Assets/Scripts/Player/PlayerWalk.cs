@@ -4,9 +4,11 @@ namespace VRSchool.Player
 {
     /// <summary>
     /// Benen van het first-person lichaam met procedurele voetplaatsing (zoals gangbaar bij VR-lichamen):
-    /// - elke voet staat vast op de vloer tot hij te ver van zijn plek onder het lichaam staat of te ver weggedraaid is;
-    ///   dan zet hij een stap in een boog naar zijn nieuwe plek, iets vooruit in de looprichting;
-    /// - de voeten wisselen elkaar af (één tegelijk), een stap duurt korter naarmate je sneller gaat;
+    /// - wandelen: een echte gang met een vast ritme. Links en rechts wisselen af op een halve cyclus; elke voet landt
+    ///   een halve pas vóór het lichaam en vertrekt een halve pas erachter. Paslengte en ritme groeien met de snelheid
+    ///   (traag ~1,6 stappen/s, vlot ~2,4), met een kort moment op twee voeten zoals bij echt wandelen;
+    /// - stilstaan en ter plaatse draaien: elke voet blijft staan tot hij te ver van zijn plek staat of te ver
+    ///   weggedraaid is en zet dan een kleine stap; na het stoppen sluiten de voeten netjes aan;
     /// - de benen reiken met two-bone IK naar de voeten, knieën naar voren: geen glijdende voeten, en ook
     ///   ter plaatse draaien, zijwaarts of achteruit stappen kloppen;
     /// - bukken (PlayerBody.Crouch): de heupen zakken, de knieën buigen, de voeten blijven staan;
@@ -27,6 +29,14 @@ namespace VRSchool.Player
         [SerializeField] float stepHeight = 0.09f;
         [Tooltip("Zoveel seconden vooruit in de looprichting zet een stap de voet neer.")]
         [SerializeField] float stepLead = 0.32f;
+        [Tooltip("Paslengte (m, op ware grootte) bij wandelen: basis + extra per m/s, met een maximum.")]
+        [SerializeField] float strideBase = 0.3f;
+        [SerializeField] float stridePerSpeed = 0.3f;
+        [SerializeField] float strideMax = 0.75f;
+        [Tooltip("Duur van de zwaai van een voet (s) bij traag en bij vlot wandelen.")]
+        [SerializeField] Vector2 swingTime = new Vector2(0.42f, 0.3f);
+        [Tooltip("Vanaf deze snelheid (m/s) wandel je; eronder zet het lichaam alleen losse stapjes.")]
+        [SerializeField] float walkSpeed = 0.15f;
         [Tooltip("Heupen zakken licht bij elke stap (m).")]
         [SerializeField] float hipBob = 0.02f;
         [Tooltip("Zo ver mogen de heupen zakken bij bukken (fractie van de beenlengte).")]
@@ -54,6 +64,9 @@ namespace VRSchool.Player
         Vector3 velocity;
         bool ready, planted;
         bool nextLeft = true;
+        bool walking;
+        float phase;   // ritme van de gang: links vertrekt bij 0, rechts bij 0,5
+        float settle;  // > 0: net gestopt, de voeten sluiten aan (kleinere drempel)
 
         /// <summary>Hoe hard het lichaam over de vloer beweegt (m/s, horizontaal).</summary>
         public float Speed => velocity.magnitude;
@@ -121,7 +134,8 @@ namespace VRSchool.Player
 
                 Step(ref left, root, yaw, scale, dt);
                 Step(ref right, root, yaw, scale, dt);
-                if (left.t < 0f && right.t < 0f)
+                Gait(root, yaw, scale, dt);
+                if (!walking && left.t < 0f && right.t < 0f)
                     TryStart(root, yaw, scale);
             }
 
@@ -147,6 +161,56 @@ namespace VRSchool.Player
             f.t = -1f;
         }
 
+        /// <summary>Paslengte (m, wereld) bij de huidige snelheid.</summary>
+        float Stride(float scale) => Mathf.Min(strideBase + stridePerSpeed * Speed / scale, strideMax) * scale;
+
+        float SwingTime(float scale) => Mathf.Lerp(swingTime.x, swingTime.y, Mathf.InverseLerp(0.4f, 1.6f, Speed / scale));
+
+        /// <summary>Wandelen: vast ritme, de voeten wisselen af op een halve cyclus.</summary>
+        void Gait(Vector3 root, float yaw, float scale, float dt)
+        {
+            var v = Speed;
+            var was = walking;
+            walking = v > (walking ? 0.7f : 1f) * walkSpeed * scale;   // hysterese: geen flikkeren rond de grens
+            if (!walking)
+            {
+                if (was)
+                    settle = 1.5f;
+                settle -= dt;
+                return;
+            }
+            settle = 0f;
+            var swing = SwingTime(scale);
+            var cycle = Mathf.Max(swing + Stride(scale) / v, 2f * swing);   // zwaai + tijd op de vloer, per voet
+            if (!was)
+            {
+                // De voet die het verst achter staat, vertrekt meteen.
+                var useLeft = Need(left, root, yaw, scale) >= Need(right, root, yaw, scale);
+                phase = useLeft ? -1e-4f : 0.5f - 1e-4f;
+            }
+            var before = phase;
+            phase += dt / cycle;
+            if (Crossed(before, phase, 0f) && left.t < 0f)
+                Begin(ref left, root, yaw, scale);
+            if (Crossed(before, phase, 0.5f) && right.t < 0f)
+                Begin(ref right, root, yaw, scale);
+            phase = Mathf.Repeat(phase, 1f);
+        }
+
+        static bool Crossed(float a, float b, float mark)
+        {
+            // a < mark + k <= b voor een geheel getal k
+            return Mathf.Floor(b - mark) > Mathf.Floor(a - mark);
+        }
+
+        /// <summary>Waar de voet neerkomt t.o.v. zijn plek: bij wandelen een halve pas vooruit.</summary>
+        Vector3 Lead(float scale)
+        {
+            if (walking)
+                return velocity.normalized * (Stride(scale) * 0.5f);
+            return Vector3.ClampMagnitude(velocity * stepLead, stepDistance * 1.6f * scale);
+        }
+
         void TryStart(Vector3 root, float yaw, float scale)
         {
             // De voet die het verst van zijn plek staat, stapt eerst; bij gelijkstand wisselen ze af.
@@ -169,15 +233,15 @@ namespace VRSchool.Player
             var d = home - f.planted;
             d.y = 0f;
             var angle = Mathf.Abs(Mathf.DeltaAngle(f.plantedYaw, yaw));
-            return Mathf.Max(d.magnitude / (stepDistance * scale), angle / stepAngle);
+            var distance = settle > 0f ? 0.09f : stepDistance;   // na het stoppen: voeten netjes naast elkaar
+            return Mathf.Max(d.magnitude / (distance * scale), angle / stepAngle);
         }
 
         void Begin(ref Foot f, Vector3 root, float yaw, float scale)
         {
             f.from = f.planted;
             f.fromYaw = f.plantedYaw;
-            var lead = Vector3.ClampMagnitude(velocity * stepLead, stepDistance * 1.6f * scale);
-            f.to = Home(f, root, yaw) + lead;
+            f.to = Home(f, root, yaw) + Lead(scale);
             f.toYaw = yaw;
             f.t = 0f;
         }
@@ -186,11 +250,13 @@ namespace VRSchool.Player
         {
             if (f.t < 0f)
                 return;
-            var duration = Mathf.Lerp(stepTime, minStepTime, Mathf.InverseLerp(0.3f, 1.5f, velocity.magnitude));
+            var duration = walking ? SwingTime(scale)
+                : Mathf.Lerp(stepTime, minStepTime, Mathf.InverseLerp(0.3f, 1.5f, velocity.magnitude));
             f.t += dt / duration;
-            // Het doel schuift mee met het lichaam zolang de voet in de lucht is.
-            var lead = Vector3.ClampMagnitude(velocity * stepLead, stepDistance * 1.6f * scale);
-            f.to = Vector3.Lerp(f.to, Home(f, root, yaw) + lead, 1f - Mathf.Exp(-10f * dt));
+            // Het doel schuift mee met het lichaam zolang de voet in de lucht is. Bij wandelen rechtstreeks (een
+            // vertraagd doel laat de voeten achter het lichaam aan slepen); bij losse stapjes zacht.
+            var target = Home(f, root, yaw) + Lead(scale);
+            f.to = walking ? target : Vector3.Lerp(f.to, target, 1f - Mathf.Exp(-10f * dt));
             f.toYaw = yaw;
             if (f.t >= 1f)
             {

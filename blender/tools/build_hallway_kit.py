@@ -237,20 +237,28 @@ def water_fountain(name, coll):
     return root
 
 
+# Uitgiftebak van de drankautomaat (Blender-coördinaten). VRSchoolBuildCore (Unity) gebruikt dezelfde maten voor de
+# colliders en de plek waar het flesje verschijnt.
+BIN_X0, BIN_X1, BIN_Z0, BIN_Z1, BIN_DEPTH = -0.30, 0.15, 0.15, 0.35, 0.30
+
+
 def vending_machine(name, coll):
-    # Drankautomaat 0,9 x 0,8 x 1,85 m. Oorsprong achteraan-midden, vloer. Glasvenster links, bediening rechts.
+    # Drankautomaat 0,9 x 0,8 x 1,85 m. Oorsprong achteraan-midden, vloer. Glasvenster links, bediening rechts,
+    # onderaan een uitgiftebak achter een klep (daar valt het flesje in, zie VendingDispenser in Unity).
     mb = MB()
     W, D, H = 0.9, 0.8, 1.85
     x0, y0 = -W / 2, -D
     gx0, gx1, gz0, gz1 = x0 + 0.05, 0.17, 0.55, 1.78
-    mb.grid_panel([x0, gx0, gx1, -x0], [0.05, gz0, gz1, H], y0, y0 + 0.04, {(1, 1)}, "M_Paint_Red")
+    bx0, bx1, bz0, bz1 = BIN_X0, BIN_X1, BIN_Z0, BIN_Z1
+    # voorpaneel met twee openingen: het venster (3 cellen breed) en de uitgiftebak
+    mb.grid_panel([x0, gx0, bx0, bx1, gx1, -x0], [0.05, bz0, bz1, gz0, gz1, H], y0, y0 + 0.04,
+                  {(1, 3), (2, 3), (3, 3), (2, 1)}, "M_Paint_Red")
     mb.box((x0, y0 + 0.04, 0.05), (-x0, 0, H), "M_Paint_Red", skip=('-y',))
     mb.box((x0 + 0.02, y0 + 0.02, 0), (-x0 - 0.02, -0.02, 0.05), "M_Plastic_Black", skip=('-z', '+z'))
-    mb.box((gx0, y0 + 0.30, gz0), (gx1, y0 + 0.30, gz1), "M_Plastic_Black", skip=('+y', '-x', '+x', '-z', '+z'))
-    mb.box((gx0, y0 + 0.04, gz0), (gx1, y0 + 0.30, gz0), "M_Plastic_Black", skip=('-z', '-x', '+x', '-y', '+y'))
-    mb.box((gx0, y0 + 0.04, gz0), (gx0, y0 + 0.30, gz1), "M_Plastic_Black", skip=('-x', '-z', '+z', '-y', '+y'))
-    mb.box((gx1, y0 + 0.04, gz0), (gx1, y0 + 0.30, gz1), "M_Plastic_Black", skip=('+x', '-z', '+z', '-y', '+y'))
-    mb.box((gx0, y0 + 0.04, gz1), (gx1, y0 + 0.30, gz1), "M_Plastic_Black", skip=('+z', '-x', '+x', '-y', '+y'))
+    # vitrine en bak: binnenwanden die altijd naar binnen kijken (zonder 'facing' kon Blender ze omdraaien en
+    # keek je door de automaat heen)
+    mb.box((gx0, y0 + 0.04, gz0), (gx1, y0 + 0.30, gz1), "M_Plastic_Black", skip=('-y',), facing="in")
+    mb.box((bx0, y0 + 0.04, bz0), (bx1, y0 + BIN_DEPTH, bz1), "M_Plastic_Black", skip=('-y',), facing="in")
     # 5 schappen met elk 6 producten (afwisselend geel / groen)
     cols = 6
     pw = (gx1 - gx0 - 0.04) / cols
@@ -270,10 +278,15 @@ def vending_machine(name, coll):
             mb.box((x, y0 - 0.012, z - 0.04), (x + 0.04, y0, z), "M_Plastic_White", skip=('+y',))
     mb.box((0.29, y0 - 0.006, 0.98), (0.33, y0, 1.06), "M_Plastic_Black", skip=('+y',))
     root = mb.finish(name, coll)
-    # uitgifteklep onderaan: scharniert aan de bovenrand (z=0.35), klapt naar voren open
+    # botsing: vijf dozen rond de uitgiftebak, zodat je er met je hand in kan (Unity maakt er BoxColliders van)
+    yb = y0 + BIN_DEPTH
+    for i, (mn, mx) in enumerate((((x0, yb, 0), (-x0, 0, H)), ((x0, y0, bz1), (-x0, yb, H)), ((x0, y0, 0), (-x0, yb, bz0)),
+                                  ((x0, y0, bz0), (bx0, yb, bz1)), ((bx1, y0, bz0), (-x0, yb, bz1)))):
+        kit["ucx"](name, i, mn, mx, root, coll)
+    # uitgifteklep voor de bak: scharniert aan de bovenrand, klapt naar voren open; dicht blokje (voor- en achterkant)
     mb = MB()
-    mb.box((0, -0.004, -0.2), (0.45, 0, 0), "M_Plastic_Black", skip=('+y',))
-    child(mb, name + "_Flap", coll, root, location=(-0.3, y0, 0.35))
+    mb.box((0, -0.012, -(bz1 - bz0)), (bx1 - bx0, 0, 0), "M_Plastic_Black")
+    child(mb, name + "_Flap", coll, root, location=(bx0, y0, bz1))
     # keuzeknop naast de muntgleuf (oorsprong op de voorkant, drukt naar +Y)
     mb = MB()
     mb.box((-0.02, -0.012, -0.02), (0.02, 0, 0.02), "M_Plastic_Yellow", skip=('+y',))

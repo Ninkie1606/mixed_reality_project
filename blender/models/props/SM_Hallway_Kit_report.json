@@ -121,7 +121,7 @@
     "ucx": 0
   },
   "SM_Hall_VendingMachine": {
-    "tris": 1194,
+    "tris": 1322,
     "materials": [
       "M_Glass",
       "M_Paint_Red",
@@ -136,7 +136,7 @@
       0.812,
       1.85
     ],
-    "ucx": 0
+    "ucx": 5
   },
   "SM_Prop_Trophy_A": {
     "tris": 516,

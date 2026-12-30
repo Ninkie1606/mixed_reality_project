@@ -476,6 +476,8 @@ namespace VRSchool.Editor
         {
             SetStatic(go, true);
             Transform button = null, lid = null, flap = null;
+            // Botsvormen uit Blender (UCX_, bv. de automaat met een open uitgiftebak): dan geen doos over het hele model.
+            var hasUcx = go.GetComponentsInChildren<Transform>(true).Any(t => t.name.StartsWith("UCX_"));
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
             {
                 var n = mf.name;
@@ -484,7 +486,8 @@ namespace VRSchool.Editor
                 var isFlap = n.EndsWith("_Flap");
                 if (!isButton && !isLid && !isFlap)
                 {
-                    FitBox(mf);
+                    if (!hasUcx)
+                        FitBox(mf);
                     continue;
                 }
                 var part = mf.gameObject;
@@ -528,7 +531,9 @@ namespace VRSchool.Editor
                     fx.Setup(button, B2U(0f, 0.008f, 0f), null, 0f);
                     var spawn = new GameObject("ProductSpawn").transform;
                     spawn.SetParent(go.transform, false);
-                    spawn.localPosition = B2U(-0.075f, -0.9f, 0.2f);
+                    // in de uitgiftebak achter de klep (zie BIN_* in build_hallway_kit.py), het flesje ligt
+                    spawn.localPosition = B2U(-0.075f, -0.62f, 0.27f);
+                    spawn.localRotation = Quaternion.Euler(0f, 0f, 90f);
                     GameObject product = null;
                     try { product = LoadPrefab("SM_Prop_WaterBottle"); } catch (System.ArgumentException) { /* Fase 2 nog niet gebouwd */ }
                     go.AddComponent<VendingDispenser>().Setup(product, spawn, flap != null ? flap.GetComponent<HingeLid>() : null);

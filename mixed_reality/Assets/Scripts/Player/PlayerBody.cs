@@ -8,9 +8,11 @@ namespace VRSchool.Player
     /// <summary>
     /// First-person lichaam van de speler (SK_Char_Player).
     /// - Zet het lichaam onder de headset: voeten op de vloer, ogen onder de camera, draait mee met het hoofd.
-    /// - Lengte: de experience speel je rechtop. De ooghoogte rechtop wordt één keer geijkt (het maximum dat de
-    ///   headset haalt, alleen nog naar boven bijgesteld) en bepaalt de schaal van het lichaam. Bukken verkleint het
-    ///   lichaam dus niet meer: de heupen zakken en de knieën buigen (PlayerWalk), de voeten blijven op de vloer.
+    /// - Lengte: de experience speel je rechtop. De ooghoogte rechtop wordt geijkt en bepaalt de schaal van het
+    ///   lichaam. Bukken verkleint het lichaam dus niet: de heupen zakken en de knieën buigen (PlayerWalk), de voeten
+    ///   blijven op de vloer. Robuust geijkt: korte pieken (headset opzetten, op de tenen) tellen niet, rechtop schuift
+    ///   de ijking zacht naar de echte hoogte, en een paar cm verschil telt niet als bukken (een bijna gestrekt been
+    ///   is heel gevoelig: 3 cm lager gaf al een knie van 150°, gemeten op de Quest 2).
     /// - Armen reiken met two-bone IK naar de controllers. Elke frame vanuit de rustpose (geen opstapelende fouten),
     ///   ellebogen naar buiten-onder-achter, schouder heft licht mee bij hoog of ver reiken.
     /// - Handen: het model houdt in rust een denkbeeldige Quest-controller vast (palm naar het lichaam, vingers rond
@@ -43,6 +45,10 @@ namespace VRSchool.Player
         [SerializeField] Vector2 scaleRange = new Vector2(0.85f, 1.15f);
         [Tooltip("Onder deze ooghoogte (m) staat de headset niet op een staand hoofd (bv. op tafel): niet ijken.")]
         [SerializeField] float minStandingEye = 1.1f;
+        [Tooltip("Zoveel lager (m) dan rechtop telt nog als rechtop: geen gebogen knieën.")]
+        [SerializeField] float crouchDeadZone = 0.04f;
+        [Tooltip("Binnen deze marge (m) onder de ijking schuift de ijking zacht naar de echte ooghoogte (rechtop staan).")]
+        [SerializeField] float standingBand = 0.08f;
         [Tooltip("Zo ver (m, op ware grootte) staan de schoudergewrichten horizontaal achter de ogen. Gemeten op de " +
                  "Quest 2 (rechtop, 30-12-2026): ~0,09 m. Het lichaam wordt op de schouders geplaatst, niet op het " +
                  "oogpunt van het (licht voorovergebogen) model: anders staan de schouders te ver achteraan.")]
@@ -92,6 +98,7 @@ namespace VRSchool.Player
         float bodyYaw;
         float scale = 1f;
         float standingEye;   // geijkte ooghoogte rechtop (m), 0 = nog niet geijkt
+        float eyeFiltered;   // ooghoogte zonder korte pieken
         Vector3 shoulderMid; // midden tussen de schoudergewrichten t.o.v. de root, in rust (lokaal, zonder schaal)
         bool hasShoulders;
 
@@ -99,7 +106,7 @@ namespace VRSchool.Player
         public float Crouch { get; private set; }
 
         /// <summary>Lengte opnieuw ijken (bv. als een andere speler de headset opzet).</summary>
-        public void RecalibrateHeight() => standingEye = 0f;
+        public void RecalibrateHeight() => standingEye = eyeFiltered = 0f;
         bool ready;
 
         void Awake()
@@ -275,11 +282,21 @@ namespace VRSchool.Player
         {
             var floorY = floor != null ? floor.position.y : 0f;
             var eyeHeight = head.position.y - floorY;
-            if (eyeHeight > minStandingEye && eyeHeight > standingEye)
-                standingEye = eyeHeight;
+            if (dt > 0f)
+            {
+                // Pieken korter dan ~1 s (headset opzetten, op de tenen) wegfilteren, dan ijken.
+                eyeFiltered = eyeFiltered <= 0f ? eyeHeight : Mathf.Lerp(eyeFiltered, eyeHeight, 1f - Mathf.Exp(-1.5f * dt));
+                if (eyeFiltered > minStandingEye)
+                {
+                    if (eyeFiltered > standingEye)
+                        standingEye = eyeFiltered;
+                    else if (standingEye - eyeFiltered < standingBand)   // min of meer rechtop: zacht naar de echte hoogte
+                        standingEye = Mathf.Lerp(standingEye, eyeFiltered, 1f - Mathf.Exp(-0.5f * dt));
+                }
+            }
             var target = standingEye > 0f ? Mathf.Clamp(standingEye / eyeLocal.y, scaleRange.x, scaleRange.y) : 1f;
             scale = Mathf.Lerp(scale, target, 1f - Mathf.Exp(-4f * dt));
-            Crouch = standingEye > 0f ? Mathf.Max(0f, standingEye - eyeHeight) : 0f;
+            Crouch = standingEye > 0f ? Mathf.Max(0f, standingEye - eyeHeight - crouchDeadZone) : 0f;
 
             var flat = Vector3.ProjectOnPlane(head.forward, Vector3.up);
             if (flat.sqrMagnitude < 1e-4f)   // recht naar boven/onder: gebruik de bovenkant van het hoofd

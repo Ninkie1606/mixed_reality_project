@@ -20,8 +20,8 @@ Overzicht van de feedback van 14-12 (`Feedback14-12-2026.md`, `FeedbackUitgebrei
 | Vignette bij wandelen weg | Nathan | klaar | #53 |
 | Teleporting | Nathan | klaar | tot max. 10 m (#53) |
 | Springen weg | Sam | klaar | #44 |
-| Zitten (op stoel) | Nathan | klaar | `ChairSit` met A (#50); X opende ook de gsm en liet je tegelijk zitten, nu alleen A (#56) |
-| Meer interactie met de wereld | Nathan | klaar | deuren, kasten, lockers, schermen, projectiedoek, laptops, kranen, zeep, handdroger, automaat, 446 grijpbare voorwerpen, stoelen verschuiven en zitten, gedachtenboeken in de bib (zie `Interaction_Audit.md`) |
+| Zitten (op stoel) | Nathan | verwijderd | `ChairSit` met A (#50, #56); op 30-12 weggehaald: de experience speel je rechtop en zitten klopte niet met het lichaam |
+| Meer interactie met de wereld | Nathan | klaar | deuren, kasten, lockers, schermen, projectiedoek, laptops, kranen, zeep, handdroger, automaat, 446 grijpbare voorwerpen (alleen binnen handbereik, niet door muren: `GrabRules`), stoelen verschuiven, gedachtenboeken in de bib (zie `Interaction_Audit.md`) |
 | Bepaalde events | Laurens | klaar | voordeur slaat dicht en de school wordt donker (#19), tinnitus in de klas (#38), gangen op slot + mist in scène 5 (#28), gedachtenboeken (#42), spiegelmoment (#58) |
 | Reflectie in de spiegel | Laurens, Nick | klaar | je ziet jezelf in de toiletspiegels, ook spiegel-in-spiegel, met gedachte 4.7 (#58) |
 | Posters van Hind | Nick, Robbe | klaar | 10 posters langs de route (#55) |
@@ -35,7 +35,7 @@ Overzicht van de feedback van 14-12 (`Feedback14-12-2026.md`, `FeedbackUitgebrei
 | Nathan | [Kritiek] Hand collision met gsm | klaar (#43) |
 | Nathan | [Hoog] Audio in de headset checken | voorbereid (preload); volume en 3D-balans op de Quest zelf beluisteren |
 | Nathan | [Hoog] VR-comfort: graduele movement, vignette, teleport | klaar (#50, #53) |
-| Nathan | [Optioneel] Meer interactie, zitten op stoel | klaar (#50, zitknop gefixt) |
+| Nathan | [Optioneel] Meer interactie, zitten op stoel | klaar (#50); zitten later weggehaald (30-12) |
 | Laurens | [Kritiek] Verhaalflow + main menu + triggers | klaar (#44, #45) |
 | Laurens | [Hoog] Script-timing, Quest-specifieke issues | timing (#51); audio-laden op Android (#57); verder pas na een test op de Quest |
 | Laurens | [Optioneel] Events + check spiegel-reflectie | klaar (#58) |

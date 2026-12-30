@@ -507,6 +507,7 @@ def hand_frame(s, wrist, d):
 FINGERS = ((0.025, 1.00), (0.008, 1.07), (-0.009, 1.00), (-0.024, 0.84))
 FINGER_SEGS = (0.036, 0.026, 0.021)
 FINGER_CURL = (35, 105, 165)   # cumulatieve buiging (graden) per kootje richting de palm: grijpt rond de greep
+TRIGGER_CURL = (28, 78, 118)   # wijsvinger: ligt op de trekker, minder gebogen
 
 
 def oval_tube(cb, pts, radii, n, f, mat, seg=10):
@@ -523,27 +524,57 @@ def oval_tube(cb, pts, radii, n, f, mat, seg=10):
     cb._face(rings[-1], mat, True)
 
 
+def rounded_path(joints, radii, tip=True):
+    """Middellijn langs gewrichten met afgeronde knikken (kwadratische hoek per gewricht) en een bolle top.
+    Geeft (punten, radii) voor cb.tube: zachte, gestileerde vingers in plaats van losse staafjes."""
+    pts, rs = [joints[0]], [radii[0]]
+    for i in range(1, len(joints) - 1):
+        p, r = joints[i], radii[i]
+        d0 = (p - joints[i - 1]).normalized()
+        d1 = (joints[i + 1] - p).normalized()
+        c = r * 0.9
+        a, b = p - d0 * c, p + d1 * c
+        pts += [a, a * 0.25 + p * 0.5 + b * 0.25, b]
+        rs += [r, r * 1.04, r]   # gewricht een tikje dikker: leest als een knokkel
+    last = (joints[-1] - joints[-2]).normalized()
+    pts.append(joints[-1])
+    rs.append(radii[-1])
+    if tip:
+        r = radii[-1]
+        for t, k in ((0.45, 0.89), (0.78, 0.62), (0.95, 0.3)):   # halve bol
+            pts.append(joints[-1] + last * r * t)
+            rs.append(r * k)
+    return pts, rs
+
+
 def build_hand(cb, s, wrist, d):
-    """Hand in grijphouding, zoals je een Quest-controller vasthoudt: palm naar het lichaam, vingers rond de
-    greep, duim vooraan erover. PlayerBody.cs (Unity) gaat uit van deze houding om de hand op de controller te zetten."""
+    """Gestileerde hand in grijphouding, zoals je een Quest-controller vasthoudt: palm naar het lichaam, vingers rond
+    de greep, duim vooraan erover. Zachte vormen met weinig polygonen, passend bij de rest van het personage.
+    PlayerBody.cs (Unity) gaat uit van deze houding om de hand op de controller te zetten."""
     n, f = hand_frame(s, wrist, d)
-    # handpalm: afgerond, plat (n) en breed (f), iets breder bij de knokkels
-    oval_tube(cb, [wrist, wrist + d * 0.030, wrist + d * 0.065, wrist + d * 0.088],
-              [(0.017, 0.030), (0.018, 0.037), (0.017, 0.040), (0.013, 0.037)], n, f, "M_Char_Skin")
-    knuckle = wrist + d * 0.084
-    for off, k in FINGERS:
+    # handpalm: begint in de mouw, wordt breder naar de knokkels en rondt daar zacht af
+    palm = [(-0.012, 0.016, 0.025), (0.004, 0.017, 0.029), (0.024, 0.0185, 0.035), (0.048, 0.019, 0.0395),
+            (0.070, 0.018, 0.0415), (0.084, 0.0155, 0.040), (0.093, 0.0105, 0.034), (0.097, 0.004, 0.024)]
+    oval_tube(cb, [wrist + d * t for t, _, _ in palm], [(rn, rf) for _, rn, rf in palm], n, f, "M_Char_Skin", seg=12)
+    knuckle = wrist + d * 0.080
+    for i, (off, k) in enumerate(FINGERS):
+        w = 0.9 if k < 0.9 else 1.0   # pink iets smaller
+        curls = TRIGGER_CURL if i == 0 else FINGER_CURL
         p = knuckle + f * off + n * 0.004
-        pts = [p]
-        for seg, curl in zip(FINGER_SEGS, FINGER_CURL):
+        joints = [p - d * 0.014, p]
+        for seg, curl in zip(FINGER_SEGS, curls):
             a = math.radians(curl)
             p = p + (d * math.cos(a) + n * math.sin(a)) * seg * k
-            pts.append(p)
-        cb.tube(pts, [0.0108, 0.0102, 0.0094, 0.0082], "M_Char_Skin", seg=6)
-    # duim: vanaf de muis van de hand naar voren, ligt over de greep heen (richting de wijsvinger)
-    base = wrist + d * 0.022 + f * 0.026 + n * 0.010
-    t1 = base + (d * 0.55 + f * 0.60 + n * 0.55).normalized() * 0.036
-    t2 = t1 + (d * 0.75 + f * 0.05 + n * 0.65).normalized() * 0.030
-    cb.tube([base, t1, t2], [0.0135, 0.0118, 0.0095], "M_Char_Skin", seg=6)
+            joints.append(p)
+        pts, rs = rounded_path(joints, [r * w for r in (0.0102, 0.0104, 0.0099, 0.0091, 0.0083)])
+        cb.tube(pts, rs, "M_Char_Skin", seg=8)
+    # duim: vanuit de duimmuis (in de palm) naar voren, ligt over de greep heen richting de wijsvinger
+    b0 = wrist + d * 0.012 + f * 0.016 + n * 0.004
+    b1 = wrist + d * 0.034 + f * 0.030 + n * 0.012
+    t1 = b1 + (d * 0.55 + f * 0.60 + n * 0.55).normalized() * 0.032
+    t2 = t1 + (d * 0.75 + f * 0.05 + n * 0.65).normalized() * 0.027
+    pts, rs = rounded_path([b0, b1, t1, t2], [0.0150, 0.0138, 0.0115, 0.0098])
+    cb.tube(pts, rs, "M_Char_Skin", seg=8)
 
 
 def build_arms(cb, piece):
@@ -591,12 +622,12 @@ def build_head(cb):
         bvh = cb.bvh(head_faces)
         for s in (-1, 1):
             xs = [s * x for x in (0.020, 0.029, 0.038, 0.046)]
-            # half dichte ogen, buitenhoeken hangen
-            eye_top = list(zip(xs, (1.6370, 1.6395, 1.6390, 1.6355)))
-            eye_bot = list(zip(xs, (1.6345, 1.6335, 1.6330, 1.6320)))
+            # half dichte, vermoeide ogen (buitenhoeken hangen), groot genoeg om in de spiegel te lezen
+            eye_top = list(zip(xs, (1.6385, 1.6418, 1.6413, 1.6368)))
+            eye_bot = list(zip(xs, (1.6338, 1.6322, 1.6318, 1.6315)))
             cb.strip(bvh, eye_top, eye_bot, "M_Char_Dark", off=0.0018)
             # zware oogleden
-            lid_top = list(zip(xs, (1.6415, 1.6445, 1.6440, 1.6395)))
+            lid_top = list(zip(xs, (1.6428, 1.6462, 1.6457, 1.6408)))
             cb.strip(bvh, lid_top, [(x, z - 0.0004) for x, z in eye_top], "M_Char_Skin_Dark", off=0.0012)
             # wallen
             bag_top = [(x, z - 0.0012) for x, z in eye_bot]

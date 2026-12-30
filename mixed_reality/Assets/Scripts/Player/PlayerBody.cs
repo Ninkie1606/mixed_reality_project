@@ -19,8 +19,14 @@ namespace VRSchool.Player
     ///   de greep, duim vooraan; zie build_character_player.py). Die greep wordt op de grip-pose van de echte
     ///   controller gezet: de greep staat schuin (<see cref="gripTilt"/>), dus de pols blijft recht. De draaiing van
     ///   de pols wordt half over de onderarm verdeeld en het knikken van de pols is begrensd.
-    /// - Het hoofd-mesh (hoofd, haar, kap) werpt in first person alleen schaduw, zodat je niet tegen de
-    ///   binnenkant van je eigen kap kijkt. Een spiegel kan het later weer tonen (SetFirstPerson(false)).
+    /// - Wat je ziet (VR-middenweg): in first person alleen de handen en onderarmen (mesh "_Hands"); die volgen de
+    ///   controllers en kloppen dus voor elke speler. Lichaam en hoofd werpen in first person alleen schaduw: zo zie je
+    ///   geen gegokte ellebogen, schouders, romp en benen van dichtbij, ongeacht je eigen lengte of bouw. Volledig zie
+    ///   je Noah in de spiegel (PlayerMirrorReflection) en in je schaduw.
+    /// - Arm-stretch: is de arm van het model iets te kort voor de speler, dan rekt hij een paar procent uit, zodat de
+    ///   hand altijd op de controller blijft (ijken van de armlengte is dan niet nodig).
+    /// - Opnieuw ijken: als de headset wordt afgezet (de app verliest de focus of de headset meldt dat er niemand in
+    ///   zit) en bij Start in het hoofdmenu. Zo klopt het ook als de headset tijdens een demo wordt doorgegeven.
     /// Hangt aan de root van PF_Player_Body; zoekt de XR Origin, camera en controllers zelf als ze leeg zijn.
     /// </summary>
     [DefaultExecutionOrder(1010)]   // na de XR-tracking, de locomotion en PlayerBodyCollision (1000)
@@ -36,8 +42,9 @@ namespace VRSchool.Player
         [SerializeField] Animator animator;
         [Tooltip("Loopanimatie van de benen (leeg = zoeken op dit object).")]
         [SerializeField] PlayerWalk walk;
-        [Tooltip("Hoofd-, haar- en kap-mesh: onzichtbaar voor de speler in first person (alleen schaduw).")]
-        [SerializeField] Renderer[] headRenderers;
+        [Tooltip("Meshes met deze naam-uitgang zijn in first person zichtbaar (handen en onderarmen); de rest werpt " +
+                 "alleen schaduw.")]
+        [SerializeField] string firstPersonMeshSuffix = "_Hands";
         [SerializeField] bool firstPerson = true;
         [Tooltip("Ooghoogte en -positie van het personage t.o.v. zijn root (uit Blender, met de gebogen houding).")]
         [SerializeField] Vector3 eyeLocal = new Vector3(0f, 1.5875f, 0.2064f);
@@ -74,6 +81,8 @@ namespace VRSchool.Player
         [SerializeField, Range(0f, 1f)] float forearmTwist = 0.5f;
         [Tooltip("Zo ver (graden) mag de pols knikken t.o.v. de onderarm.")]
         [SerializeField, Range(10f, 90f)] float maxWristBend = 65f;
+        [Tooltip("Zo ver mag een arm uitrekken (1,1 = 10 %) als de speler verder reikt dan de arm van het model.")]
+        [SerializeField, Range(1f, 1.2f)] float maxArmStretch = 1.1f;
 
         [Header("Ellebogen en schouders")]
         [Tooltip("Richting van de elleboog in het lichaam: x = naar buiten, y = omhoog, z = naar voren.")]
@@ -88,6 +97,7 @@ namespace VRSchool.Player
         {
             public Transform shoulder, upper, lower, hand;
             public Quaternion shoulderRest, upperRest, lowerRest, handRest;   // lokale rustrotaties
+            public Vector3 lowerRestPos, handRestPos;                         // lokale rustposities (voor stretch)
             public Quaternion handOffset;   // grip-pose van de controller -> handrotatie
             public float side;              // +1 links, -1 rechts
         }
@@ -108,6 +118,10 @@ namespace VRSchool.Player
         /// <summary>Lengte opnieuw ijken (bv. als een andere speler de headset opzet).</summary>
         public void RecalibrateHeight() => standingEye = eyeFiltered = 0f;
         bool ready;
+        bool recalibrateOnReturn;   // headset afgezet: bij terugkomst opnieuw ijken
+        bool lastPresent = true;
+        bool menuWasOpen;
+        VRSchool.UI.MainMenuController menu;
 
         void Awake()
         {
@@ -134,11 +148,49 @@ namespace VRSchool.Player
 
         void ApplyFirstPerson()
         {
-            if (headRenderers == null)
-                return;
-            foreach (var r in headRenderers)
-                if (r != null)
-                    r.shadowCastingMode = firstPerson ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                r.updateWhenOffscreen = true;   // staat vlak bij de camera: nooit wegcullen
+                var visible = !firstPerson || r.name.EndsWith(firstPersonMeshSuffix);
+                r.shadowCastingMode = visible ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+            }
+        }
+
+        // Headset afgezet: op de Quest pauzeert de app of verliest ze de focus. Bij terugkomst opnieuw ijken.
+        void OnApplicationFocus(bool focus) => OnPresence(focus);
+        void OnApplicationPause(bool paused) => OnPresence(!paused);
+
+        void OnPresence(bool present)
+        {
+            if (!present)
+                recalibrateOnReturn = true;
+            else if (recalibrateOnReturn)
+            {
+                recalibrateOnReturn = false;
+                RecalibrateHeight();
+            }
+        }
+
+        void Update()
+        {
+            // Nabijheidssensor van de headset (als het toestel die doorgeeft): niemand meer in de headset -> opnieuw ijken.
+            var hmd = UnityEngine.XR.InputDevices.GetDeviceAtXRNode(UnityEngine.XR.XRNode.Head);
+            if (hmd.isValid && hmd.TryGetFeatureValue(UnityEngine.XR.CommonUsages.userPresence, out var present) &&
+                present != lastPresent)
+            {
+                lastPresent = present;
+                OnPresence(present);
+            }
+            // Start in het hoofdmenu: de speler staat dan rechtop, een betrouwbaar meetmoment.
+            if (menu == null)
+                menu = FindAnyObjectByType<VRSchool.UI.MainMenuController>();
+            if (menu != null)
+            {
+                var open = !menu.IsDismissed;
+                if (menuWasOpen && !open)
+                    RecalibrateHeight();
+                menuWasOpen = open;
+            }
         }
 
         void FindXR()
@@ -236,6 +288,8 @@ namespace VRSchool.Player
             arm.upperRest = arm.upper.localRotation;
             arm.lowerRest = arm.lower.localRotation;
             arm.handRest = arm.hand.localRotation;
+            arm.lowerRestPos = arm.lower.localPosition;
+            arm.handRestPos = arm.hand.localPosition;
             // In rust houdt de hand een denkbeeldige controller vast; welke grip-pose hoort daarbij?
             var forearm = (arm.hand.position - arm.lower.position).normalized;
             arm.handOffset = Quaternion.Inverse(GripFrame(forearm, transform.right)) * arm.hand.rotation;
@@ -329,6 +383,8 @@ namespace VRSchool.Player
             arm.upper.localRotation = arm.upperRest;
             arm.lower.localRotation = arm.lowerRest;
             arm.hand.localRotation = arm.handRest;
+            arm.lower.localPosition = arm.lowerRestPos;
+            arm.hand.localPosition = arm.handRestPos;
 
             // 2. Doel: de pols, terug uit het midden van de greep langs de onderarm en weg van de palm.
             GripPose(arm.side, controller, out var gripPos, out var grip);
@@ -355,6 +411,14 @@ namespace VRSchool.Player
             var raised = Mathf.Clamp01((wrist.y - arm.upper.position.y) / (0.3f * scale));
             var hint = outward * (elbowHint.x + elbowOutWhenRaised * raised) + transform.up * elbowHint.y
                        + transform.forward * elbowHint.z;
+            // Stretch: reikt de speler verder dan de arm van het model, dan rekt hij een beetje uit (hand blijft op de controller).
+            var armLength = (arm.lower.position - arm.upper.position).magnitude + (arm.hand.position - arm.lower.position).magnitude;
+            var stretch = Mathf.Clamp((wrist - arm.upper.position).magnitude / armLength, 1f, maxArmStretch);
+            if (stretch > 1f)
+            {
+                arm.lower.localPosition = arm.lowerRestPos * stretch;
+                arm.hand.localPosition = arm.handRestPos * stretch;
+            }
             SolveTwoBone(arm.upper, arm.lower, arm.hand, wrist, hint);
 
             // 5. Hand op de controller; de draaiing langs de onderarm deels in de onderarm, knik begrensd.

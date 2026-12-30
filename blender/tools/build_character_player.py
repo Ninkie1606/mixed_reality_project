@@ -480,12 +480,12 @@ def build_torso(cb):
 
 
 # Armen in rust (A-pose), voor s = +1 (linkerarm, +X); de rechterarm is gespiegeld.
-# Lengtes gemeten met een Quest 2 (rechtop, armen gestrekt, 30-12-2026): schouder tot pols ~0,535 m bij deze
-# ooghoogte (bovenarm 28,5 cm, onderarm 25 cm). Te lange armen kunnen in VR niet strekken waar de echte arm gestrekt
-# is en ogen dan te lang; te korte staan altijd gestrekt.
+# Verhoudingen van een jongen van ~1,72 m: bovenarm 29,5 cm, onderarm 25 cm, hand ~17 cm (vingertoppen halverwege de
+# dij). Afgestemd op een meting met een Quest 2 (30-12-2026); kleine verschillen per speler vangt PlayerBody op met
+# een beetje stretch in de arm-IK.
 ARM_TOP = (0.180, 0.012, 1.345)
-ARM_ELBOW = (0.3497, 0.0096, 1.1162)
-ARM_WRIST = (0.4695, -0.0173, 0.8983)
+ARM_ELBOW = (0.3557, 0.0095, 1.1082)
+ARM_WRIST = (0.4755, -0.0174, 0.8903)
 ARM_ZREF = 1.345   # armen buigen als één blok mee met de schouder
 
 
@@ -546,9 +546,12 @@ def build_hand(cb, s, wrist, d):
     cb.tube([base, t1, t2], [0.0135, 0.0118, 0.0095], "M_Char_Skin", seg=6)
 
 
-def build_arms(cb):
-    """Armen (A-pose): slanke mouwen met extra ringen rond de elleboog (vervormt zacht bij het buigen),
-    boord aan de pols en handen in grijphouding. Buigen als één blok mee met de schouder."""
+def build_arms(cb, piece):
+    """Armen (A-pose), in twee stukken voor VR:
+    - piece "upper": schouder tot net voorbij de elleboog, in het lichaam (in first person alleen schaduw);
+    - piece "lower": onderarm met boord en hand in grijphouding, een apart mesh (in first person zichtbaar).
+    Ze overlappen rond de elleboog, zodat er in de spiegel geen kier is als de arm buigt.
+    Slanke mouwen met extra ringen rond de elleboog; buigen als één blok mee met de schouder."""
     arm_start = cb.count()
     for s in (-1, 1):
         top, elbow, wrist = arm_points(s)
@@ -557,13 +560,19 @@ def build_arms(cb):
             arm_axis = (wrist - top).normalized()   # één as voor alle ringen -> ronde schouder, geen punt
             upper = elbow - top
             lower = wrist - elbow
-            pts = [top - d * 0.058, top - d * 0.035, top, top + upper * 0.5, elbow - upper.normalized() * 0.035,
-                   elbow, elbow + lower.normalized() * 0.035, elbow + lower * 0.55, wrist]
-            radii = [0.030, 0.047, 0.051, 0.046, 0.043, 0.043, 0.042, 0.040, 0.038]
-            cb.tube(pts, radii, "M_Char_Hoodie", axis=arm_axis)
-            cb.tube([wrist - arm_axis * 0.004, wrist + arm_axis * 0.030], [0.039, 0.035],
-                    "M_Char_Hoodie_Dark", axis=arm_axis)
-            build_hand(cb, s, wrist + lower.normalized() * 0.012, lower.normalized())
+            ud, ld = upper.normalized(), lower.normalized()
+            if piece == "upper":
+                pts = [top - d * 0.058, top - d * 0.035, top, top + upper * 0.5, elbow - ud * 0.035,
+                       elbow, elbow + ld * 0.030]
+                radii = [0.030, 0.047, 0.051, 0.046, 0.043, 0.043, 0.042]
+                cb.tube(pts, radii, "M_Char_Hoodie", axis=arm_axis)
+            else:
+                pts = [elbow - ud * 0.025, elbow, elbow + ld * 0.035, elbow + lower * 0.55, wrist]
+                radii = [0.040, 0.0415, 0.041, 0.039, 0.037]
+                cb.tube(pts, radii, "M_Char_Hoodie", axis=arm_axis)
+                cb.tube([wrist - arm_axis * 0.004, wrist + arm_axis * 0.030], [0.039, 0.035],
+                        "M_Char_Hoodie_Dark", axis=arm_axis)
+                build_hand(cb, s, wrist + ld * 0.012, ld)
     cb.rigid.append((arm_start, cb.count(), ARM_ZREF))
 
 
@@ -817,21 +826,25 @@ def skin_weights(part, s, p):
 
 
 def build_player(coll):
-    """Rig + twee meshes: het lichaam en het hoofd (hoofd, haar, kap).
-    In first person verbergt Unity het hoofd-mesh voor de speler-camera (zie PlayerBody.cs)."""
+    """Rig + drie meshes: het lichaam, het hoofd (hoofd, haar, kap) en de handen (onderarmen en handen).
+    In first person ziet de speler alleen de handen; lichaam en hoofd werpen dan alleen schaduw en zijn volledig te zien
+    in de spiegel (zie PlayerBody.cs en PlayerMirrorReflection.cs)."""
     rig = build_rig(NAME, coll)
     body = CB()
     build_legs(body)
     build_shoes(body)
     build_torso(body)
-    build_arms(body)
+    build_arms(body, "upper")
     build_strings(body, upper=False)
     head = CB()
     build_head(head)
     build_hair(head)
     build_hood(head)
     build_strings(head, upper=True)
-    return rig, [body.finish(NAME + "_Body", coll, rig), head.finish(NAME + "_Head", coll, rig)]
+    hands = CB()
+    build_arms(hands, "lower")
+    return rig, [body.finish(NAME + "_Body", coll, rig), head.finish(NAME + "_Head", coll, rig),
+                 hands.finish(NAME + "_Hands", coll, rig)]
 
 
 # ----------------------------------------------------------------------------

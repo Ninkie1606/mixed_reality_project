@@ -609,7 +609,8 @@ namespace VRSchool.Editor
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
             body.isKinematic = pinned;
-            go.AddComponent<XRGrabInteractable>();
+            // Volgt de hand met fysica: botst met muren (Instantaneous ging erdoorheen). Zie ook GrabRules (runtime).
+            go.AddComponent<XRGrabInteractable>().movementType = XRBaseInteractable.MovementType.VelocityTracking;
         }
 
         static void SetOpenAngle(SwingDoor door, float angle)

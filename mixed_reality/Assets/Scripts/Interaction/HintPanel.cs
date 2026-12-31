@@ -87,9 +87,14 @@ namespace VRSchool.Interaction
             go.SetActive(false);
         }
 
+        /// <summary>Geen hints tijdens het pauzemenu en op het eindscherm (die tekenen anders bovenop).</summary>
+        public static bool Suppressed => VRSchool.UI.PauseMenu.IsOpen || VRSchool.Gameplay.StoryFlow.Ended;
+
         /// <summary>0 = onzichtbaar (canvas uit), 1 = volledig zichtbaar.</summary>
         public void SetAlpha(float alpha)
         {
+            if (Suppressed)
+                alpha = 0f;
             group.alpha = alpha;
             SetVisible(alpha > 0f);
         }

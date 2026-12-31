@@ -37,12 +37,15 @@ namespace VRSchool.Gameplay
             "<size=125%>Noah's day didn't end with an answer.\nIt ended with one honest message.</size>\n\n" +
             "Depression is often invisible: tired, quiet, \"just fine\".\n" +
             "Look beyond what you see. Asking for help is a sign of strength.\n\n" +
-            "<size=80%><alpha=#B0>Need someone to talk to? (Belgium)\n" +
-            "Awel 102  ·  Tele-Onthaal 106  ·  Zelfmoordlijn 1813</size>";
+            "<size=80%><alpha=#B0>Need someone to talk to? In Belgium you can call, free and anonymous:\n" +
+            "102 Awel (for young people)  ·  106 Tele-Onthaal  ·  1813 suicide prevention line</size>";
 
         Camera cam;
         XROrigin origin;
         bool inVoid;
+
+        /// <summary>Het eindscherm staat: hints en het pauzemenu blijven weg.</summary>
+        public static bool Ended { get; private set; }
         GameObject panel;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -54,6 +57,7 @@ namespace VRSchool.Gameplay
 
         static void EnsureIn(Scene scene)
         {
+            Ended = false;   // nieuwe run
             if (scene.name != MainSceneName)
                 return;
             StoryFlow flow = null;
@@ -101,9 +105,22 @@ namespace VRSchool.Gameplay
             // in zijn Update gewoon opnieuw, dan zou de ambience terugkomen in het eindscherm.
             EnterVoid();
 
-            // De gsm bleef open na het laatste gesprek en zou voor de eindtekst hangen.
+            // De gsm bleef open na het laatste gesprek en zou voor de eindtekst hangen; ook de ondertitel en de
+            // meldingen (die tekenen bovenop alles) horen niet in het eindscherm.
             foreach (var gsm in FindObjectsByType<VRSchool.Notifications.GsmToggleController>(FindObjectsInactive.Exclude))
                 gsm.SetVisible(false);
+            foreach (var view in FindObjectsByType<VRSchool.Notifications.ThoughtSubtitleView>(FindObjectsSortMode.None))
+            {
+                var canvas = view.GetComponentInParent<Canvas>();
+                if (canvas != null)
+                    canvas.enabled = false;
+            }
+            foreach (var view in FindObjectsByType<VRSchool.Notifications.NotificationHUDView>(FindObjectsSortMode.None))
+            {
+                var canvas = view.GetComponentInParent<Canvas>();
+                if (canvas != null)
+                    canvas.enabled = false;
+            }
 
             BuildPanel(null, endText);
             var group = panel.AddComponent<CanvasGroup>();
@@ -117,20 +134,10 @@ namespace VRSchool.Gameplay
             AddButtons(panel.transform, ("Play again", Key.Enter, PlayAgain), ("Quit", Key.None, Quit));
         }
 
-        static void PlayAgain()
-        {
-            AudioListener.volume = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        }
+        // Zelfde als het pauzemenu: terug naar het startscherm voor een nieuwe speler, of afsluiten.
+        static void PlayAgain() => VRSchool.UI.ExperienceControl.Restart();
 
-        static void Quit()
-        {
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#else
-            Application.Quit();
-#endif
-        }
+        static void Quit() => VRSchool.UI.ExperienceControl.Quit();
 
         // ------------------------------------------------------------------ zwarte leegte
 
@@ -139,6 +146,7 @@ namespace VRSchool.Gameplay
             if (inVoid)
                 return;
             inVoid = true;
+            Ended = true;
 
             // Geen herstel nodig: na het eindscherm volgt alleen nog Play again (scene opnieuw) of Quit.
             cam.clearFlags = CameraClearFlags.SolidColor;
@@ -176,10 +184,11 @@ namespace VRSchool.Gameplay
                 forward = Vector3.ProjectOnPlane(cam.transform.up, Vector3.up);
             forward.Normalize();
 
-            // 1 canvas-eenheid = 1 mm, 1,5 m voor de speler.
+            // Op een rustige leesafstand; 1 canvas-eenheid = 1 mm op 1,5 m, verder weg evenredig groter (even groot in beeld).
+            var distance = VRSchool.UI.ReadingComfort.TextDistance;
             panel = new GameObject("StoryPanel", typeof(RectTransform), typeof(Canvas));
-            panel.transform.SetPositionAndRotation(cam.transform.position + forward * 1.5f, Quaternion.LookRotation(forward));
-            panel.transform.localScale = Vector3.one * 0.001f;
+            panel.transform.SetPositionAndRotation(cam.transform.position + forward * distance, Quaternion.LookRotation(forward));
+            panel.transform.localScale = Vector3.one * 0.001f * (distance / 1.5f);
             var canvas = panel.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = cam;

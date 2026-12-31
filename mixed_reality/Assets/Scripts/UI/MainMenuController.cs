@@ -72,6 +72,7 @@ namespace VRSchool.UI
                 startButton = GetComponentInChildren<Button>(true);
 
             EnsureCameraAndEventSystem();
+            AddMenuButtonHint();
 
             if (canvasGroup != null)
             {
@@ -148,12 +149,33 @@ namespace VRSchool.UI
                 canvasGroup.alpha = 0f;
             }
 
-            RestoreLocomotion();
             RestoreFocusVolume();
             IsDismissed = true;
             Started?.Invoke();
             StartWakeUpIntro();
+            if (targetCanvas != null)
+                targetCanvas.enabled = false;
+
+            // Lopen en draaien pas als het intro (zwart beeld, quotes, wekker) weg is: in het donker rondlopen
+            // is verwarrend en kan misselijk maken.
+            // WakeUpIntro ruimt zichzelf op als het klaar is; veiligheidsgrens voor als er iets misloopt.
+            for (var waited = 0f; wakeUpIntro != null && waited < 30f; waited += Time.unscaledDeltaTime)
+                yield return null;
+            RestoreLocomotion();
             gameObject.SetActive(false);
+        }
+
+        /// <summary>Onder de besturingsregel: hoe je tijdens het spelen pauzeert, opnieuw start of stopt (PauseMenu).</summary>
+        void AddMenuButtonHint()
+        {
+            const string Line = "Left <b>MENU</b> button: pause, restart or quit";
+            foreach (var text in GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (text.name != "ControlsHint" || text.text.Contains("MENU"))
+                    continue;
+                text.text += "\n<size=85%>" + Line + "</size>";
+                return;
+            }
         }
 
         void StartWakeUpIntro()

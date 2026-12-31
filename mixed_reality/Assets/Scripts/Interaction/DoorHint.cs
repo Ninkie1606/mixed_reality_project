@@ -26,7 +26,7 @@ namespace VRSchool.Interaction
         const float MaxFromEyes = VRSchool.UI.ReadingComfort.TextDistance;   // het bord schaalt mee: even groot in beeld
         const float MinFromEyes = 1.0f;       // nooit dichterbij: anders staat de tekst vlak voor je ogen
 
-        static bool doorOpenedOnce;           // over scenes heen: een geleerde les blijft geleerd
+        static bool doorOpenedOnce;           // per run: Play again / Restart = een nieuwe speler, die krijgt de hint opnieuw
 
         readonly List<SwingDoor> doors = new();
         Camera cam;
@@ -36,6 +36,20 @@ namespace VRSchool.Interaction
         float alpha;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Bootstrap()
+        {
+            // Ook bij het herladen van de scene (Play again, Restart): die start enkel AfterSceneLoad niet opnieuw.
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+            Install();
+        }
+
+        static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            doorOpenedOnce = false;   // nieuwe run: nieuwe speler
+            Install();
+        }
+
         static void Install()
         {
             if (doorOpenedOnce || FindAnyObjectByType<DoorHint>() != null)

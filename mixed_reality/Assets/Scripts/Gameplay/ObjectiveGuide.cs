@@ -103,7 +103,7 @@ namespace VRSchool.Gameplay
             if (day == null || cam == null)
                 return;
 
-            var target = day.ObjectiveActive ? day.ObjectiveTarget : null;
+            var target = day.ObjectiveActive && !StoryFlow.Ended ? day.ObjectiveTarget : null;
             if (target != current)
                 SetTarget(target);
             if (current != null)

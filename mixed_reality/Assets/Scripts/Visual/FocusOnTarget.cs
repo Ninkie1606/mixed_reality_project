@@ -109,6 +109,10 @@ namespace VRSchool.Visual
             if (HintPanel.AnyVisible)
                 return true;
 
+            // pauzemenu en eindscherm: tekst die scherp moet zijn
+            if (VRSchool.UI.PauseMenu.IsOpen || VRSchool.Gameplay.StoryFlow.Ended)
+                return true;
+
             if (gsm == null) gsm = FindAnyObjectByType<GsmToggleController>(FindObjectsInactive.Exclude);
             if (gsm != null && gsm.IsVisible)
                 return true;

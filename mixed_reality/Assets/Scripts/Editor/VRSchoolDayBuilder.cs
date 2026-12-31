@@ -41,7 +41,9 @@ namespace VRSchool.Editor
         static readonly (string file, string text)[] Retexts =
         {
             ("1_Agenda_Les", "08:30 · Class in Room A, next to the office"),
-            ("3_Agenda_Middag", "12:05 · Lunch in the cafeteria, past the restrooms"),
+            ("1b_Agenda_Kantoor", "08:27 · Report yesterday's absence at the office first: turn left, the last door on the left"),
+            ("1b_Gedachte_Afwezig", "Absent again yesterday. I told them I was sick."),
+            ("3_Agenda_Middag", "12:05 · Lunch break. Get a drink at the vending machine, next to the cafeteria"),
             ("5_Agenda_Einde", "15:40 · School's out. Walk to the end of the hallway, on the right"),
         };
 
@@ -139,12 +141,12 @@ namespace VRSchool.Editor
 
             // Scène 1b: het kantoor. Noah was gisteren weer thuis; hij geeft mama's briefje af. De school biedt hulp aan.
             SetStep(steps.GetArrayElementAtIndex(i++), "Kantoor",
-                new Object[] { Goal("1b_Agenda_Kantoor", "08:27 · Hand in Mom's note at the office first: turn left, the last door on the left") }, // 1b.1
+                new Object[] { Goal("1b_Agenda_Kantoor", "08:27 · Report yesterday's absence at the office first: turn left, the last door on the left") }, // 1b.1
                 // heel het kantoor (x -16..-10,3; z 16..26)
                 Area(areas, "Area_Kantoor", new Vector3(-13.15f, 0f, 21f), new Vector2(5.5f, 9.6f)),
                 new Object[]
                 {
-                    Thought("1b_Gedachte_Afwezig", "Absent again yesterday. \"Sick,\" says the note."),       // 1b.2
+                    Thought("1b_Gedachte_Afwezig", "Absent again yesterday. I told them I was sick."),       // 1b.2
                     Thought("1b_Gedachte_NietZiek", "I wasn't really sick. I just couldn't get out of bed."), // 1b.3
                     Msg("1b_School_Hulp", "Student support", School,
                         "Feeling stuck lately? You can always drop by the office or send us a message. Our door is open."), // 1b.4
@@ -196,7 +198,7 @@ namespace VRSchool.Editor
 
             // Scène 3: middagpauze in de refter
             SetStep(steps.GetArrayElementAtIndex(i++), "Eetzaal",
-                new Object[] { Goal("3_Agenda_Middag", "12:05 · Lunch in the cafeteria, past the restrooms") },                    // 3.1
+                new Object[] { Goal("3_Agenda_Middag", "12:05 · Lunch break. Get a drink at the vending machine, next to the cafeteria") },                    // 3.1
                 // de hele eetzaal
                 Area(areas, "Area_Eetzaal", new Vector3(-10.9f, 0f, 36.3f), new Vector2(9.6f, 11.4f)),
                 new Object[]
@@ -248,7 +250,6 @@ namespace VRSchool.Editor
                 Area(areas, "Area_Leraarskamer", new Vector3(13.15f, 0f, 21f), new Vector2(5.5f, 9.6f)),
                 new Object[]
                 {
-                    Thought("4c_Gedachte_Niemand", "Nobody here."),                                           // 4c.2
                     Msg("4c_Leerkracht_Punten", "Teacher", Teacher,
                         "Sorry Noah, I had to leave early. Your grades have dropped a lot lately. Is everything okay?"), // 4c.3
                     Reply("4c_Antwoord_Beter", "Teacher", "Yes, everything's fine. I'll try harder."),    // 4c.4
@@ -280,8 +281,249 @@ namespace VRSchool.Editor
                     Msg("6_Lucas_SamenZitten", "Lucas", Friend, "That's okay. We can also just sit together for a while."), // 5.11
                 });
 
+            ConfigureObjectives(so, areas);
+
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
+        }
+
+        // ------------------------------------------------------------------ doelen per kamer
+
+        const string Grip = "<b>GRIP</b>";
+
+        /// <summary>
+        /// Een doel in elke kamer, verweven met het verhaal, zodat elk mechanic gebruikt wordt: kijken (tutorialmuur),
+        /// een kleine deur (locker), grijpen + trekker (laptop), grijpen (pen, boek, rekenmachine, briefje), een scherm
+        /// aanzetten, een knop (automaat, kraan). De voorwerpen worden in de scene gezocht: van de juiste soort, in de
+        /// juiste kamer, het dichtst bij de deur (zo vindt de speler ze snel).
+        /// </summary>
+        static void ConfigureObjectives(SerializedObject so, Transform areas)
+        {
+            var steps = so.FindProperty("steps");
+            var day = (SchoolDay)so.targetObject;
+
+            // Proloog: de tutorialmuur naast de voordeur
+            SetObjective(so.FindProperty("prologueObjective"), SchoolDay.ObjectiveTiming.AfterArrival, new Object[0],
+                new[] { Stage(Find("SM_Deco_Graffiti_Controls", null, Vector3.zero), SchoolDay.ObjectiveKind.Look,
+                    "Look at the <b>CONTROLS</b> on the wall next to the front door") },
+                new Object[0]);
+
+            for (var i = 0; i < steps.arraySize; i++)
+            {
+                var step = steps.GetArrayElementAtIndex(i);
+                var name = step.FindPropertyRelative("name").stringValue;
+                var area = step.FindPropertyRelative("area").objectReferenceValue as BoxCollider;
+                Bounds? room = area != null ? new Bounds(area.transform.position, area.size) : null;
+                var door = DoorOf(room);
+                var objective = step.FindPropertyRelative("objective");
+                switch (name)
+                {
+                    case "Gang_Ochtend":   // na het gesprek: de locker (vlak bij het kantoor) is leeg
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterConversation,
+                            new Object[] { Thought("1_Gedachte_Locker", "My books are still in my locker.") },
+                            new[] { Stage(Find("SM_Hall_Locker_Row_5_Door", new Bounds(new Vector3(-14f, 1f, 27f), new Vector3(6f, 3f, 2.5f)), new Vector3(-11.5f, 1f, 26.6f)),
+                                SchoolDay.ObjectiveKind.Open, $"Open your locker: squeeze {Grip} on the locker door") },
+                            new Object[] { Thought("1_Gedachte_LockerLeeg", "Empty. I forgot them at home again.") });
+                        break;
+                    case "Kantoor":
+                        var laptop = Find("SM_Class_Laptop_Closed", room, door);
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterArrival,
+                            new Object[] { Thought("1b_Gedachte_Laptop", "I have to report it on the school laptop.") },
+                            new[]
+                            {
+                                Stage(laptop, SchoolDay.ObjectiveKind.Grab, $"Pick up the laptop: squeeze and hold {Grip}"),
+                                Stage(laptop, SchoolDay.ObjectiveKind.Open, "Keep holding it and pull the <b>TRIGGER</b> to open it"),
+                            },
+                            new Object[0]);
+                        break;
+                    case "Klas":
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterArrival,
+                            new Object[] { Thought("2_Gedachte_Pen", "I should at least try to take some notes.") },
+                            new[] { Stage(Find("SM_Prop_Pen", room, door), SchoolDay.ObjectiveKind.Grab, $"Take a pen: squeeze {Grip}") },
+                            new Object[0]);
+                        break;
+                    case "Computerlokaal":
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterArrival,
+                            new Object[] { Thought("2b_Gedachte_Computer", "Let's see what the group has done so far.") },
+                            new[] { Stage(Find("SM_Class_PC_Monitor", room, door), SchoolDay.ObjectiveKind.Use, $"Turn on a computer: squeeze {Grip} on the screen") },
+                            new Object[0]);
+                        break;
+                    case "Bibliotheek":
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterArrival,
+                            new Object[] { Thought("2c_Gedachte_Boek", "Maybe reading something will help me focus.") },
+                            new[] { Stage(Find("SM_Prop_Book_A_Thought", room, door), SchoolDay.ObjectiveKind.Grab, $"Pick up the book: squeeze {Grip}") },
+                            new Object[0]);
+                        break;
+                    case "Eetzaal":   // onderweg: de automaat in de gang naast de refter
+                        var vending = Find("SM_Hall_VendingMachine", null, Vector3.zero);
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.BeforeArrival,
+                            new Object[] { Thought("3_Gedachte_Automaat", "Mom said to eat something. A drink will have to do.") },
+                            new[]
+                            {
+                                Stage(vending != null ? vending.transform.Find("SM_Hall_VendingMachine_Button")?.gameObject : null,
+                                    SchoolDay.ObjectiveKind.Use, $"Press the yellow button: squeeze {Grip}"),
+                                Stage(vending, SchoolDay.ObjectiveKind.TakeProduct, $"Take the bottle from the tray: squeeze {Grip}"),
+                            },
+                            new Object[] { Thought("3_Gedachte_Refter", "Now find a seat in the cafeteria.") });
+                        break;
+                    case "Toilet":
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterArrival,
+                            new Object[] { Thought("4_Gedachte_Water", "Some cold water on my face. Just breathe.") },
+                            new[] { Stage(Find("SM_WC_Sink_Tap", null, new Vector3(-0.5f, 1f, 32f)), SchoolDay.ObjectiveKind.Use, $"Turn on the tap: squeeze {Grip}") },
+                            new Object[0]);
+                        break;
+                    case "Klas_B":
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterArrival,
+                            new Object[] { Thought("4b_Gedachte_Rekenmachine", "I'll need a calculator for this.") },
+                            new[] { Stage(Find("SM_Prop_Calculator", room, door), SchoolDay.ObjectiveKind.Grab, $"Take a calculator: squeeze {Grip}") },
+                            new Object[0]);
+                        break;
+                    case "Leraarskamer":
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterArrival,
+                            new Object[]
+                            {
+                                Thought("4c_Gedachte_Niemand", "Nobody here."),                                       // 4c.2
+                                Thought("4c_Gedachte_Briefje", "There's a note on the table. It has my name on it."),
+                            },
+                            new[] { Stage(StaffNote(areas, room), SchoolDay.ObjectiveKind.Grab, $"Pick up the note: squeeze {Grip}") },
+                            new Object[0]);
+                        break;
+                    default:
+                        SetObjective(objective, SchoolDay.ObjectiveTiming.AfterArrival, new Object[0],
+                            new (GameObject, SchoolDay.ObjectiveKind, string)[0], new Object[0]);
+                        break;
+                }
+            }
+        }
+
+        static (GameObject, SchoolDay.ObjectiveKind, string) Stage(GameObject target, SchoolDay.ObjectiveKind kind, string hint)
+        {
+            if (target == null)
+                Debug.LogWarning($"Schooldag: geen voorwerp gevonden voor het doel \"{hint}\"");
+            return (target, kind, hint);
+        }
+
+        static void SetObjective(SerializedProperty objective, SchoolDay.ObjectiveTiming timing, Object[] prompt,
+            (GameObject target, SchoolDay.ObjectiveKind kind, string hint)[] stages, Object[] onDone)
+        {
+            objective.FindPropertyRelative("timing").enumValueIndex = (int)timing;
+            SetArray(objective.FindPropertyRelative("prompt"), prompt);
+            SetArray(objective.FindPropertyRelative("onDone"), onDone);
+            var list = objective.FindPropertyRelative("stages");
+            var valid = stages.Where(st => st.target != null).ToArray();
+            list.arraySize = valid.Length;
+            for (var k = 0; k < valid.Length; k++)
+            {
+                var e = list.GetArrayElementAtIndex(k);
+                e.FindPropertyRelative("target").objectReferenceValue = valid[k].target;
+                e.FindPropertyRelative("kind").enumValueIndex = (int)valid[k].kind;
+                e.FindPropertyRelative("hint").stringValue = valid[k].hint;
+            }
+        }
+
+        /// <summary>Midden van de deur van een kamer (een echte deur aan de gang), of het midden van de kamer.</summary>
+        static Vector3 DoorOf(Bounds? room)
+        {
+            if (!room.HasValue)
+                return Vector3.zero;
+            var b = room.Value;
+            var best = b.center;
+            var bestD = float.MaxValue;
+            foreach (var d in Object.FindObjectsByType<VRSchool.Interaction.SwingDoor>(FindObjectsSortMode.None))
+            {
+                var r = d.GetComponentInChildren<Renderer>();
+                if (r == null || r.bounds.size.y < 1.9f)
+                    continue;
+                var c = r.bounds.center;
+                var dist = Vector3.Distance(b.ClosestPoint(c), c);
+                if (dist < 0.8f && dist < bestD)
+                {
+                    bestD = dist;
+                    best = c;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Het object met deze naam(start), in de kamer (of overal), het dichtst bij 'near'.</summary>
+        static GameObject Find(string prefix, Bounds? room, Vector3 near)
+        {
+            GameObject best = null;
+            var bestD = float.MaxValue;
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (!Matches(t.name, prefix) || !t.gameObject.activeInHierarchy)
+                    continue;
+                if (t.GetComponentInParent<VRSchool.Visual.MirrorCopySync>() != null || IsMirrorCopy(t))
+                    continue;   // niet de kopie in de spiegelwereld
+                if (room.HasValue && !room.Value.Contains(new Vector3(t.position.x, room.Value.center.y, t.position.z)))
+                    continue;
+                var d = (t.position - near).sqrMagnitude;
+                if (d < bestD)
+                {
+                    bestD = d;
+                    best = t.gameObject;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>"SM_Prop_Pen", "SM_Prop_Pen (3)" en "SM_Hall_Locker_Row_5_Door_2" passen; "SM_Prop_Pencil" en
+        /// "SM_Hall_VendingMachine_Button" niet (bij respectievelijk "SM_Prop_Pen" en "SM_Hall_VendingMachine").</summary>
+        static bool Matches(string name, string prefix)
+        {
+            if (!name.StartsWith(prefix))
+                return false;
+            var rest = name.Substring(prefix.Length);
+            return rest.Length == 0 || rest[0] == ' ' || rest[0] == '(' || (rest.Length > 1 && rest[0] == '_' && char.IsDigit(rest[1]));
+        }
+
+        static bool IsMirrorCopy(Transform t)
+        {
+            for (var p = t; p != null; p = p.parent)
+                if (p.name == "MirrorWorld")
+                    return true;
+            return false;
+        }
+
+        /// <summary>Een briefje van de leerkracht op de tafel in de leraarskamer (bestaat het al, dan hergebruiken).</summary>
+        static GameObject StaffNote(Transform areas, Bounds? room)
+        {
+            const string NoteName = "Objective_Note_Leraarskamer";
+            var holder = areas.parent.Find("ObjectiveProps");
+            if (holder == null)
+            {
+                holder = new GameObject("ObjectiveProps").transform;
+                holder.SetParent(areas.parent, false);
+            }
+            var existing = holder.Find(NoteName);
+            if (existing != null)
+                return existing.gameObject;
+            if (!room.HasValue)
+                return null;
+            // de tafel in de leraarskamer: de grootste platte collider op tafelhoogte
+            Collider table = null;
+            foreach (var c in Object.FindObjectsByType<BoxCollider>(FindObjectsSortMode.None))
+            {
+                var b = c.bounds;
+                if (c.attachedRigidbody != null || !room.Value.Contains(new Vector3(b.center.x, room.Value.center.y, b.center.z)))
+                    continue;
+                if (b.max.y < 0.65f || b.max.y > 0.85f || b.size.x * b.size.z < 0.5f)
+                    continue;
+                if (table == null || b.size.x * b.size.z > table.bounds.size.x * table.bounds.size.z)
+                    table = c;
+            }
+            var guid = AssetDatabase.FindAssets("SM_Class_PaperNote t:Prefab").FirstOrDefault();
+            if (table == null || guid == null)
+                return null;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+            var note = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder);
+            note.name = NoteName;
+            var top = table.bounds;
+            // plat op de tafel, iets naar de kant van de deur (noord)
+            note.transform.position = new Vector3(top.center.x, top.max.y + 0.003f, top.center.z + top.extents.z * 0.4f);
+            note.transform.rotation = Quaternion.Euler(90f, 15f, 0f);
+            return note;
         }
 
         /// <summary>

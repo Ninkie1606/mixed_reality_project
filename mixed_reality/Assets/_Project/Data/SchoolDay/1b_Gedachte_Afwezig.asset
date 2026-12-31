@@ -18,7 +18,7 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Thought
   senderColor: {r: 0.6, g: 0.75, b: 0.95, a: 1}
-  message: Absent again yesterday. "Sick," says the note.
+  message: Absent again yesterday. I told them I was sick.
   displayDuration: 4.8
   notificationSound: {fileID: 0}
   voiceOver: {fileID: 0}

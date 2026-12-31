@@ -44,11 +44,11 @@ Sinds 31-12 loopt de dag langs **alle lokalen** van de school (feedback na de te
 |---|---|---|---|
 | 0 | Schoolpoort | Opzien tegen de schooldag | 08:25 · School starts soon. Go in through the front doors |
 | 1 | Schoolgang | Vermoeidheid, gebrek aan energie | geen (start als de voordeur dichtslaat) |
-| 1b | Kantoor (Office) | Schoolverzuim; hulp vermijden | 08:27 · Hand in Mom's note at the office first: turn left, the last door on the left |
+| 1b | Kantoor (Office) | Schoolverzuim; hulp vermijden | 08:27 · Report yesterday's absence at the office first: turn left, the last door on the left |
 | 2 | Klaslokaal A | Concentratieproblemen, minder zelfvertrouwen | 08:30 · Class in Room A, next to the office |
 | 2b | Computerlokaal | Zich een last voelen, zich terugtrekken | 10:15 · IT class in the computer lab: turn right in the hallway, the last door on the left |
 | 2c | Bibliotheek | Piekeren, zich vergelijken met anderen | 11:20 · Free period. Study in the library, next to the computer lab |
-| 3 | Eetzaal (refter) | Sociale terugtrekking, eenzaamheid | 12:05 · Lunch in the cafeteria, past the restrooms |
+| 3 | Eetzaal (refter) | Sociale terugtrekking, eenzaamheid | 12:05 · Lunch break. Get a drink at the vending machine, next to the cafeteria |
 | 4 | Toilet | Somberheid, moeite om gevoelens te uiten | "I need to get away for a bit. The restrooms, next to the cafeteria." |
 | 4b | Klaslokaal B | Faalangst, een leeg hoofd | 13:15 · Math test in Room B, across from the library |
 | 4c | Leraarskamer (Staff room) | Schuld, waardeloosheid; ook bij volwassenen doen alsof | 15:05 · Your teacher wants to see you in the staff room, next to Room B |
@@ -100,14 +100,14 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 ### Scène 1b: Het kantoor
 
-**Verhaal:** Noah was gisteren weer thuis. Mama schreef een briefje: "ziek". Hij moet het eerst afgeven op het kantoor. Het kantoor is leeg. Op zijn gsm komt een bericht van de leerlingenbegeleiding: de deur staat altijd open. Hij typt een vraag en wist die weer.
+**Verhaal:** Noah was gisteren weer thuis. Hij moet zijn afwezigheid eerst melden op het kantoor, op de schoollaptop. Het kantoor is leeg. Op zijn gsm komt een bericht van de leerlingenbegeleiding: de deur staat altijd open. Hij typt een vraag en wist die weer.
 
 **Liminal space:** Het kantoor is de plek waar hulp zit, maar er is niemand. De drempel om te vragen is groter dan de deur.
 
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
-| 1b.1 | **Wegwijs** | Calendar | 08:27 · Hand in Mom's note at the office first: turn left, the last door on the left | Ja |
-| 1b.2 | Gedachte | Noah | Absent again yesterday. "Sick," says the note. | Ja |
+| 1b.1 | **Wegwijs** | Calendar | 08:27 · Report yesterday's absence at the office first: turn left, the last door on the left | Ja |
+| 1b.2 | Gedachte | Noah | Absent again yesterday. I told them I was sick. | Ja |
 | 1b.3 | Gedachte | Noah | I wasn't really sick. I just couldn't get out of bed. | Ja |
 | 1b.4 | Bericht | Student support | Feeling stuck lately? You can always drop by the office or send us a message. Our door is open. | Ja |
 | 1b.5 | Gewist | Noah | Can I come by sometime? | Ja |
@@ -171,7 +171,7 @@ Wegwijs (1.6, Calendar): **08:30 · Class in Room A, next to the office**. Lokaa
 
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
-| 3.1 | **Wegwijs** | Calendar | 12:05 · Lunch in the cafeteria, past the restrooms | Ja |
+| 3.1 | **Wegwijs** | Calendar | 12:05 · Lunch break. Get a drink at the vending machine, next to the cafeteria | Ja |
 | 3.2 | Bericht | Lucas | Come sit with us? | Ja |
 | 3.3 | Bericht | Lucas | You've been kind of different lately. Is something up? | Ja |
 | 3.4 | Antwoord | Noah | Nah, just tired. | Ja |
@@ -258,6 +258,33 @@ Wegwijs (1.6, Calendar): **08:30 · Class in Room A, next to the office**. Lokaa
 
 ---
 
+## 3b. Een doel in elke kamer
+
+Sinds 31-12 heeft elke plek een doel: iets oppakken of gebruiken. Zo weet de speler in elke kamer wat hij moet doen, en wordt elk mechanic van de game gebruikt in het verhaal. Elk doel begint met een gedachte van Noah (wat hij wil doen). Daarna volgen:
+- een **control hint** op leesafstand, bv. "Take a pen: squeeze **GRIP**";
+- de **stippenlijn** naar het voorwerp (eerst naar de deur van de kamer, dan tot bij het voorwerp);
+- een **marker**: het voorwerp licht zacht pulserend op en erboven zweeft een klein ruitje met een zwak licht (`ObjectiveGuide`).
+
+Pas als het doel gehaald is, gaat het verhaal verder. Ingesteld door `VRSchoolDayBuilder` (menu "Schooldag bijwerken in de open scene"): het voorwerp van de juiste soort, in de juiste kamer, het dichtst bij de deur.
+
+| Plek | Gedachte (doel) | Wat de speler doet | Mechanic | Daarna |
+|---|---|---|---|---|
+| Schoolpoort | (hint) Look at the CONTROLS on the wall next to the front door | 2,5 s naar de tutorialmuur kijken, van dichtbij (max. 4,5 m) | kijken | de wegwijs naar de voordeur |
+| Gang (na het gesprek) | My books are still in my locker. | de locker openen | kleine deur (grip) | "Empty. I forgot them at home again." |
+| Kantoor | I have to report it on the school laptop. | de laptop vastpakken en openklappen met de **trigger** | grijpen + trigger | de gedachten en het bericht van Student support |
+| Lokaal A | I should at least try to take some notes. | een pen pakken | grijpen | "Your page is still completely blank" |
+| Computerlokaal | Let's see what the group has done so far. | een computer aanzetten | scherm (grip) | het groepswerk zonder hem |
+| Bibliotheek | Maybe reading something will help me focus. | een boek pakken | gedachtenboek | het boek toont een gedachte |
+| Automaat (voor de eetzaal) | Mom said to eat something. A drink will have to do. | op de gele knop drukken en het flesje uit de bak pakken | knop + klep + grijpen | "Now find a seat in the cafeteria." |
+| Toiletten | Some cold water on my face. Just breathe. | de kraan openzetten | knop (grip) | het gesprek met mama, daarna de spiegel |
+| Lokaal B | I'll need a calculator for this. | een rekenmachine pakken | grijpen | de toets |
+| Leraarskamer | Nobody here. / There's a note on the table. It has my name on it. | het briefje van de leerkracht pakken | grijpen | het bericht van de leerkracht |
+| Eindeloze gang | (bestaand) | op **Send** drukken | gsm-knop | het einde |
+
+De rest van de interacties (zeep, handdroger, doortrekken, drinkfontein, kasten, microgolf, vitrine, stoelen ...) blijft vrij om te proberen, maar is geen doel.
+
+---
+
 ## 4. Werking van de berichten
 
 | Onderdeel | Werking in het spel |
@@ -309,7 +336,9 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 - Na het gesprek en een rustige pauze verschijnt de volgende wegwijs.
 - Alleen de ruimte van de huidige scène telt. Een volgende ruimte te vroeg binnengaan slaat niets over. Staat de speler er al wanneer die scène aan de beurt is, dan begint ze daar na de wegwijs.
 - Elke wegwijs komt na 30 s terug als gedachte zolang de speler er nog niet is (ook 0.11 buiten). Een agenda-wegwijs komt terug zonder tijdstip, bv. "Class in Room A: turn left in the hallway"; er komt geen extra bubbel in de chat. Instelbaar met `thoughtReminder` op `Systems/SchoolDay`.
-- **Tutorial aan de schoolpoort (volgorde):** de knophints van de XR-template op de controllers staan uit: ze wezen naar verborgen controllermodellen achter de handen van het personage en hadden labels die niet bij dit spel passen. De uitleg zit nu in de wereld en op het moment zelf: (1) blijft de speler na de intro 6 s staan, dan verschijnt "Push the LEFT STICK to walk" (`MoveHint`), weg zodra hij 1,2 m gelopen of geteleporteerd is; (2) de graffiti naast de voordeur legt lopen, grijpen en de gsm (X) uit; (3) de deurhint bij de eerste gesloten deur; daarna "Your turn: press Send" op de gsm. Beide hints gebruiken hetzelfde bord als de gedachte-ondertitel (`HintPanel`).
+- **Tutorial aan de schoolpoort (sinds 31-12 in de flow):** meteen na de intro is de tutorialmuur het eerste doel: de stippenlijn en een marker leiden ernaartoe en de speler moet er van dichtbij naar kijken; pas daarna komt de wegwijs naar de voordeur. De muur zegt nu welke stick en welke knop: "LEFT stick: walk", "RIGHT stick: turn / teleport", "squeeze GRIP: open doors + grab", "pull TRIGGER: use what you hold", "press X for your phone". De eerste keer dat de gsm opengaat, verschijnt "Press X to open or close your phone".
+- **Leesafstand (31-12):** alle zwevende tekst (de tekst na Start, de gedachten, de meldingen, de hints) staat minstens 1,8 m ver en schaalt mee, zodat ze even groot in beeld blijft maar de ogen niet op 0,5 tot 1,1 m hoeven scherp te stellen (`ReadingComfort`). De gsm in de hand valt hier niet onder.
+- **Tutorial aan de schoolpoort (oorspronkelijke volgorde):** de knophints van de XR-template op de controllers staan uit: ze wezen naar verborgen controllermodellen achter de handen van het personage en hadden labels die niet bij dit spel passen. De uitleg zit nu in de wereld en op het moment zelf: (1) blijft de speler na de intro 6 s staan, dan verschijnt "Push the LEFT STICK to walk" (`MoveHint`), weg zodra hij 1,2 m gelopen of geteleporteerd is; (2) de graffiti naast de voordeur legt lopen, grijpen en de gsm (X) uit; (3) de deurhint bij de eerste gesloten deur; daarna "Your turn: press Send" op de gsm. Beide hints gebruiken hetzelfde bord als de gedachte-ondertitel (`HintPanel`).
 - **Deur-tutorial:** zolang de speler nog geen deur geopend heeft, verschijnt bij een gesloten deur waar hij even voor blijft staan: "Squeeze the GRIP button to open the door" (`DoorHint`, zet zichzelf in de scene). Na de eerste geopende deur verdwijnt de hint voorgoed. Deuren en voorwerpen werken met de **grip**-knop (XRI select), niet met de trigger; de graffiti met de besturing zegt nu ook "squeeze grip: open doors + grab".
 - **Zitten:** weggehaald op 30-12 (`ChairSit`). De experience speel je rechtop.
 
@@ -370,5 +399,6 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 - [x] **WC-deuren (feedback 14-12):** teksten herbekeken. De krabbels blijven gewone schoolkrabbels, en de vraag in één hokje heeft nu twee antwoorden (sectie 7).
 - [x] **Spiegelmoment (feedback 14-12):** je reflectie in de toiletspiegels en gedachte 4.7 (scène 4).
 - [x] **Alle lokalen in het verhaal (31-12):** kantoor (1b), computerlokaal (2b), bibliotheek (2c), lokaal B (4b) en leraarskamer (4c) zijn scènes met een wegwijs op de gsm, de stippenlijn en een kort gesprek. Wegwijzers 1.6, 3.1 en 5.1 volgen de nieuwe route. De audio reageert op de naam van de stap, niet meer op het nummer.
-- [ ] **Schoolbel (0.1):** er is nog geen geluid; nu een stille pauze.
+- [x] **Schoolbel (0.1):** zit in `SchoolAudioDirector` (opgenomen of gesynthetiseerde bel).
+- [x] **Een doel in elke kamer (31-12):** zie sectie 3b; elk mechanic wordt gebruikt.
 - [ ] **Projectconcept:** [projectconcept_vr_experience_depressie.md](projectconcept_vr_experience_depressie.md) beschrijft een ander verloop (veranderend doolhof, zwarte ruimte, lichtpunten, eindquote). Dat is hier niet samengevoegd. Beslissen of en hoe het bij deze schooldag past.

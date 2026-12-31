@@ -17,6 +17,9 @@ namespace VRSchool.Interaction
 
         readonly System.Collections.Generic.List<GameObject> spawned = new();
 
+        /// <summary>Het laatst uitgegeven product (zolang het bestaat): het doel in de schooldag pakt dit op.</summary>
+        public GameObject LastSpawned => spawned.Count > 0 ? spawned[spawned.Count - 1] : null;
+
         public void Setup(GameObject product, Transform spawn, HingeLid flapLid)
         {
             productPrefab = product;

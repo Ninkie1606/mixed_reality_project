@@ -157,7 +157,7 @@ Wegwijs (1.6, Calendar): **08:30 · Class in Room A, next to the office**. Lokaa
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
 | 2c.1 | **Wegwijs** | Calendar | 11:20 · Free period. Study in the library, next to the computer lab | Ja |
-| 2c.2 | Gedachte | Noah | I've read the same sentence five times now. | Ja |
+| 2c.2 | Gedachte | Noah | The words just slide past me. | Ja |
 | 2c.3 | Gedachte | Noah | Everyone here seems so focused. Why can't I be? | Ja |
 | 2c.4 | Gedachte | Noah | My head is too full of things I can't even name. | Ja |
 

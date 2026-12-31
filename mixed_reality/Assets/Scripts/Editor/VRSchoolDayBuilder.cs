@@ -43,6 +43,7 @@ namespace VRSchool.Editor
             ("1_Agenda_Les", "08:30 · Class in Room A, next to the office"),
             ("1b_Agenda_Kantoor", "08:27 · Report yesterday's absence at the office first: turn left, the last door on the left"),
             ("1b_Gedachte_Afwezig", "Absent again yesterday. I told them I was sick."),
+            ("2c_Gedachte_Zin", "The words just slide past me."),   // het boek zelf zegt al "I've read this line four times"
             ("3_Agenda_Middag", "12:05 · Lunch break. Get a drink at the vending machine, next to the cafeteria"),
             ("5_Agenda_Einde", "15:40 · School's out. Walk to the end of the hallway, on the right"),
         };
@@ -191,7 +192,7 @@ namespace VRSchool.Editor
                 Area(areas, "Area_Bibliotheek", new Vector3(4f, 0f, 36.2f), new Vector2(7.8f, 12f)),
                 new Object[]
                 {
-                    Thought("2c_Gedachte_Zin", "I've read the same sentence five times now."),                // 2c.2
+                    Thought("2c_Gedachte_Zin", "The words just slide past me."),                // 2c.2
                     Thought("2c_Gedachte_Gefocust", "Everyone here seems so focused. Why can't I be?"),       // 2c.3
                     Thought("2c_Gedachte_Hoofd", "My head is too full of things I can't even name."),         // 2c.4
                 });

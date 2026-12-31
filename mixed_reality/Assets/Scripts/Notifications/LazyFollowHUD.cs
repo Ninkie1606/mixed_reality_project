@@ -42,8 +42,22 @@ namespace VRSchool.Notifications
 
         private void Start()
         {
+            ApplyReadingDistance();
             FindCameraIfNull();
             SnapToTarget();
+        }
+
+        // Zwevende tekst (de gedachte-ondertitel, de meldingen) op een rustige leesafstand: verder weg en evenredig
+        // groter, zodat hij even groot in beeld blijft. De gsm (dicht bij de hand, < 0,8 m) blijft waar hij is.
+        private void ApplyReadingDistance()
+        {
+            if (distance < 0.8f || distance >= VRSchool.UI.ReadingComfort.TextDistance)
+                return;
+            var factor = VRSchool.UI.ReadingComfort.TextDistance / distance;
+            transform.localScale *= factor;
+            heightOffset *= factor;
+            lateralOffset *= factor;
+            distance = VRSchool.UI.ReadingComfort.TextDistance;
         }
 
         // Iemand anders (bv. de gsm in de hand) kan het HUD verplaatst hebben terwijl dit script uit stond.

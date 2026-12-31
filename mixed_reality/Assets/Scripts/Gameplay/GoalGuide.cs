@@ -42,7 +42,7 @@ namespace VRSchool.Gameplay
         [Tooltip("Zoveel seconden na de wegwijs komt het spoor op: eerst de tekst, dan de hint.")]
         [SerializeField] float showDelay = 2f;
 
-        const float MinDoorHeight = 1.6f;   // kastjes en lockers zijn ook SwingDoors: alleen echte deuren
+        const float MinDoorHeight = 1.9f;   // kastjes en lockers (1,7 m) zijn ook SwingDoors: alleen echte deuren (2 m+)
         const float FadeSpeed = 0.8f;
         const float SkipNearPlayer = 0.6f;
         const int MaxDots = 32;

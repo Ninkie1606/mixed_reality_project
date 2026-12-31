@@ -18,7 +18,8 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Calendar
   senderColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
-  message: "12:05 \xB7 Lunch in the cafeteria, past the restrooms"
+  message: "12:05 \xB7 Lunch break. Get a drink at the vending machine, next to the
+    cafeteria"
   displayDuration: 5
   notificationSound: {fileID: 0}
   voiceOver: {fileID: 0}

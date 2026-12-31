@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using VRSchool.Notifications;
 using VRSchool.Visual;
 
@@ -20,9 +22,49 @@ namespace VRSchool.Gameplay
     /// Een stap zonder gebied start zonder te wachten.
     /// Een gebied kan uit meerdere BoxColliders op hetzelfde object bestaan: de speler is in het gebied
     /// zodra de camera in één ervan staat.
+    /// Doelen: een stap (en de proloog) kan een doel hebben: iets oppakken, gebruiken, openen of bekijken. Het doel
+    /// begint met een gedachte van Noah; ObjectiveGuide toont een control hint, laat het voorwerp oplichten en
+    /// GoalGuide legt de stippenlijn ernaartoe. Pas als het doel gehaald is, gaat de flow verder.
     /// </summary>
     public class SchoolDay : MonoBehaviour
     {
+        public enum ObjectiveKind
+        {
+            Use,        // de interactable vastpakken/indrukken (knop, kraan, scherm, deur)
+            Grab,       // een voorwerp oppakken
+            Open,       // tot het deksel of de deur open staat (bv. een laptop openklappen met de trekker)
+            Look,       // een paar seconden naar het voorwerp kijken (de tutorialmuur)
+            TakeProduct // het product dat de automaat net uitgaf, oppakken
+        }
+
+        public enum ObjectiveTiming
+        {
+            AfterArrival,      // in de ruimte, voor het gesprek
+            BeforeArrival,     // onderweg, voor de speler de ruimte binnengaat (bv. de automaat in de gang)
+            AfterConversation  // na het gesprek, voor de volgende wegwijs
+        }
+
+        [Serializable]
+        public class ObjectiveStage
+        {
+            public GameObject target;
+            public ObjectiveKind kind;
+            [Tooltip("Control hint, bv. \"Squeeze <b>GRIP</b> to pick up the pen\".")]
+            [TextArea] public string hint;
+        }
+
+        [Serializable]
+        public class Objective
+        {
+            public ObjectiveTiming timing;
+            [Tooltip("Wat Noah denkt of wil doen: zegt de speler wat het doel is.")]
+            public NotificationData[] prompt;
+            public ObjectiveStage[] stages;
+            [Tooltip("Na het doel, voor het gesprek (bv. een gedachte bij de lege locker).")]
+            public NotificationData[] onDone;
+            public bool IsSet => stages != null && stages.Length > 0;
+        }
+
         [Serializable]
         public class Step
         {
@@ -33,6 +75,8 @@ namespace VRSchool.Gameplay
             public BoxCollider area;
             [Tooltip("Het gesprek zodra de speler in het gebied aankomt, in verhaalvolgorde.")]
             public NotificationData[] onArrive;
+            [Tooltip("Iets wat de speler hier moet doen (leeg = geen doel).")]
+            public Objective objective;
             [Tooltip("Meteen bij aankomst, voor het gesprek (bijv. de gang vergrendelen).")]
             public UnityEvent onArrived;
             public UnityEvent onCompleted;
@@ -58,6 +102,8 @@ namespace VRSchool.Gameplay
         [SerializeField] NotificationData[] prologue;
         [Tooltip("Wegwijs na de proloog; vervalt als de speler al binnen is.")]
         [SerializeField] NotificationData[] prologueGoal;
+        [Tooltip("Doel op het plein voor de wegwijs naar binnen (de tutorialmuur bekijken).")]
+        [SerializeField] Objective prologueObjective;
 
         [Header("Stappen")]
         [SerializeField] Step[] steps;
@@ -82,6 +128,15 @@ namespace VRSchool.Gameplay
         BoxCollider[][] areaBoxes;   // per stap alle boxen op het gebiedsobject (parallel aan steps)
 
         public int CurrentIndex => index;
+
+        /// <summary>Er loopt een doel: <see cref="ObjectiveTarget"/> is het voorwerp, <see cref="ObjectiveHint"/> de control hint.</summary>
+        public bool ObjectiveActive => ObjectiveTarget != null;
+        public Transform ObjectiveTarget { get; private set; }
+        public ObjectiveKind ObjectiveStageKind { get; private set; }
+        public string ObjectiveHint { get; private set; }
+        /// <summary>De stap van het lopende doel (-1 = de proloog).</summary>
+        public int ObjectiveStep { get; private set; } = -1;
+        public event Action<int> ObjectiveCompleted;
         public int StepCount => steps != null ? steps.Length : 0;
         /// <summary>De naam van een stap (bv. "Klas"): systemen zoals de audio reageren op de naam, niet op het nummer.</summary>
         public string GetStepName(int stepIndex) =>
@@ -129,9 +184,15 @@ namespace VRSchool.Gameplay
             yield return null;
             while (FindAnyObjectByType<WakeUpIntro>() != null)
                 yield return null;
-            // De wegwijzer naar de voordeur verschijnt meteen na het intro: wie nog rondkijkt of de berichten
-            // leest, ziet al waar hij heen moet, zonder eerst een minuut te moeten zoeken.
-            if (!begun && prologueGoal != null && prologueGoal.Length > 0)
+            // Eerst de tutorialmuur (meteen na de intro, tegelijk met de eerste gedachten): wie nog nooit VR speelde,
+            // leert daar lopen, grijpen en de gsm. Zonder dat doel verschijnt meteen de wegwijzer naar de voordeur.
+            var tutorialDone = true;
+            if (!begun && prologueObjective != null && prologueObjective.IsSet)
+            {
+                tutorialDone = false;
+                StartCoroutine(Then(RunObjective(prologueObjective, -1, () => begun), () => tutorialDone = true));
+            }
+            else if (!begun && prologueGoal != null && prologueGoal.Length > 0)
             {
                 GoalStep = -1;
                 GoalActive = true;
@@ -141,6 +202,9 @@ namespace VRSchool.Gameplay
             onPrologueStarted?.Invoke();
             PrologueStarted?.Invoke();
             Send(prologue);
+            yield return WaitForConversation();
+            while (!tutorialDone && !begun)
+                yield return null;
             yield return WaitForConversation();
             if (!begun)
             {
@@ -176,6 +240,12 @@ namespace VRSchool.Gameplay
                     yield return Pause(timing.beforeNextGoal);
                     Send(step.onStart);
                 }
+                var objective = step.objective != null && step.objective.IsSet ? step.objective : null;
+                if (objective != null && objective.timing == ObjectiveTiming.BeforeArrival)
+                {
+                    yield return WaitForConversation();
+                    yield return RunObjective(objective, index, null);
+                }
                 if (step.area != null)
                 {
                     GoalStep = index;
@@ -186,14 +256,141 @@ namespace VRSchool.Gameplay
                 step.onArrived?.Invoke();
                 StepArrived?.Invoke(index);
                 yield return Pause(timing.afterArrival);
+                if (objective != null && objective.timing == ObjectiveTiming.AfterArrival)
+                    yield return RunObjective(objective, index, null);
                 Send(step.onArrive);
                 yield return WaitForConversation();
+                if (objective != null && objective.timing == ObjectiveTiming.AfterConversation)
+                    yield return RunObjective(objective, index, null);
                 step.onCompleted?.Invoke();
                 StepCompleted?.Invoke(index);
             }
 
             onDayCompleted?.Invoke();
             DayCompleted?.Invoke();
+        }
+
+        // ------------------------------------------------------------------ doelen
+
+        IEnumerator RunObjective(Objective objective, int stepIndex, Func<bool> cancel)
+        {
+            ObjectiveStep = stepIndex;
+            Send(objective.prompt);
+            foreach (var stage in objective.stages)
+            {
+                if (stage == null || stage.target == null)
+                    continue;
+                var done = false;
+                var current = stage.target.transform;
+                Action finish = () => done = true;
+                var unhook = Hook(stage, finish);
+                ObjectiveStageKind = stage.kind;
+                ObjectiveHint = stage.hint;
+                ObjectiveTarget = current;
+                var looked = 0f;
+                while (!done)
+                {
+                    if (cancel != null && cancel())
+                        break;
+                    switch (stage.kind)
+                    {
+                        case ObjectiveKind.Open:
+                            done = IsOpen(stage.target);
+                            break;
+                        case ObjectiveKind.Look:
+                            looked = LookingAt(current) ? looked + Time.deltaTime : Mathf.Max(0f, looked - Time.deltaTime);
+                            done = looked >= LookSeconds;
+                            break;
+                        case ObjectiveKind.TakeProduct:
+                            // eerst het product uit de automaat (VendingDispenser), daarna oppakken
+                            var dispenser = stage.target.GetComponentInParent<VRSchool.Interaction.VendingDispenser>();
+                            var product = dispenser != null ? dispenser.LastSpawned : null;
+                            if (product != null && ObjectiveTarget != product.transform)
+                            {
+                                unhook?.Invoke();
+                                ObjectiveTarget = product.transform;
+                                var grab = product.GetComponent<XRGrabInteractable>();
+                                if (grab != null)
+                                {
+                                    UnityEngine.Events.UnityAction<SelectEnterEventArgs> onGrab = _ => done = true;
+                                    grab.selectEntered.AddListener(onGrab);
+                                    unhook = () => { if (grab != null) grab.selectEntered.RemoveListener(onGrab); };
+                                }
+                            }
+                            break;
+                    }
+                    yield return null;
+                }
+                unhook?.Invoke();
+                ObjectiveTarget = null;
+                ObjectiveHint = null;
+                if (cancel != null && cancel())
+                    break;
+            }
+            ObjectiveTarget = null;
+            ObjectiveHint = null;
+            ObjectiveCompleted?.Invoke(stepIndex);
+            Send(objective.onDone);
+            yield return WaitForConversation();
+        }
+
+        static IEnumerator Then(IEnumerator routine, Action after)
+        {
+            yield return routine;
+            after();
+        }
+
+        const float LookSeconds = 2.5f;
+        const float LookAngle = 22f;
+        const float LookDistance = 4.5f;   // dichtbij genoeg om de tekst op de muur te lezen
+
+        /// <summary>Luistert naar de interactable van het doel; geeft een functie terug die het luisteren stopt.</summary>
+        static Action Hook(ObjectiveStage stage, Action finish)
+        {
+            if (stage.kind != ObjectiveKind.Use && stage.kind != ObjectiveKind.Grab)
+                return null;
+            var interactable = stage.target.GetComponentInChildren<XRBaseInteractable>();
+            if (interactable == null)
+                interactable = stage.target.GetComponentInParent<XRBaseInteractable>();
+            if (interactable == null)
+                return null;
+            UnityEngine.Events.UnityAction<SelectEnterEventArgs> onSelect = _ => finish();
+            interactable.selectEntered.AddListener(onSelect);
+            // knoppen (kraan, automaat): ook een druk met ButtonFx telt
+            var button = stage.target.GetComponentInParent<VRSchool.Interaction.ButtonFx>();
+            UnityEngine.Events.UnityAction onPressed = () => finish();
+            if (button != null)
+                button.Pressed.AddListener(onPressed);
+            return () =>
+            {
+                if (interactable != null)
+                    interactable.selectEntered.RemoveListener(onSelect);
+                if (button != null)
+                    button.Pressed.RemoveListener(onPressed);
+            };
+        }
+
+        static bool IsOpen(GameObject target)
+        {
+            var lid = target.GetComponentInChildren<VRSchool.Interaction.HingeLid>();
+            if (lid != null)
+                return lid.IsOpen;
+            var door = target.GetComponentInChildren<VRSchool.Interaction.SwingDoor>();
+            if (door == null)
+                door = target.GetComponentInParent<VRSchool.Interaction.SwingDoor>();
+            return door != null && door.IsOpen;
+        }
+
+        bool LookingAt(Transform target)
+        {
+            if (cam == null || !cam.isActiveAndEnabled)
+                cam = Camera.main;
+            if (cam == null)
+                return false;
+            var renderer = target.GetComponentInChildren<Renderer>();
+            var center = renderer != null ? renderer.bounds.center : target.position;
+            var to = center - cam.transform.position;
+            return to.magnitude <= LookDistance && Vector3.Angle(cam.transform.forward, to) <= LookAngle;
         }
 
         IEnumerator WaitForArrival(int stepIndex)

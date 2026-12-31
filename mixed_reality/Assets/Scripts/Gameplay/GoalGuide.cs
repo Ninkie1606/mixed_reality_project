@@ -15,6 +15,9 @@ namespace VRSchool.Gameplay
     /// - een baken bij die deur: een koel licht voor de deur dat zacht pulseert en de deur en de vloer ervoor belicht.
     /// Kleur = de kleur van de gedachten (koel blauw), laag en zacht: het past in de donkere, koude sfeer.
     /// De route volgt de plattegrond van Main (plein → voordeur → instapgang → hoofdgang → deur van het lokaal).
+    /// Loopt er een doel (SchoolDay.ObjectiveActive), dan leidt het spoor naar het voorwerp van het doel: eerst naar de
+    /// deur van de kamer waar het ligt (als je daar nog niet bent), dan tot bij het voorwerp. ObjectiveGuide laat het
+    /// voorwerp zelf oplichten; het baken bij de deur blijft dan uit.
     /// Installeert zichzelf in elke scene met een SchoolDay, dus Main.unity hoeft niet aangepast te worden.
     /// </summary>
     public class GoalGuide : MonoBehaviour
@@ -73,6 +76,9 @@ namespace VRSchool.Gameplay
         Vector3 targetOutward;   // van de deur naar de kant van waar de speler komt
         bool targetIsDoor;       // een deur aan de gang (anders een punt in de gang, bv. de eindeloze gang)
         float nextPath;
+        Transform objectiveTarget;   // het voorwerp van het lopende doel (null = geen doel)
+        Vector3 objectivePoint;      // waar het spoor eindigt: voor het voorwerp, op de vloer
+        Bounds? objectiveRoom;       // de kamer (gebied van een stap) waarin het voorwerp ligt
 
         // ------------------------------------------------------------------ installatie
 
@@ -197,13 +203,17 @@ namespace VRSchool.Gameplay
             if (rig == null)
                 rig = FindAnyObjectByType<XROrigin>();
 
-            var goal = day.GoalActive ? day.GoalStep : int.MinValue;
-            if (goal != lastGoal)
+            const int ObjectiveGoal = int.MaxValue;
+            var goal = day.ObjectiveActive ? ObjectiveGoal : day.GoalActive ? day.GoalStep : int.MinValue;
+            if (goal != lastGoal || (goal == ObjectiveGoal && day.ObjectiveTarget != objectiveTarget))
             {
                 lastGoal = goal;
-                activeSince = day.GoalActive ? Time.time : -1f;
+                activeSince = goal != int.MinValue ? Time.time : -1f;
                 nextPath = 0f;
-                if (day.GoalActive && !ResolveTarget(goal))
+                objectiveTarget = goal == ObjectiveGoal ? day.ObjectiveTarget : null;
+                if (objectiveTarget != null)
+                    ResolveObjective();
+                else if (day.GoalActive && !ResolveTarget(goal))
                     activeSince = -1f;
             }
 
@@ -221,10 +231,16 @@ namespace VRSchool.Gameplay
             if (Time.time >= nextPath)
             {
                 nextPath = Time.time + 0.25f;
-                BuildPath(player, goal);
+                if (objectiveTarget != null)
+                    BuildObjectivePath(player);
+                else
+                    BuildPath(player, goal);
             }
             DrawTrail(player);
-            DrawBeacon();
+            if (objectiveTarget != null)
+                beaconLight.intensity = 0f;   // het voorwerp licht zelf op (ObjectiveGuide)
+            else
+                DrawBeacon();
         }
 
         Vector3 PlayerFeet()
@@ -308,6 +324,83 @@ namespace VRSchool.Gameplay
             target = new Vector3(p.x, b.min.y, InHall(b.center) ? HallZ : p.z);
             targetOutward = Flat(player - target).normalized;
             return true;
+        }
+
+        // ------------------------------------------------------------------ doel: naar een voorwerp
+
+        void ResolveObjective()
+        {
+            if (openings.Count == 0)
+                CollectOpenings();
+            var renderer = objectiveTarget.GetComponentInChildren<Renderer>();
+            var center = renderer != null ? renderer.bounds.center : objectiveTarget.position;
+            objectiveRoom = null;
+            for (var i = 0; i < day.StepCount; i++)
+            {
+                var area = day.GetStepArea(i);
+                if (area != null && area.bounds.Contains(new Vector3(center.x, area.bounds.center.y, center.z)))
+                {
+                    objectiveRoom = area.bounds;
+                    break;
+                }
+            }
+            objectivePoint = new Vector3(center.x, PlayerFeet().y, center.z);
+        }
+
+        bool InObjectiveRoom(Vector3 p) =>
+            objectiveRoom.HasValue && objectiveRoom.Value.Contains(new Vector3(p.x, objectiveRoom.Value.center.y, p.z));
+
+        void BuildObjectivePath(Vector3 player)
+        {
+            // het voorwerp kan bewegen (iets uit de automaat): het eindpunt volgt het mee
+            if (objectiveTarget != null)
+            {
+                var renderer = objectiveTarget.GetComponentInChildren<Renderer>();
+                var c = renderer != null ? renderer.bounds.center : objectiveTarget.position;
+                objectivePoint = new Vector3(c.x, player.y, c.z);
+            }
+
+            if (objectiveRoom.HasValue && !InObjectiveRoom(player))
+            {
+                // eerst naar de deur van de kamer, net als bij een wegwijs
+                var b = objectiveRoom.Value;
+                var best = float.MaxValue;
+                var found = false;
+                foreach (var o in openings)
+                {
+                    if (EdgeDistance(b, o.center) > 0.8f || !OnHallWall(o.center))
+                        continue;
+                    var d = Flat(o.center - player).magnitude;
+                    if (d < best)
+                    {
+                        best = d;
+                        target = o.center;
+                        found = true;
+                    }
+                }
+                if (found)
+                {
+                    targetOutward = target.z < HallZ ? Vector3.forward : Vector3.back;
+                    targetIsDoor = true;
+                    BuildPath(player, 0);
+                    path.Add(objectivePoint);
+                    return;
+                }
+            }
+
+            if (InObjectiveRoom(player) || (Outside(player) && Outside(objectivePoint)))
+            {
+                // zelfde kamer of allebei buiten: rechtstreeks
+                path.Clear();
+                path.Add(player);
+                path.Add(objectivePoint);
+                return;
+            }
+
+            // het voorwerp staat in de gang (bv. de automaat of een locker): via de gang
+            target = objectivePoint;
+            targetIsDoor = false;
+            BuildPath(player, 0);
         }
 
         bool TryNearest(System.Func<Opening, bool> filter, Vector3 near, out Opening result)

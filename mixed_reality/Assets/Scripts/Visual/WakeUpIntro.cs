@@ -166,7 +166,8 @@ namespace VRSchool.Visual
             // World-space canvas als kind van de camera: volgt het hoofd exact.
             var canvasGo = new GameObject("WakeUpOverlay", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
             canvasGo.transform.SetParent(cam.transform, false);
-            var distance = Mathf.Max(planeDistance, cam.nearClipPlane + 0.05f);
+            // De tekst staat op een rustige leesafstand (niet vlak voor de ogen); de schaal hieronder houdt hem even groot.
+            var distance = Mathf.Max(planeDistance, VRSchool.UI.ReadingComfort.TextDistance, cam.nearClipPlane + 0.05f);
             canvasGo.transform.localPosition = new Vector3(0f, 0f, distance);
             canvasGo.transform.localRotation = Quaternion.identity;
             // 1 canvas-eenheid = 1 mm; 6 x 6 m op 0,5 m bedekt ruim elk VR-gezichtsveld, ook bij grotere afstand.

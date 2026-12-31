@@ -23,8 +23,8 @@ namespace VRSchool.Interaction
         const float FadeSeconds = 0.9f;       // zelfde zachte fade als de gedachte-ondertitel (ThoughtSubtitleView)
         const float AboveEyes = 0.14f;        // boven de kijkrichting (als hoek: tan ~8°); de gedachte-ondertitel staat eronder
         const float TowardPlayer = 0.75f;     // ruim voor de deur, zodat grepen en deurbladen de tekst niet doorsnijden
-        const float MaxFromEyes = 1.2f;       // verder weg wordt de tekst onleesbaar klein
-        const float MinFromEyes = 0.7f;       // nooit dichterbij: anders staat de tekst vlak voor je ogen
+        const float MaxFromEyes = VRSchool.UI.ReadingComfort.TextDistance;   // het bord schaalt mee: even groot in beeld
+        const float MinFromEyes = 1.0f;       // nooit dichterbij: anders staat de tekst vlak voor je ogen
 
         static bool doorOpenedOnce;           // over scenes heen: een geleerde les blijft geleerd
 

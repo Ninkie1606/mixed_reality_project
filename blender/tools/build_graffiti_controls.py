@@ -439,13 +439,16 @@ def build_design():
 
     for name, word, cx, tilt in (("Label_Move", "MOVE", -1.32, -2), ("Label_Use", "INTERACT", 0.0, 1),
                                  ("Label_Phone", "PHONE", 1.32, -1)):
-        graffiti_word(name, word, (cx, -0.60), 0.15, WHITE, ASH, max_width=1.15, tilt=tilt, drips=1,
+        graffiti_word(name, word, (cx, -0.55), 0.15, WHITE, ASH, max_width=1.15, tilt=tilt, drips=1,
                       overlap=-0.04, jitter=0.25, font_path=FONT_STENCIL, cap=0.72, shear=0.0, block=3,
                       edge=SOOT)
 
-    tag("Sub_Move", "push the joystick", (-1.32, -0.88), 0.11, WHITE, tilt=-3)
-    tag("Sub_Use", "squeeze grip: open doors + grab", (0.0, -0.88), 0.11, WHITE, tilt=1)
-    tag("Sub_Phone", "press X for your phone", (1.32, -0.88), 0.11, WHITE, tilt=-2)
+    # Voor wie nog nooit VR speelde: welke stick, welke knop (31-12, feedback: tutorial duidelijker maken)
+    tag("Sub_Move", "LEFT stick: walk", (-1.32, -0.79), 0.11, WHITE, tilt=-3)
+    tag("Sub_Move2", "RIGHT stick: turn / teleport", (-1.32, -0.92), 0.095, WHITE, tilt=-3)
+    tag("Sub_Use", "squeeze GRIP: open doors + grab", (0.0, -0.79), 0.11, WHITE, tilt=1)
+    tag("Sub_Use2", "pull TRIGGER: use what you hold", (0.0, -0.92), 0.095, WHITE, tilt=1)
+    tag("Sub_Phone", "press X for your phone", (1.32, -0.79), 0.11, WHITE, tilt=-2)
 
     # spetters, sommige met een druppel
     for k in range(90):

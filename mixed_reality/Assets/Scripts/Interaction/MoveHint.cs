@@ -21,7 +21,7 @@ namespace VRSchool.Interaction
         const float StandStill = 0.6f;        // zo weinig bewogen (horizontaal) telt als "staat nog op de startplek"
         const float Learned = 1.2f;           // zo ver gelopen: de les is geleerd
         const float FadeSeconds = 0.9f;       // zelfde als DoorHint en de gedachte-ondertitel
-        const float FromEyes = 1.1f;
+        const float FromEyes = VRSchool.UI.ReadingComfort.TextDistance;   // rustige leesafstand; het bord schaalt mee
         const float AboveEyes = 0.14f;        // zoals DoorHint: boven de kijkrichting, de gedachte-ondertitel staat eronder
         const float FollowSpeed = 3f;         // volgt het hoofd zacht (lazy follow), geen tekst die aan je gezicht plakt
 

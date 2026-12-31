@@ -18,8 +18,8 @@ MonoBehaviour:
   pauseBefore: 0
   sender: Calendar
   senderColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
-  message: "08:27 \xB7 Hand in Mom's note at the office first: turn left, the last
-    door on the left"
+  message: "08:27 \xB7 Report yesterday's absence at the office first: turn left,
+    the last door on the left"
   displayDuration: 6.5
   notificationSound: {fileID: 0}
   voiceOver: {fileID: 0}

@@ -38552,6 +38552,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 302868932}
   m_Mesh: {fileID: 4300000, guid: 26925dec9dbb9412683cc7170bcdc6e8, type: 2}
+--- !u!1001 &303050984
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 767897663}
+    m_Modifications:
+    - target: {fileID: 3833916904980914535, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_Name
+      value: Objective_Note_Leraarskamer
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 13.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.7530366
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 22.560015
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7010574
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.7010574
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.09229596
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0.09229596
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
 --- !u!1 &303446597
 GameObject:
   m_ObjectHideFlags: 0
@@ -56866,6 +56923,11 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &443588811 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 297496481983090530, guid: a457599b3791f4f8bb10739de4b3d6a0, type: 3}
+  m_PrefabInstance: {fileID: 2134731175}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &444334829
 GameObject:
   m_ObjectHideFlags: 0
@@ -70893,6 +70955,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 7800395107880863119, guid: ec5c8fd95f7c1134ca58ecf34ac0a97f, type: 3}
   m_PrefabInstance: {fileID: 547168848}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &547908580 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8362338977699031930, guid: 629838d5a750cd143adb0755e6db050b, type: 3}
+  m_PrefabInstance: {fileID: 1257259282}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &547993325
 PrefabInstance:
@@ -85517,6 +85584,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 7850426575138716907, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
   m_PrefabInstance: {fileID: 662976066}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &664047248 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8605735017187274196, guid: 731e9ca1a3600d74ab1c41c89f1cab57, type: 3}
+  m_PrefabInstance: {fileID: 1175748215}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &664785852
 PrefabInstance:
@@ -100912,6 +100984,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 766787408}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &767897662
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 767897663}
+  m_Layer: 0
+  m_Name: ObjectiveProps
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &767897663
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 767897662}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1603490580}
+  m_Father: {fileID: 1894123786}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &768434731
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -110017,6 +110121,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 841896138}
   m_Mesh: {fileID: 4686484562973342633, guid: 9a3496b0037a0a54d9d5f3f114ba0221, type: 3}
+--- !u!1 &842094037 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1107468251804536826, guid: 968e122a02b3b4b53b950f0a6606c4db, type: 3}
+  m_PrefabInstance: {fileID: 1842366109}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &842830100
 GameObject:
   m_ObjectHideFlags: 0
@@ -170675,6 +170784,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1205673410}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1342540381 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8794176803776237624, guid: a457599b3791f4f8bb10739de4b3d6a0, type: 3}
+  m_PrefabInstance: {fileID: 2079346810}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1342715715
 GameObject:
   m_ObjectHideFlags: 0
@@ -177871,6 +177985,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1394429628}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1396651668 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6313053143191401959, guid: 629838d5a750cd143adb0755e6db050b, type: 3}
+  m_PrefabInstance: {fileID: 1257259282}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1396717234
 GameObject:
   m_ObjectHideFlags: 0
@@ -203105,6 +203224,16 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7850426575138716907, guid: d8f901b8930ec7344afeecac4f951680, type: 3}
   m_PrefabInstance: {fileID: 1602869808}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1603490574 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3833916904980914535, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+  m_PrefabInstance: {fileID: 303050984}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1603490580 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4503352993863760861, guid: 95c8316eb8974e3458c47ae560d21cac, type: 3}
+  m_PrefabInstance: {fileID: 303050984}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1604393033
 GameObject:
   m_ObjectHideFlags: 0
@@ -211446,6 +211575,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1670908072}
   m_Mesh: {fileID: 4300000, guid: 7b9b4a190eff4482796dd624a03d0719, type: 2}
+--- !u!1 &1671659325 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5138168214446670628, guid: 458b17e3e67a1284486d0e74c9bedbd4, type: 3}
+  m_PrefabInstance: {fileID: 1955636906}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1672434410
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -212789,6 +212923,11 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1680227027 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 654814427446282749, guid: 8951017a25181fc4698082e17dd301b8, type: 3}
+  m_PrefabInstance: {fileID: 401422027}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1680246775
 GameObject:
   m_ObjectHideFlags: 0
@@ -242443,6 +242582,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1332688602}
+  - {fileID: 767897663}
   m_Father: {fileID: 131932093}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1894123787
@@ -242467,6 +242607,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 58995d91eec90f74a96e5ab78069f7ca, type: 2}
   prologueGoal:
   - {fileID: 11400000, guid: 0328051e0e31be94ab8ede0fa85aa946, type: 2}
+  prologueObjective:
+    timing: 0
+    prompt: []
+    stages:
+    - target: {fileID: 1671659325}
+      kind: 3
+      hint: Look at the <b>CONTROLS</b> on the wall next to the front door
+    onDone: []
   steps:
   - name: Gang_Ochtend
     onStart: []
@@ -242477,6 +242625,16 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f8a3d7d861630174ca1b6cd4fced7991, type: 2}
     - {fileID: 11400000, guid: b45fa14436cce674e8566db3da87917a, type: 2}
     - {fileID: 11400000, guid: 11d41fbbafae480498f3350577e43073, type: 2}
+    objective:
+      timing: 2
+      prompt:
+      - {fileID: 11400000, guid: e7771b6bef6bd1a4fb2078a2c74b872b, type: 2}
+      stages:
+      - target: {fileID: 1972934107}
+        kind: 2
+        hint: 'Open your locker: squeeze <b>GRIP</b> on the locker door'
+      onDone:
+      - {fileID: 11400000, guid: 9b4c58a70286a3941914e6313fdfdcff, type: 2}
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242493,6 +242651,18 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 91be4ef2d79eca249a0d28b1e670d52f, type: 2}
     - {fileID: 11400000, guid: 97eb4b80195aef34daacb05122341547, type: 2}
     - {fileID: 11400000, guid: 2de4b6ba36c89894f8e3abec297278de, type: 2}
+    objective:
+      timing: 0
+      prompt:
+      - {fileID: 11400000, guid: 111e864c909a78040b6ed350fe77060d, type: 2}
+      stages:
+      - target: {fileID: 664047248}
+        kind: 1
+        hint: 'Pick up the laptop: squeeze and hold <b>GRIP</b>'
+      - target: {fileID: 664047248}
+        kind: 2
+        hint: Keep holding it and pull the <b>TRIGGER</b> to open it
+      onDone: []
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242509,6 +242679,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: e5867760491690c4ea3be6e84210275a, type: 2}
     - {fileID: 11400000, guid: 78c9dda46140b654db14b148daefc0c3, type: 2}
     - {fileID: 11400000, guid: 78ea18903d7611146ae89c2f792402de, type: 2}
+    objective:
+      timing: 0
+      prompt:
+      - {fileID: 11400000, guid: d5e98e634b821f143a55c5ba0c02f980, type: 2}
+      stages:
+      - target: {fileID: 443588811}
+        kind: 1
+        hint: 'Take a pen: squeeze <b>GRIP</b>'
+      onDone: []
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242525,6 +242704,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: d49cbff088ec10a45b86178f858f35ab, type: 2}
     - {fileID: 11400000, guid: 48668082f0ad70647a57a7bdfa1e87ec, type: 2}
     - {fileID: 11400000, guid: 94bed69eeebb3884fa0f1ea7efcb00ac, type: 2}
+    objective:
+      timing: 0
+      prompt:
+      - {fileID: 11400000, guid: 693f81a0f1eff044380c6a78ee95db30, type: 2}
+      stages:
+      - target: {fileID: 1680227027}
+        kind: 0
+        hint: 'Turn on a computer: squeeze <b>GRIP</b> on the screen'
+      onDone: []
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242539,6 +242727,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c75f1930bbf0c32459f2f8ad117a9b7d, type: 2}
     - {fileID: 11400000, guid: 5c84eae9b7c233d4d93c5afba3406e34, type: 2}
     - {fileID: 11400000, guid: c22cd082352dbda4d9b9e714f86d6636, type: 2}
+    objective:
+      timing: 0
+      prompt:
+      - {fileID: 11400000, guid: 68b1b0acafec99041a5956f79322a516, type: 2}
+      stages:
+      - target: {fileID: 239342905}
+        kind: 1
+        hint: 'Pick up the book: squeeze <b>GRIP</b>'
+      onDone: []
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242556,6 +242753,19 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a348f18c9c5cb1248b68ea8b2873d5a0, type: 2}
     - {fileID: 11400000, guid: 08798cdb9a3ffc2498f8be799851b17f, type: 2}
     - {fileID: 11400000, guid: 979a4d32601504c4594bed4bf530aa8d, type: 2}
+    objective:
+      timing: 1
+      prompt:
+      - {fileID: 11400000, guid: bf1d24981ecdb5d44a69c512492ab23f, type: 2}
+      stages:
+      - target: {fileID: 1396651668}
+        kind: 0
+        hint: 'Press the yellow button: squeeze <b>GRIP</b>'
+      - target: {fileID: 547908580}
+        kind: 4
+        hint: 'Take the bottle from the tray: squeeze <b>GRIP</b>'
+      onDone:
+      - {fileID: 11400000, guid: d80516e4c0f7bf24bb13721d9ae5c9aa, type: 2}
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242572,6 +242782,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 9b898483390a8b545a870ef9cfb9665b, type: 2}
     - {fileID: 11400000, guid: b1d3e18cc6001f744bcad55c74559340, type: 2}
     - {fileID: 11400000, guid: bf67cf8f0608a234393a0be53b1fb2cc, type: 2}
+    objective:
+      timing: 0
+      prompt:
+      - {fileID: 11400000, guid: c554ec0db6a20a44bb324308f3c23c16, type: 2}
+      stages:
+      - target: {fileID: 842094037}
+        kind: 0
+        hint: 'Turn on the tap: squeeze <b>GRIP</b>'
+      onDone: []
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242588,6 +242807,15 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4975c2ce644232641afb0d954f9b2816, type: 2}
     - {fileID: 11400000, guid: eb770b78263c7c14692ab6e2be523e00, type: 2}
     - {fileID: 11400000, guid: cbdc39397adea094d8573337bdd3b3fd, type: 2}
+    objective:
+      timing: 0
+      prompt:
+      - {fileID: 11400000, guid: 632bcd8bfc84aaf46ab75665cf92d151, type: 2}
+      stages:
+      - target: {fileID: 1342540381}
+        kind: 1
+        hint: 'Take a calculator: squeeze <b>GRIP</b>'
+      onDone: []
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242599,12 +242827,21 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 0224d4a27ff2cac4bb3427a5f19bd472, type: 2}
     area: {fileID: 2068335805}
     onArrive:
-    - {fileID: 11400000, guid: b031d4446dddfa14d966e329fe7544c9, type: 2}
     - {fileID: 11400000, guid: eb9c45dac5fd55d448c805c16e3931b3, type: 2}
     - {fileID: 11400000, guid: 7d8d277e11e1f0242bc586c811df3c30, type: 2}
     - {fileID: 11400000, guid: 7217a49d1841828478246e92dcfec37d, type: 2}
     - {fileID: 11400000, guid: 6e3d9cbc82ea0bc458db0b73aadbd3d1, type: 2}
     - {fileID: 11400000, guid: 253fe674da689144eb852825cc224d99, type: 2}
+    objective:
+      timing: 0
+      prompt:
+      - {fileID: 11400000, guid: b031d4446dddfa14d966e329fe7544c9, type: 2}
+      - {fileID: 11400000, guid: d8fe132fa3c611a41bf0c2091d40a1d5, type: 2}
+      stages:
+      - target: {fileID: 1603490574}
+        kind: 1
+        hint: 'Pick up the note: squeeze <b>GRIP</b>'
+      onDone: []
     onArrived:
       m_PersistentCalls:
         m_Calls: []
@@ -242626,6 +242863,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 8e2a63b018098dd4aa5ffb024f467577, type: 2}
     - {fileID: 11400000, guid: 1fde4028dd046b241bd1fcf773a146f1, type: 2}
     - {fileID: 11400000, guid: 75b267b6a38df7643ae2751368390485, type: 2}
+    objective:
+      timing: 0
+      prompt: []
+      stages: []
+      onDone: []
     onArrived:
       m_PersistentCalls:
         m_Calls:
@@ -254449,6 +254691,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1972115342}
   m_Mesh: {fileID: 8188632497945601646, guid: 686c575a0f43e2b4992903089b7355a0, type: 3}
+--- !u!1 &1972934107 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 248059468681901996, guid: ec5c8fd95f7c1134ca58ecf34ac0a97f, type: 3}
+  m_PrefabInstance: {fileID: 1589908625}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1973202399
 PrefabInstance:
   m_ObjectHideFlags: 0

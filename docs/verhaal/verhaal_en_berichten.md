@@ -32,20 +32,27 @@ Samengevoegd uit:
 
 **De speler is Noah**, de jongen uit het verhaal. Op de gsm staat zijn naam boven zijn eigen berichten.
 
-**Lucas** is de vriend. Zo heet hij in het spel; in het scenario staat "Vriend". In het spel heten de andere afzenders **Mom** (mama), **Classmate** (klasgenoot), **Class group** (klasgroep) en **Calendar** (agenda).
+**Lucas** is de vriend. Zo heet hij in het spel; in het scenario staat "Vriend". In het spel heten de andere afzenders **Mom** (mama), **Classmate** (klasgenoot), **Class group** (klasgroep), **Group project** (groepswerk), **Student support** (leerlingenbegeleiding), **Teacher** (de leerkracht, bewust zonder naam: geen verwijzing naar echte personen) en **Calendar** (agenda).
 
 ---
 
 ## 2. Overzicht van de dag
 
+Sinds 31-12 loopt de dag langs **alle lokalen** van de school (feedback na de test: sommige kamers werden niet gebruikt). De nieuwe scènes (1b, 2b, 2c, 4b, 4c) zijn kort en tonen elk één symptoom. Telkens probeert iemand anders tot Noah door te dringen (de school, de groep, de leerkracht), en telkens houdt hij af, tot het eerlijke bericht aan Lucas in scène 5.
+
 | Scène | Plaats | Wat willen we tonen | Wegwijs |
 |---|---|---|---|
 | 0 | Schoolpoort | Opzien tegen de schooldag | 08:25 · School starts soon. Go in through the front doors |
-| 1 | Schoolgang | Vermoeidheid, gebrek aan energie | 08:30 · Class in Room A: turn left in the hallway (na het gesprek) |
-| 2 | Klaslokaal A | Concentratieproblemen, minder zelfvertrouwen | geen (zie scène 1) |
-| 3 | Eetzaal (refter) | Sociale terugtrekking, eenzaamheid | 12:05 · Lunch in the cafeteria, across the hallway |
+| 1 | Schoolgang | Vermoeidheid, gebrek aan energie | geen (start als de voordeur dichtslaat) |
+| 1b | Kantoor (Office) | Schoolverzuim; hulp vermijden | 08:27 · Hand in Mom's note at the office first: turn left, the last door on the left |
+| 2 | Klaslokaal A | Concentratieproblemen, minder zelfvertrouwen | 08:30 · Class in Room A, next to the office |
+| 2b | Computerlokaal | Zich een last voelen, zich terugtrekken | 10:15 · IT class in the computer lab: turn right in the hallway, the last door on the left |
+| 2c | Bibliotheek | Piekeren, zich vergelijken met anderen | 11:20 · Free period. Study in the library, next to the computer lab |
+| 3 | Eetzaal (refter) | Sociale terugtrekking, eenzaamheid | 12:05 · Lunch in the cafeteria, past the restrooms |
 | 4 | Toilet | Somberheid, moeite om gevoelens te uiten | "I need to get away for a bit. The restrooms, next to the cafeteria." |
-| 5 | Schoolgang | Verlies van interesse; eerste stap naar steun | 15:40 · School's out. Walk past the library to the end of the hallway |
+| 4b | Klaslokaal B | Faalangst, een leeg hoofd | 13:15 · Math test in Room B, across from the library |
+| 4c | Leraarskamer (Staff room) | Schuld, waardeloosheid; ook bij volwassenen doen alsof | 15:05 · Your teacher wants to see you in the staff room, next to Room B |
+| 5 | Schoolgang | Verlies van interesse; eerste stap naar steun | 15:40 · School's out. Walk to the end of the hallway, on the right |
 
 ---
 
@@ -88,11 +95,27 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 | 1.3 | Gewist | Noah | I barely slept | Ja |
 | 1.4 | Antwoord | Noah | Yes mom, I'll be fine. | Ja |
 | 1.5 | Bericht | Lucas | Bro, where are you? We're already at school. | Ja |
-| 1.6 | **Wegwijs** | Calendar | 08:30 · Class in Room A: turn left in the hallway | Ja |
 
 ---
 
+### Scène 1b: Het kantoor
+
+**Verhaal:** Noah was gisteren weer thuis. Mama schreef een briefje: "ziek". Hij moet het eerst afgeven op het kantoor. Het kantoor is leeg. Op zijn gsm komt een bericht van de leerlingenbegeleiding: de deur staat altijd open. Hij typt een vraag en wist die weer.
+
+**Liminal space:** Het kantoor is de plek waar hulp zit, maar er is niemand. De drempel om te vragen is groter dan de deur.
+
+| # | Type | Van | Tekst | In spel |
+|---|---|---|---|---|
+| 1b.1 | **Wegwijs** | Calendar | 08:27 · Hand in Mom's note at the office first: turn left, the last door on the left | Ja |
+| 1b.2 | Gedachte | Noah | Absent again yesterday. "Sick," says the note. | Ja |
+| 1b.3 | Gedachte | Noah | I wasn't really sick. I just couldn't get out of bed. | Ja |
+| 1b.4 | Bericht | Student support | Feeling stuck lately? You can always drop by the office or send us a message. Our door is open. | Ja |
+| 1b.5 | Gewist | Noah | Can I come by sometime? | Ja |
+| 1b.6 | Gedachte | Noah | Not today. | Ja |
+
 ### Scène 2: Het klaslokaal waar de tijd lijkt stil te staan
+
+Wegwijs (1.6, Calendar): **08:30 · Class in Room A, next to the office**. Lokaal A ligt naast het kantoor.
 
 **Verhaal:** De jongen zit aan zijn bank. De stem van de leerkracht klinkt steeds verder weg en het lokaal wordt stiller. Hij heeft bijna niets opgeschreven en kan zich niet concentreren. De klok tikt opvallend luid. De klas voelt bijna bevroren, alsof hij er niet echt deel van uitmaakt.
 
@@ -108,6 +131,38 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 ---
 
+### Scène 2b: Het computerlokaal
+
+**Verhaal:** Informatica. De anderen werken aan een groepswerk. Ze hebben de taken die ochtend al verdeeld, zonder hem. Hij krijgt de laatste slide. Hij zegt dat het geen probleem is.
+
+**Liminal space:** Een lokaal vol schermen en stoelen, maar Noah hoort er niet echt bij: de groep loopt gewoon door zonder hem.
+
+| # | Type | Van | Tekst | In spel |
+|---|---|---|---|---|
+| 2b.1 | **Wegwijs** | Calendar | 10:15 · IT class in the computer lab: turn right in the hallway, the last door on the left | Ja |
+| 2b.2 | Bericht | Group project | We split up the tasks this morning. Noah, can you do the last slide? | Ja |
+| 2b.3 | Antwoord | Noah | Sure, no problem. | Ja |
+| 2b.4 | Bericht | Group project | Great, thanks! Deadline is Friday. | Ja |
+| 2b.5 | Gedachte | Noah | They didn't even wait for me. | Ja |
+| 2b.6 | Gedachte | Noah | Maybe it's easier for everyone without me. | Ja |
+
+---
+
+### Scène 2c: De bibliotheek
+
+**Verhaal:** Een studie-uur in de bibliotheek. Iedereen lijkt geconcentreerd, Noah leest dezelfde zin keer op keer. Hier liggen ook de gedachtenboeken: wie er een vastpakt, leest een gedachte (`LibraryBookThought`). Daar is geen gesprek voor nodig, de scène bestaat uit gedachten.
+
+**Liminal space:** Een stille ruimte waar je je hoofd niet stil krijgt.
+
+| # | Type | Van | Tekst | In spel |
+|---|---|---|---|---|
+| 2c.1 | **Wegwijs** | Calendar | 11:20 · Free period. Study in the library, next to the computer lab | Ja |
+| 2c.2 | Gedachte | Noah | I've read the same sentence five times now. | Ja |
+| 2c.3 | Gedachte | Noah | Everyone here seems so focused. Why can't I be? | Ja |
+| 2c.4 | Gedachte | Noah | My head is too full of things I can't even name. | Ja |
+
+---
+
 ### Scène 3: De eindeloze eetzaal
 
 **Verhaal:** Groepjes leerlingen praten, lachen en eten samen. Toch voelt de zaal leeg: de tafels lijken ver uit elkaar te staan en het gelach klinkt van ver. De jongen kijkt naar de vrienden die hem normaal uitnodigen, blijft even staan en gaat aan een lege tafel zitten. Hij heeft weinig zin om te eten.
@@ -116,7 +171,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
-| 3.1 | **Wegwijs** | Calendar | 12:05 · Lunch in the cafeteria, across the hallway | Ja |
+| 3.1 | **Wegwijs** | Calendar | 12:05 · Lunch in the cafeteria, past the restrooms | Ja |
 | 3.2 | Bericht | Lucas | Come sit with us? | Ja |
 | 3.3 | Bericht | Lucas | You've been kind of different lately. Is something up? | Ja |
 | 3.4 | Antwoord | Noah | Nah, just tired. | Ja |
@@ -146,6 +201,41 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 ---
 
+### Scène 4b: Klaslokaal B, de toets
+
+**Verhaal:** Na de middag een wiskundetoets in lokaal B. Een klasgenoot wenst hem succes. Hij heeft wel geprobeerd te studeren, maar keek alleen naar de bladzijden. Nu is zijn hoofd leeg, terwijl de anderen al schrijven. De klok tikt luid.
+
+**Liminal space:** Hetzelfde soort lokaal als die ochtend, maar nu staat de tijd niet stil: ze loopt weg.
+
+| # | Type | Van | Tekst | In spel |
+|---|---|---|---|---|
+| 4b.1 | **Wegwijs** | Calendar | 13:15 · Math test in Room B, across from the library | Ja |
+| 4b.2 | Bericht | Classmate | Good luck on the test! Did you study? | Ja |
+| 4b.3 | Antwoord | Noah | A bit. | Ja |
+| 4b.4 | Gewist | Noah | I tried. I just stared at the pages for hours. | Ja |
+| 4b.5 | Gedachte | Noah | My mind just goes blank. | Ja |
+| 4b.6 | Gedachte | Noah | Everyone else is already writing. | Ja |
+
+---
+
+### Scène 4c: De leraarskamer
+
+**Verhaal:** Zijn leerkracht wil hem na de les spreken. In de leraarskamer is niemand. Even later stuurt de leerkracht een bericht: zijn punten zijn sterk gedaald, is alles oké? Noah belooft beter zijn best te doen en wist wat hij echt denkt.
+
+**Liminal space:** Een kamer voor volwassenen, leeg. Ook tegen wie hem wil helpen, doet hij alsof.
+
+| # | Type | Van | Tekst | In spel |
+|---|---|---|---|---|
+| 4c.1 | **Wegwijs** | Calendar | 15:05 · Your teacher wants to see you in the staff room, next to Room B | Ja |
+| 4c.2 | Gedachte | Noah | Nobody here. | Ja |
+| 4c.3 | Bericht | Teacher | Sorry Noah, I had to leave early. Your grades have dropped a lot lately. Is everything okay? | Ja |
+| 4c.4 | Antwoord | Noah | Yes, everything's fine. I'll try harder. | Ja |
+| 4c.5 | Gewist | Noah | I am trying. It's just never enough. | Ja |
+| 4c.6 | Bericht | Teacher | If you ever want to talk, my door is open. Really. | Ja |
+| 4c.7 | Gedachte | Noah | Why does everyone keep asking? And why can't I just answer? | Ja |
+
+---
+
 ### Scène 5: De gang zonder uitgang
 
 **Verhaal:** Na de laatste les komt hij weer in de gang van scène 1. Ze lijkt nog leger. De deuren zijn dicht, de geluiden verdwijnen en de uitgang lijkt ver weg. Lucas begint over voetbal, iets waar de jongen vroeger naar uitkeek. De gang blijft grijs en stil, maar het bericht van zijn vriend klinkt duidelijker dan de andere geluiden van de dag.
@@ -154,7 +244,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 
 | # | Type | Van | Tekst | In spel |
 |---|---|---|---|---|
-| 5.1 | **Wegwijs** | Calendar | 15:40 · School's out. Walk past the library to the end of the hallway | Ja |
+| 5.1 | **Wegwijs** | Calendar | 15:40 · School's out. Walk to the end of the hallway, on the right | Ja |
 | 5.2 | Bericht | Lucas | Are you coming to play football later? | Ja |
 | 5.3 | Antwoord | Noah | Nah, sorry man, I'm not really up for it right now. | Ja |
 | 5.4 | Bericht | Lucas | You always say no these days. We miss you, man. | Ja |
@@ -173,7 +263,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 | Onderdeel | Werking in het spel |
 |---|---|
 | **Eén chat** | Alle berichten staan in één chat met de titel "Messages", in de volgorde waarin ze gebeuren. De speler hoeft niet te wisselen of te bladeren. |
-| **Namen** | Elke bubbel toont de naam van de afzender: Mom, Lucas, Classmate, Class group, Calendar en Noah. |
+| **Namen** | Elke bubbel toont de naam van de afzender: Mom, Lucas, Classmate, Class group, Group project, Student support, Teacher, Calendar en Noah. |
 | **Oudere berichten** | Er passen ongeveer 5 tot 7 bubbels op het scherm. Oudere schuiven bovenaan uit beeld; scrollen kan niet. |
 | **Typen** | Onderaan de gsm staat een invoerveld waarin de tekst letter voor letter verschijnt, met zachte tikgeluiden. |
 | **Wissen** | Korte pauze (twijfel), daarna verdwijnt de tekst letter voor letter. |
@@ -182,7 +272,7 @@ De volgorde in de tabellen is de volgorde in het verhaal.
 | **Bediening** | Het typen gebeurt automatisch. Is de gsm dicht, dan gaat hij vanzelf open en blijft hij open tot het typen klaar is. |
 | **Belangrijke keuze** | Bij het eerlijke bericht (5.7) drukt de speler zelf op Send: de knop aanraken met de rechterhand, of aanwijzen en trigger of grip. Er is geen tijdslimiet. In de Editor werkt ook de Enter-toets. |
 | **Gedachten** | Zwevende ondertitel, los van de gsm (ook 4.1). |
-| **Tempo** | Afgesteld op een experience van ongeveer **8 minuten** (14-12). Leestijd = 1,5 s + 0,05 s per teken (minstens 3 s), 1 s rust tussen teksten, sneller typen en wissen; korte pauzes tussen de scènes (3 s voor een wegwijs, 1,5 s na aankomst) en een kortere intro. Gesprekken duren ongeveer: scène 0 0,8 min, scène 1 0,5 min, scène 2 0,6 min, scène 3 0,7 min, scène 4 0,7 min, scène 5 1,3 min; samen met wandelen, menu, intro en eindscherm ~8 min. Voice-overs bepalen de ondergrens van hun tekst. Instelbaar in de Inspector: `Systems/GSM_HUD` > Notification Manager (binnen een gesprek) en `Systems/SchoolDay` (pauzes tussen de scènes). |
+| **Tempo** | Sinds 31-12, met alle lokalen in de route, duurt een volledige run ongeveer **11 tot 12 minuten** (de vijf nieuwe scènes zijn kort: samen ~2 minuten gesprek en ~1,5 minuut wandelen). Daarvoor was het afgesteld op een experience van ongeveer **8 minuten** (14-12). Leestijd = 1,5 s + 0,05 s per teken (minstens 3 s), 1 s rust tussen teksten, sneller typen en wissen; korte pauzes tussen de scènes (3 s voor een wegwijs, 1,5 s na aankomst) en een kortere intro. Gesprekken duren ongeveer: scène 0 0,8 min, scène 1 0,5 min, scène 2 0,6 min, scène 3 0,7 min, scène 4 0,7 min, scène 5 1,3 min; samen met wandelen, menu, intro en eindscherm ~8 min. Voice-overs bepalen de ondergrens van hun tekst. Instelbaar in de Inspector: `Systems/GSM_HUD` > Notification Manager (binnen een gesprek) en `Systems/SchoolDay` (pauzes tussen de scènes). |
 | **Emoji** | Het lettertype heeft geen emoji; ❤️, 😂 en 😅 komen uit Twemoji (CC-BY 4.0, vermelding in `README.md`). Een nieuwe emoji moet worden toegevoegd in `VRSchoolEmojiSetup.cs` en `EmojiText.cs`. |
 
 De kern van het verhaal: de jongen verstopt zich achter korte antwoorden en wist wat hij echt wil zeggen, tot hij in scène 5 eerlijk is.
@@ -213,15 +303,15 @@ De speler beleeft de dag vanuit de jongen. Mogelijke interacties:
 
 - Scène 0 start vanzelf na de zwarte intro (met de Engelse quotes). De voordeur blijft vrij.
 - Scène 1 start wanneer de voordeur achter de speler dichtslaat. Wie vroeg binnengaat, krijgt eerst de rest van scène 0; de wegwijs 0.11 vervalt dan.
-- Scène 2 tot 5 starten bij het **binnenkomen** van de ruimte (lokaal A, refter, toiletten en voor scène 5 de **ingang van de eindeloze gang**, oostwaarts voorbij het einde van de hoofdgang). Er zijn geen vaste verblijfstijden meer.
+- Scène 1b tot 5 starten bij het **binnenkomen** van de ruimte (kantoor, lokaal A, computerlokaal, bibliotheek, refter, toiletten, lokaal B, leraarskamer en voor scène 5 de **ingang van de eindeloze gang**, oostwaarts voorbij het einde van de hoofdgang). Er zijn geen vaste verblijfstijden meer. Elke ruimte heeft een gebied `Area_*` onder `Systems/SchoolDay/Areas`; het menu **VR School/Schooldag bijwerken in de open scene** zet de stappen en gebieden in Main.
 - Zodra de speler in scène 5 de eindeloze gang binnenkomt, gaan de deuren langs de hoofdgang dicht en op slot (ook de toiletdeur en de dubbele deur naar de ingang) en komt de mist in de gang dichterbij. De speler is dan voorbij alle lokalen en kan niet opgesloten raken. Staat de speler daar al wanneer scène 5 aan de beurt is, dan gebeurt dit meteen na de wegwijs.
 - Weggaan is geen trigger: een begonnen gesprek loopt gewoon af.
 - Na het gesprek en een rustige pauze verschijnt de volgende wegwijs.
 - Alleen de ruimte van de huidige scène telt. Een volgende ruimte te vroeg binnengaan slaat niets over. Staat de speler er al wanneer die scène aan de beurt is, dan begint ze daar na de wegwijs.
 - Elke wegwijs komt na 30 s terug als gedachte zolang de speler er nog niet is (ook 0.11 buiten). Een agenda-wegwijs komt terug zonder tijdstip, bv. "Class in Room A: turn left in the hallway"; er komt geen extra bubbel in de chat. Instelbaar met `thoughtReminder` op `Systems/SchoolDay`.
-- **Tutorial aan de schoolpoort (volgorde):** de knophints van de XR-template op de controllers staan uit: ze wezen naar verborgen controllermodellen achter de handen van het personage en hadden labels die niet bij dit spel passen. De uitleg zit nu in de wereld en op het moment zelf: (1) blijft de speler na de intro 6 s staan, dan verschijnt "Push the LEFT STICK to walk" (`MoveHint`), weg zodra hij 1,2 m gelopen of geteleporteerd is; (2) de graffiti naast de voordeur legt lopen, grijpen en de gsm (X) uit; (3) de deurhint bij de eerste gesloten deur; daarna "Press A to sit down" bij een stoel en "Your turn: press Send" op de gsm. Beide hints gebruiken hetzelfde bord als de gedachte-ondertitel (`HintPanel`).
+- **Tutorial aan de schoolpoort (volgorde):** de knophints van de XR-template op de controllers staan uit: ze wezen naar verborgen controllermodellen achter de handen van het personage en hadden labels die niet bij dit spel passen. De uitleg zit nu in de wereld en op het moment zelf: (1) blijft de speler na de intro 6 s staan, dan verschijnt "Push the LEFT STICK to walk" (`MoveHint`), weg zodra hij 1,2 m gelopen of geteleporteerd is; (2) de graffiti naast de voordeur legt lopen, grijpen en de gsm (X) uit; (3) de deurhint bij de eerste gesloten deur; daarna "Your turn: press Send" op de gsm. Beide hints gebruiken hetzelfde bord als de gedachte-ondertitel (`HintPanel`).
 - **Deur-tutorial:** zolang de speler nog geen deur geopend heeft, verschijnt bij een gesloten deur waar hij even voor blijft staan: "Squeeze the GRIP button to open the door" (`DoorHint`, zet zichzelf in de scene). Na de eerste geopende deur verdwijnt de hint voorgoed. Deuren en voorwerpen werken met de **grip**-knop (XRI select), niet met de trigger; de graffiti met de besturing zegt nu ook "squeeze grip: open doors + grab".
-- **Zitten:** naast een stoel verschijnt "Press A to sit down"; met A ga je zitten en weer rechtstaan (`ChairSit`, zet zichzelf in de scene). Zo kan de speler in de klas of alleen aan de lege tafel in de refter gaan zitten. De aandacht bij de les houden is geen aparte interactie: de tinnitus-toon, de tikkende klok en de gedachten in scène 2 verbeelden het.
+- **Zitten:** weggehaald op 30-12 (`ChairSit`). De experience speel je rechtop.
 
 ---
 
@@ -241,7 +331,7 @@ Sinds 27-12 hangen de 10 posters van Hind in de school. Ze vervangen de vijf oud
 | 10 | It's okay to take things slow | Klaslokaal, achterwand | 2 | Naast poster 2: herstel gaat traag, en dat mag. |
 | 5 | You don't have to hide your sadness behind a smile | Refter | 3 | Tegen Lucas zegt Noah "Nah, just tired." Hij verbergt hoe hij zich voelt, ook tussen vrienden. |
 | 4 | You are not what you feel | Toiletten, naast de deur | 4 | Na "Maybe I'm just being dramatic." Je ziet hem bij het buitengaan: zijn gevoelens bepalen niet wie hij is. |
-| 8 | Progress doesn't always look big | Bibliotheek, zuidmuur | 5 | Bij de gedachtenboeken: ook kleine dingen zijn vooruitgang. |
+| 8 | Progress doesn't always look big | Bibliotheek, zuidmuur | 2c | Bij de gedachtenboeken, tijdens het studie-uur: ook kleine dingen zijn vooruitgang. |
 | 6 | Recovery is not a straight line | Einde van de hoofdgang | 5 | De laatste poster voor de eindeloze gang: herstel gaat met ups en downs, en een slechte dag is geen terugval naar af. |
 
 **WC-deuren:** de gewone schoolkrabbels blijven ("J + E", "4B was here", "pls flush" ...). In één vrij hokje staat "how are you really doing?" met daaronder twee antwoorden in een ander handschrift: "honestly? not great" en "same. talk to someone, it helps <3". Wie er zit, ziet dat andere leerlingen hetzelfde voelen en dat praten helpt. Dat sluit aan bij poster 4 naast de deur en bij poster 7 in de gang. De teksten staan in `VRSchoolToiletsBuilder` (Scribbles, Question, Replies).
@@ -279,5 +369,6 @@ Uit de twee scenarioversies. Ze staan niet in de tabellen hierboven, maar zijn b
 - [x] **Posters van Hind (feedback 14-12):** de 10 nieuwe posters hangen in de school, de oude affiches zijn weg. Plaats en verhaalcontext staan in sectie 7.
 - [x] **WC-deuren (feedback 14-12):** teksten herbekeken. De krabbels blijven gewone schoolkrabbels, en de vraag in één hokje heeft nu twee antwoorden (sectie 7).
 - [x] **Spiegelmoment (feedback 14-12):** je reflectie in de toiletspiegels en gedachte 4.7 (scène 4).
+- [x] **Alle lokalen in het verhaal (31-12):** kantoor (1b), computerlokaal (2b), bibliotheek (2c), lokaal B (4b) en leraarskamer (4c) zijn scènes met een wegwijs op de gsm, de stippenlijn en een kort gesprek. Wegwijzers 1.6, 3.1 en 5.1 volgen de nieuwe route. De audio reageert op de naam van de stap, niet meer op het nummer.
 - [ ] **Schoolbel (0.1):** er is nog geen geluid; nu een stille pauze.
 - [ ] **Projectconcept:** [projectconcept_vr_experience_depressie.md](projectconcept_vr_experience_depressie.md) beschrijft een ander verloop (veranderend doolhof, zwarte ruimte, lichtpunten, eindquote). Dat is hier niet samengevoegd. Beslissen of en hoe het bij deze schooldag past.

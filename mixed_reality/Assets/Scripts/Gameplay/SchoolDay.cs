@@ -8,8 +8,8 @@ using VRSchool.Visual;
 namespace VRSchool.Gameplay
 {
     /// <summary>
-    /// De schooldag: eerst de proloog op het plein (scène 0), daarna een rij stappen
-    /// (gang → klas → eetzaal → toilet → gang).
+    /// De schooldag: eerst de proloog op het plein (scène 0), daarna een rij stappen langs alle lokalen
+    /// (gang → kantoor → klas A → computerlokaal → bibliotheek → eetzaal → toilet → klas B → leraarskamer → gang).
     /// De proloog start vanzelf na de wake-up intro. De eerste stap mag pas na Begin() (in Main: de voordeur
     /// slaat achter de speler dicht); wie vroeg binnengaat, krijgt eerst de rest van de proloog.
     /// Elke stap: de wegwijs (onStart) → wachten tot de speler de ruimte binnenkomt → het gesprek (onArrive)
@@ -82,6 +82,10 @@ namespace VRSchool.Gameplay
         BoxCollider[][] areaBoxes;   // per stap alle boxen op het gebiedsobject (parallel aan steps)
 
         public int CurrentIndex => index;
+        public int StepCount => steps != null ? steps.Length : 0;
+        /// <summary>De naam van een stap (bv. "Klas"): systemen zoals de audio reageren op de naam, niet op het nummer.</summary>
+        public string GetStepName(int stepIndex) =>
+            steps != null && stepIndex >= 0 && stepIndex < steps.Length ? steps[stepIndex].name : null;
         /// <summary>Er staat een wegwijs open: de speler moet nog naar <see cref="GoalStep"/> (-1 = naar binnen, de voordeur).</summary>
         public bool GoalActive { get; private set; }
         /// <summary>De stap waar de open wegwijs naartoe leidt; -1 = de proloog (naar binnen gaan).</summary>

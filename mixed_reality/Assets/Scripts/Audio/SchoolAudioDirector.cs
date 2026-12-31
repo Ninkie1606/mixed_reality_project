@@ -269,52 +269,104 @@ namespace VRSchool.Audio
             SetTargetVolume(hallwayAmbienceSource, 0.34f, 0.3f);
         }
 
+        // De stappen worden op naam herkend (zie VRSchoolDayBuilder), niet op nummer: zo kloppen de geluiden ook
+        // als er stappen bijkomen of van plaats wisselen.
+        private string StepName(int stepIndex) => schoolDay != null ? schoolDay.GetStepName(stepIndex) : null;
+
         private void OnStepStarted(int stepIndex)
         {
-            switch (stepIndex)
+            switch (StepName(stepIndex))
             {
-                case 2: // Naar de refter (Scène 3)
-                    StopScene2Arc();
-                    SetTargetVolume(classroomTeacherSource, 0f, 0.25f);
-                    SetTargetVolume(classroomChalkSource, 0f, 0.3f);
-                    SetTargetVolume(bookPagesSource, 0f, 0.3f);
-                    SetTargetVolume(classroomClockSource, 0.12f, 0.2f);
-                    SetTargetVolume(hallwayAmbienceSource, 0.24f, 0.2f);
+                case "Kantoor":
+                case "Klas":
                     break;
 
-                case 3: // Naar de toiletten (Scène 4)
+                case "Toilet": // Naar de toiletten (Scène 4)
                     SetTargetVolume(heartbeatSource, 0.18f, 0.1f);
                     SetTargetVolume(hallwayAmbienceSource, 0.22f, 0.2f);
                     break;
 
-                case 4: // Naar de eindeloze gang (Scène 5)
-                    scene4Active = false;
-                    if (sitFallbackRoutine != null)
-                    {
-                        StopCoroutine(sitFallbackRoutine);
-                        sitFallbackRoutine = null;
-                    }
+                case "Klas_B": // Na de toiletten: terug de gang in, naar de toets
+                    LeaveToilet();
+                    LeaveRoom();
+                    TransitionSnapshot(dissociationSnapshot, 3.0f);
+                    break;
+
+                case "Gang_Einde": // Naar de eindeloze gang (Scène 5)
+                    LeaveToilet();
+                    LeaveRoom();
                     TransitionSnapshot(dissociationSnapshot, 4.0f);
                     SetTargetVolume(hallwayAmbienceSource, 0.14f, 0.15f);
                     SetBreathing(heavyBreathing, 0.28f, 0.15f, 4.2f, 7.8f);
                     SetTargetVolume(heartbeatSource, 0.22f, 0.15f);
                     if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(1.05f);
                     break;
+
+                default: // Uit een lokaal terug de gang in (computerlokaal, bib, refter, leraarskamer)
+                    LeaveRoom();
+                    break;
+            }
+        }
+
+        /// <summary>Het lokaal uit, de gang in: klasgeluiden en bladzijden weg, de klok zacht op de achtergrond.</summary>
+        private void LeaveRoom()
+        {
+            StopScene2Arc();
+            SetTargetVolume(classroomTeacherSource, 0f, 0.25f);
+            SetTargetVolume(classroomChalkSource, 0f, 0.3f);
+            SetTargetVolume(bookPagesSource, 0f, 0.3f);
+            SetTargetVolume(classroomClockSource, 0.12f, 0.2f);
+            SetTargetVolume(hallwayAmbienceSource, 0.24f, 0.2f);
+            if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(1.0f);
+        }
+
+        private void LeaveToilet()
+        {
+            scene4Active = false;
+            if (sitFallbackRoutine != null)
+            {
+                StopCoroutine(sitFallbackRoutine);
+                sitFallbackRoutine = null;
+            }
+        }
+
+        /// <summary>De tikkende klok verhuist naar de klok van het lokaal waar de speler binnenkomt (als er een hangt).</summary>
+        private void MoveClockTo(int stepIndex)
+        {
+            if (classroomClockSource == null || schoolDay == null)
+                return;
+            var area = schoolDay.GetStepArea(stepIndex);
+            if (area == null)
+                return;
+            var bounds = area.bounds;
+            foreach (var clock in FindObjectsByType<VRSchool.Interaction.WallClock>(FindObjectsSortMode.None))
+            {
+                if (!bounds.Contains(clock.transform.position))
+                    continue;
+                classroomClockSource.transform.position = clock.transform.position;
+                return;
             }
         }
 
         private void OnStepArrived(int stepIndex)
         {
-            switch (stepIndex)
+            switch (StepName(stepIndex))
             {
-                case 0: // Scène 1: De lege schoolgang
+                case "Gang_Ochtend": // Scène 1: De lege schoolgang
                     TransitionSnapshot(realitySnapshot, 1.5f);
                     SetTargetVolume(hallwayAmbienceSource, 0.34f, 0.3f);
                     SetBreathing(tiredBreathing, 0.24f, 0.2f, 6f, 11f);
                     if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(1.0f);
                     break;
 
-                case 1: // Scène 2: Het klaslokaal waar de tijd lijkt stil te staan
+                case "Kantoor": // Scène 1b: Het kantoor, stil en leeg
+                    if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(0.5f);
+                    SetTargetVolume(hallwayAmbienceSource, 0.12f, 0.2f);
+                    SetBreathing(tiredBreathing, 0.20f, 0.15f, 7f, 12f);
+                    break;
+
+                case "Klas": // Scène 2: Het klaslokaal waar de tijd lijkt stil te staan
+                    MoveClockTo(stepIndex);
                     if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(0.45f);
                     SetTargetVolume(hallwayAmbienceSource, 0.10f, 0.2f);
                     SetTargetVolume(classroomTeacherSource, 0.78f, 0.35f);
@@ -326,7 +378,23 @@ namespace VRSchool.Audio
                     scene2ArcRoutine = StartCoroutine(Scene2DissociationArc());
                     break;
 
-                case 2: // Scène 3: De eindeloze eetzaal
+                case "Computerlokaal": // Scène 2b: Groepswerk zonder hem
+                    if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(0.45f);
+                    SetTargetVolume(hallwayAmbienceSource, 0.10f, 0.2f);
+                    SetTargetVolume(heartbeatSource, 0.14f, 0.1f);
+                    SetBreathing(tiredBreathing, 0.18f, 0.15f, 7f, 12f);
+                    break;
+
+                case "Bibliotheek": // Scène 2c: Studie-uur, dezelfde zin vijf keer lezen
+                    MoveClockTo(stepIndex);
+                    if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(0.4f);
+                    SetTargetVolume(hallwayAmbienceSource, 0.06f, 0.2f);
+                    SetTargetVolume(bookPagesSource, 0.20f, 0.2f);
+                    SetTargetVolume(classroomClockSource, 0.18f, 0.2f);
+                    SetBreathing(tiredBreathing, 0.16f, 0.15f, 8f, 13f);
+                    break;
+
+                case "Eetzaal": // Scène 3: De eindeloze eetzaal
                     TransitionSnapshot(dissociationSnapshot, 3.0f);
                     SetTargetVolume(classroomClockSource, 0f, 0.2f);
                     SetTargetVolume(hallwayAmbienceSource, 0.08f, 0.15f);
@@ -336,7 +404,7 @@ namespace VRSchool.Audio
                     StartCoroutine(PlayFriendsCueDelayed(friendsHeyClip, 1.2f, 0.85f));
                     break;
 
-                case 3: // Scène 4: Het toilet als een plek om te verdwijnen
+                case "Toilet": // Scène 4: Het toilet als een plek om te verdwijnen
                     scene4Active = true;
                     sitImpactPlayed = false;
                     TransitionSnapshot(toiletIsolationSnapshot, 3.5f);
@@ -350,7 +418,24 @@ namespace VRSchool.Audio
                     sitFallbackRoutine = StartCoroutine(ToiletSitFallbackRoutine());
                     break;
 
-                case 4: // Scène 5: De gang zonder uitgang
+                case "Klas_B": // Scène 4b: De toets; de klok tikt luid, het hart klopt mee
+                    MoveClockTo(stepIndex);
+                    if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(0.45f);
+                    SetTargetVolume(hallwayAmbienceSource, 0.06f, 0.2f);
+                    SetTargetVolume(classroomClockSource, 0.32f, 0.2f);
+                    SetTargetVolume(heartbeatSource, 0.28f, 0.12f);
+                    SetBreathing(heavyBreathing, 0.20f, 0.15f, 5f, 9f);
+                    break;
+
+                case "Leraarskamer": // Scène 4c: Een lege leraarskamer
+                    MoveClockTo(stepIndex);
+                    if (footstepAudio != null) footstepAudio.SetSceneFootstepMultiplier(0.5f);
+                    SetTargetVolume(hallwayAmbienceSource, 0.05f, 0.2f);
+                    SetTargetVolume(classroomClockSource, 0.16f, 0.2f);
+                    SetTargetVolume(heartbeatSource, 0.20f, 0.12f);
+                    break;
+
+                case "Gang_Einde": // Scène 5: De gang zonder uitgang
                     if (hallwayEndSequence == null)
                         OnHallwayLockdownActivated();
                     if (gsm != null) gsm.SetUseAltTyping(true);
@@ -360,14 +445,14 @@ namespace VRSchool.Audio
 
         private void OnStepCompleted(int stepIndex)
         {
-            switch (stepIndex)
+            switch (StepName(stepIndex))
             {
-                case 0: // Na Scène 1: "Why does everything take so much effort lately..."
+                case "Gang_Ochtend": // Na Scène 1: "Why does everything take so much effort lately..."
                     if (notificationManager != null && scene1ClosingVoClip != null)
                         notificationManager.PlayVoiceOver(scene1ClosingVoClip);
                     break;
 
-                case 1: // Na Scène 2: "Everyone else seems to be moving forward..."
+                case "Klas": // Na Scène 2: "Everyone else seems to be moving forward..."
                     if (notificationManager != null && scene2ClosingVoClip != null)
                         notificationManager.PlayVoiceOver(scene2ClosingVoClip);
                     break;

@@ -97,3 +97,7 @@ desktop.ini
 #   Assets/XRI/        (XR Interaction Toolkit-settings)
 #   Assets/Samples/    (XRI Starter Assets van de template)
 # =========================================================
+# Hulpbestand van het Android XR-pakket: Unity maakt het zelf aan en schrijft het om beurten anders weg
+# (m_EditorClassIdentifier ingevuld/leeg). Niet nodig voor de Quest (Meta OpenXR).
+/Assets/XR/AndroidXR/AndroidXRSettingsInitializer
+/Assets/XR/AndroidXR/AndroidXRSettingsInitializer.meta

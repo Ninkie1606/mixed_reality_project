@@ -31,6 +31,16 @@ namespace VRSchool.Interaction
         bool tracking;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Bootstrap()
+        {
+            // Ook na het herladen van de scene (Play again, Restart): dan is er een nieuwe XR Origin.
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+            Install();
+        }
+
+        static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) => Install();
+
         static void Install()
         {
             foreach (var origin in FindObjectsByType<XROrigin>(FindObjectsInactive.Include))

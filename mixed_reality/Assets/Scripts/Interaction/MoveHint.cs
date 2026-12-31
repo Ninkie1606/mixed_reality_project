@@ -25,7 +25,7 @@ namespace VRSchool.Interaction
         const float AboveEyes = 0.14f;        // zoals DoorHint: boven de kijkrichting, de gedachte-ondertitel staat eronder
         const float FollowSpeed = 3f;         // volgt het hoofd zacht (lazy follow), geen tekst die aan je gezicht plakt
 
-        static bool learned;                  // over scenes heen (Play again): een geleerde les blijft geleerd
+        static bool learned;                  // per run: Play again / Restart = een nieuwe speler, die krijgt de hint opnieuw
 
         Camera cam;
         HintPanel panel;
@@ -41,7 +41,11 @@ namespace VRSchool.Interaction
             TryAdd();
         }
 
-        static void OnSceneLoaded(Scene scene, LoadSceneMode mode) => TryAdd();
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            learned = false;   // nieuwe run (Play again, Restart): nieuwe speler
+            TryAdd();
+        }
 
         static void TryAdd()
         {

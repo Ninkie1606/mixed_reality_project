@@ -217,7 +217,7 @@ namespace VRSchool.Gameplay
                     activeSince = -1f;
             }
 
-            var show = activeSince >= 0f && Time.time - activeSince >= showDelay &&
+            var show = activeSince >= 0f && Time.time - activeSince >= showDelay && !StoryFlow.Ended &&
                        cam != null && FindAnyObjectByType<WakeUpIntro>() == null;
             alpha = Mathf.MoveTowards(alpha, show ? 1f : 0f, FadeSpeed * Time.deltaTime);
             if (alpha <= 0f)

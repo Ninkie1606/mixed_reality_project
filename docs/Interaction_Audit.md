@@ -8,6 +8,7 @@ Status per object. Interactie zit in de prefabs (`VRSchoolBuildCore.Configure`),
 | Lockers, stall, microwave, poort, ingang | HingedCabinet | SwingDoor per `_Door*` | bestaand |
 | Klok | Clock | WallClock | bestaand |
 | Grab-props (boeken, pennen, tassen, ...) | Grab/GrabRound | XRGrabInteractable | bestaand |
+| Doelen per kamer | (runtime) | `SchoolDay` + `ObjectiveGuide`: locker, laptop (grip + trigger), pen, computer, boek, automaat, kraan, rekenmachine, briefje; zie `verhaal/verhaal_en_berichten.md` sectie 3b | **nieuw** (31-12), getest |
 | Alle grijpbare voorwerpen | (runtime) | `GrabRules`: alleen binnen handbereik (25 cm), Velocity Tracking (niet door muren), geen botsing met het eigen lichaam | **nieuw** (30-12) |
 | LightSwitch | Switch | schakelt LightFixtures in de ruimte (`LightSwitch`) | **nieuw**, ongetest |
 | Light_TL | Light | `LightFixture` (emissie + Light) | **nieuw**, ongetest |

@@ -1,6 +1,6 @@
 # Feedback 14-12: status
 
-Overzicht van de feedback van 14-12 (`Feedback14-12-2026.md`, `FeedbackUitgebreid14-12-2026.txt`) en de taakverdeling (`Taakverdeling14-12-2026.txt`): wat er gedaan is, en waar. Laatst nagekeken op 27-12-2026 in de editor met de XR-simulator. Op de Quest 3S moet alles nog één keer getest worden.
+Overzicht van de feedback van 14-12 (`Feedback14-12-2026.md`, `FeedbackUitgebreid14-12-2026.txt`) en de taakverdeling (`Taakverdeling14-12-2026.txt`): wat er gedaan is, en waar. Laatst bijgewerkt op 31-12-2026: alle punten zijn verwerkt en alles staat op `main`. Sindsdien kwam er bovendien bij: het verhaal loopt langs alle lokalen (#66), een doel in elke kamer met hint, marker en stippenlijn, tekst op leesafstand en een duidelijkere tutorialmuur (#67), en een pauzemenu met Restart en Quit (#70).
 
 ## Feedbackpunten
 
@@ -46,10 +46,12 @@ Overzicht van de feedback van 14-12 (`Feedback14-12-2026.md`, `FeedbackUitgebrei
 | Nick | [Medium] Posters plaatsen + WC-deur visuals | klaar (#50, #55) |
 | Nick | [Optioneel] Spiegel-opstelling + props | klaar: spiegels in de toiletten (#29), reflectie (#58) |
 
-## Nog te doen op de Quest 3S
+## Laatste controle op de Quest
 
-1. Volledige dag doorspelen: menu, scène 0-5, eindscherm.
-2. Audio: volume, 3D-richting, ademhaling niet te luid, voice-overs gelijk met de tekst.
+Een volledige run op de headset voor het toonmoment:
+
+1. Startscherm, intro, de tien plekken met hun doel, het eerlijke bericht en het eindscherm.
+2. Audio: volume, 3D-richting, ademhaling, voice-overs gelijk met de tekst.
 3. Comfort: lopen, draaien en teleporten zonder misselijkheid.
-4. Leesbaarheid van gsm, gedachten, posters en deurhint in de headset.
-5. Toiletten: reflectie in de spiegel en framerate daar.
+4. Leesbaarheid van gsm, gedachten, hints en posters; de laptop openklappen met de trigger.
+5. Pauzemenu (Menu-knop links): Resume, Restart en Quit.
